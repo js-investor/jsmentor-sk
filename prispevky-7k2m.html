@@ -91,6 +91,7 @@ h1 { font-family: "Calvino"; font-weight: 700; font-size: 38px; line-height: 1.0
 .grp { margin-top: 26px; } .grp > h3 { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .grp > h3 u { width: 9px; height: 9px; border-radius: 50%; } .grp > h3 em { font-style: normal; color: var(--fa); font-weight: 600; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
 .vc { border: 1px solid var(--bd); background: var(--sf); border-radius: 16px; padding: 14px; display: block; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); min-width: 0; } .vc:hover { border-color: rgba(243,233,221,.22); }
+.vc .vth { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; margin-bottom: 11px; display: block; background: var(--sf2); }
 .vc .h { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mu); font-weight: 600; margin-bottom: 9px; } .vc .h em { margin-left: auto; font-style: normal; }
 .vc h4 { font-weight: 600; font-size: 15px; line-height: 1.28; } .vc p { font-size: 12.5px; color: var(--mu); margin-top: 7px; line-height: 1.4; }
 .route { display: flex; align-items: center; gap: 5px; margin-top: 10px; } .route s { text-decoration: none; color: var(--fa); font-size: 11px; } .route i { margin-left: auto; font-style: normal; font-size: 12px; color: var(--mu); }
@@ -197,6 +198,22 @@ function push(kind, id) {
 function set(kind, id, patch) { const k = KIND[kind]; S[k][id] = Object.assign({}, S[k][id], patch, { t: Date.now() }); push(kind, id); return S[k][id]; }
 function del(kind, id) { const k = KIND[kind], old = S[k][id]; delete S[k][id]; push(kind, id); return old; }
 const st = id => S.posts[id] || {};
+const SV = (id, title, img, hh, yt, note) => ({ id, title, img, kind: 'long', ts: Date.parse(yt || hh), prod: { s: 1, n: 1, st: 1, ti: 1 }, ch: { hh: hh ? { pub: hh } : { on: false }, yt: yt ? { pub: yt } : {} }, note: note || '', t: 0 });
+const SEED = [
+  SV('v-chaos', 'Chaos na akciovom trhu? Čo sa vlastne deje?', 'chaos', '', '2026-11-26'),
+  SV('v-poplatok', '71 000 € by mal poplatok, lebo chcel investovať 100 € mesačne', 'poplatok-71000', '2026-11-20', ''),
+  SV('v-huang', 'Vytvoril najväčšiu firmu na svete a potom ho vyhodili…', 'huang', '', '2026-11-16'),
+  SV('v-byt-etf', 'Byt vs ETF (do čoho by som dal 150 000 €)', 'byt-vs-etf', '2026-11-11', ''),
+  SV('v-kniha', 'Túto knihu by mali zakázať. Alebo dať povinne do škôl.', 'kniha', '2026-10-23', '2026-11-11'),
+  SV('v-strategicke', 'Investičné strategické myslenie', 'strategicke-myslenie', '2026-11-02', ''),
+  SV('v-sp500', 'S&P 500: Najväčšia chyba, ktorú dnes robia investori', 'sp500', '2026-10-26', '2026-10-31', 'Na YouTube pod názvom „Prečo S&P 500 nie je dobrá stratégia“.'),
+  SV('v-indexy', 'Prečo investovať do akciových indexov', 'akciove-indexy', '2026-10-16', ''),
+  SV('v-ako-investovat', 'Ako investovať 1 000 € / 10 000 € / 100 000 € v roku 2026', 'ako-investovat', '2026-10-09', '2026-10-17'),
+  SV('v-hypoteka', 'Má zmysel predčasne splatiť hypotéku?', 'hypoteka', '2026-07-15', ''),
+  SV('v-byty', 'Pravda o investičných bytoch', 'investicne-byty', '2026-07-15', ''),
+  SV('v-od-nuly', 'Ako by som začal investovať, keby začínam od nuly (časť 1)', 'od-nuly', '2026-07-15', '')];
+function seedVideos() { const done = (S.meta.seed || {}).ids || [], add = SEED.filter(v => !done.includes(v.id)); if (!add.length) return;
+  add.forEach(v => { if (!S.videos[v.id]) { const o = Object.assign({}, v); delete o.id; S.videos[v.id] = o; } }); S.meta.seed = { ids: done.concat(add.map(v => v.id)), t: Date.now() }; lsSet(); }
 async function load() {
   const local = lsGet() || {};
   for (const k of Object.values(KIND)) S[k] = local[k] || {};
@@ -207,6 +224,7 @@ async function load() {
         for (const id in loc) if (!srv[id] || (loc[id].t || 0) > (srv[id].t || 0)) { srv[id] = loc[id]; push(kind, id); } }
       lsSet(); }
   } catch (e) {}
+  seedVideos();
   $('sync').textContent = cloud ? 'uložené pre všetky zariadenia' : 'uložené len v tomto zariadení';
 }
 
@@ -386,9 +404,9 @@ function vPost() {
 }
 
 /* ---- Videá ---- */
-function vcard(v) { return `<a class="vc" href="#video/${v.id}"><div class="h"><span class="t ${v.kind === 'reel' ? '' : 'g'}">${v.kind === 'reel' ? 'Reel' : 'Dlhé video'}</span>${v.topic ? `<span>${esc(v.topic)}</span>` : ''}<em>${words(v) ? words(v) + ' slov' : ''}</em></div><h4>${esc(v.title || 'Bez názvu')}</h4><div class="route">${routeChips(v)}<i>${nextStep(v)}</i></div></a>`; }
+function vcard(v) { return `<a class="vc" href="#video/${v.id}">${v.img ? `<img class="vth" src="${BASE}video/${v.img}.jpg" alt="" loading="lazy">` : ''}<div class="h"><span class="t ${v.kind === 'reel' ? '' : 'g'}">${v.kind === 'reel' ? 'Reel' : 'Dlhé video'}</span>${v.topic ? `<span>${esc(v.topic)}</span>` : ''}<em>${words(v) ? words(v) + ' slov' : ''}</em></div><h4>${esc(v.title || 'Bez názvu')}</h4><div class="route">${routeChips(v)}<i>${nextStep(v)}</i></div></a>`; }
 function vVidea() {
-  const V = vids(), out = k => V.filter(v => vch(v, k).pub);
+  const V = vids(), out = k => V.filter(v => vch(v, k).pub).sort((a, b) => vch(a, k).pub < vch(b, k).pub ? 1 : -1);
   const G = [['Scenár', 'var(--gold)', V.filter(v => stage(v) === 0), 'Žiadny rozpísaný scenár.'], ['Výroba', 'var(--am)', V.filter(v => stage(v) === 1), 'Nič vo výrobe.'], ['Vonku na HeroHero', 'var(--ok)', out('hh'), 'Zatiaľ nič na HeroHero.'], ['Vonku na YouTube', 'var(--ok)', out('yt'), 'Zatiaľ nič na YouTube.']];
   return `<div class="top"><div><h1>Videá. <i>Jeden scenár, jedna cesta.</i></h1><p class="sub">Dlhé video ide najprv na HeroHero, potom na YouTube. Reels a príspevky sú v časti Instagram.</p></div>
     <div class="btns"><button class="btn p" data-a="video-new" data-k="long">+ Nové video</button></div></div>
