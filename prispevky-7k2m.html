@@ -173,7 +173,6 @@ body.selon .toast { bottom: 104px; } body.selon .main { padding-bottom: 170px; }
   <aside class="side">
     <div class="brand"><i>JS</i><div><b>Štúdio obsahu</b><span id="sync">súkromné · len cez odkaz</span></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="week" id="week"></div>
   </aside>
   <main class="main" id="main"></main>
 </div>
@@ -351,9 +350,6 @@ function chrome() {
   const cnt = { instagram: POSTS.length, videa: Object.keys(S.videos).length, napady: Object.values(S.ideas).filter(i => !i.done).length };
   $('nav').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" class="${k === sec ? 'on' : ''}">${sv(i)}${n}<em>${cnt[k] || ''}</em></a>`).join('');
   $('tab').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" class="${k === sec ? 'on' : ''}">${sv(i)}${n}</a>`).join('');
-  const ev = events(), t = today(), dow = (pd(t).getDay() + 6) % 7, mon = addDays(t, -dow);
-  const wk = ev.filter(e => e.d >= mon && e.d <= addDays(mon, 6)), out = wk.filter(e => e.done).length;
-  $('week').innerHTML = `<p>Tento týždeň vonku</p><b>${out} z ${wk.length}</b><small>${wk.length ? 'naplánovaných vecí' : 'zatiaľ nič v pláne'}</small>`;
 }
 function render() { chrome(); const f = { prehlad: vPrehlad, instagram: vInstagram, post: vPost, videa: vVidea, video: vVideo, plan: vPlan, napady: vNapady, tema: vTema, vysledky: vVysledky }[R.v] || vPrehlad; selList = []; $('main').innerHTML = f(); selBar(); document.querySelectorAll('textarea[data-grow]').forEach(grow); }
 
