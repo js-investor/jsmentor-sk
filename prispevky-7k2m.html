@@ -138,7 +138,7 @@ input[type=date].in { color-scheme: dark; }
 .idea .acts { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); background: #2c241e; border: 1px solid var(--bd); border-radius: 12px; padding: 11px 14px 9px; font-size: 14px; font-weight: 600; display: flex; gap: 14px; align-items: center; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 50; box-shadow: 0 16px 40px rgba(0,0,0,.5); max-width: calc(100vw - 32px); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; } .toast button { color: var(--gold); font-weight: 700; }
-.ig.all .rd img { opacity: 1; } .ig .pb span { background: var(--ok); color: #12201a; }
+.ig.all .rd img { opacity: 1; } .ig.done span { display: none; } .ig .pb span { background: var(--ok); color: #12201a; }
 .selbar u { flex-basis: 100%; height: 0; }
 .ig .sel { box-shadow: inset 0 0 0 3px var(--gold); } .ig.pick img { opacity: .8 !important; } .ig.pick .sel img { opacity: 1 !important; }
 .ig.pick a::after { content: ''; position: absolute; right: 8px; bottom: 8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(243,233,221,.85); background: rgba(21,17,15,.55); box-sizing: border-box; }
@@ -229,9 +229,9 @@ const accName = k => (ACC.find(a => a[0] === k) || ACC[2])[1];
 let accF = 'all', selOn = false, sel = new Set(), selList = [];
 const accSeg = L => `<div class="seg">${[['all', 'Všetky účty']].concat(ACC).map(([k, n]) => `<button class="${accF === k ? 'on' : ''}" data-a="acc-f" data-k="${k}">${n} ${k === 'all' ? L.length : L.filter(p => accOf(p) === k).length}</button>`).join('')}</div>`;
 const selBtn = () => `<button class="btn sm ${selOn ? 'p' : ''}" data-a="sel-mode">${selOn ? 'Hotovo' : 'Označiť viac'}</button>`;
-const stLab = p => st(p.id).pub ? '✓ ' + dshort(st(p.id).pub) : st(p.id).plan ? nice(st(p.id).plan) : 'bez termínu';
+const stLab = p => st(p.id).pub ? '✓' : st(p.id).plan ? nice(st(p.id).plan) : '';
 const stCls = p => st(p.id).pub ? 'pb' : st(p.id).plan ? 'pl' : 'rd';
-const pick = p => `<a class="${stCls(p)} ${sel.has(p.id) ? 'sel' : ''}" href="#post/${p.id}" ${selOn ? `data-a="sel" data-id="${p.id}" role="checkbox" aria-checked="${sel.has(p.id)}"` : ''} title="${esc(p.name)}"><img src="${thumb(p)}" alt="${esc(p.name)}" loading="lazy"><span>${stLab(p)}</span>${isReel(p) ? '<em>▶</em>' : ''}</a>`;
+const pick = p => `<a class="${stCls(p)} ${sel.has(p.id) ? 'sel' : ''}" href="#post/${p.id}" ${selOn ? `data-a="sel" data-id="${p.id}" role="checkbox" aria-checked="${sel.has(p.id)}"` : ''} title="${esc(p.name)}"><img src="${thumb(p)}" alt="${esc(p.name)}" loading="lazy">${stLab(p) ? `<span>${stLab(p)}</span>` : ''}${isReel(p) ? '<em>▶</em>' : ''}</a>`;
 function selBar() {
   const on = selOn && (R.v === 'instagram' || R.v === 'videa'), el = $('selbar'), n = sel.size, d = n ? '' : 'disabled';
   if (!on && selOn) { selOn = false; sel.clear(); }
@@ -361,11 +361,12 @@ function vInstagram() {
   const cell = (p, c, lab) => `<a class="${c}" href="#post/${p.id}" title="${esc(p.name)}"><img src="${thumb(p)}" alt="${esc(p.name)}" loading="lazy"><span>${lab}</span>${isReel(p) ? '<em>▶</em>' : ''}</a>`;
   const grid = plan.concat(pub, rd).map(pick).join('');
   const seg = [['all', 'Všetko ' + POSTS.length], ['post', 'Príspevky ' + POSTS.filter(p => !isReel(p)).length], ['reel', 'Reels ' + POSTS.filter(isReel).length]];
-  return `<div class="top"><div><h1>Instagram. <i>Takto bude vyzerať profil.</i></h1><p class="sub">Zelená fajka je vonku, zlatý rámik je naplánované. <b>▶</b> je Reel. Cez „Označiť viac“ vyberieš, čo vyšlo a na ktorom účte.</p></div></div>
+  return `<div class="top"><div><h1>Instagram. <i>Takto bude vyzerať profil.</i></h1><p class="sub">Hore je, čo ešte nevyšlo. Dole, čo je pridané a na ktorom účte. <b>▶</b> je Reel.</p></div></div>
   <div class="bar"><div class="seg">${seg.map(([k, n]) => `<button class="${igF === k ? 'on' : ''}" data-a="ig-f" data-k="${k}">${n}</button>`).join('')}</div><input class="srch" type="search" placeholder="Hľadať…" aria-label="Hľadať" data-i="q" value="${esc(q)}"></div>
   <div class="bar" style="margin-top:-4px">${accSeg(POSTS.filter(p => igF === 'all' || (igF === 'reel') === isReel(p)))}${selBtn()}</div>
-  ${selOn ? (selList = rd.concat(plan, pub).map(p => p.id), `<p class="sub" style="margin:0 0 12px">Ťukni na všetko, čo chceš označiť naraz. Dole potom vyber, čo sa má stať.</p><div class="ig pick">${rd.concat(plan, pub).map(pick).join('') || '<p class="empty">Nič tu nie je.</p>'}</div>`) : `<div class="igw"><div>${grid ? `<div class="ig all">${grid}</div>` : `<div class="pan"><p class="empty">V tomto výbere nie je žiadny príspevok.</p></div>`}</div>
-  <div class="pan"><h3>Pripravené <span>${rd.length} bez termínu</span></h3>${rd.map(p => `<div class="row"><a href="#post/${p.id}"><img src="${thumb(p)}" alt="" loading="lazy"></a><div><a href="#post/${p.id}"><b>${esc(p.name)}</b></a><p><span class="t o">${kusy(p)}</span><span>${esc(p.tema)}</span></p></div><button class="btn sm" data-a="gap-fill" data-id="${p.id}" data-d="${nextFree(ev, ['IG', 'R'])}">Zaradiť</button></div>`).join('') || '<p class="empty">Všetko má termín alebo je vonku.</p>'}</div></div>`}`;
+  ${selOn ? '<p class="sub" style="margin:0 0 12px">Ťukni na všetko, čo chceš označiť naraz. Dole potom vyber, na ktorom účte to vyšlo.</p>' : ''}
+  ${(selList = P.map(p => p.id), '')}<div class="grp" style="margin-top:8px"><h3><u style="background:var(--gold)"></u>Nepridané<em>${plan.length + rd.length}</em></h3>${plan.length + rd.length ? `<div class="ig all ${selOn ? 'pick' : ''}" style="margin-top:10px">${plan.concat(rd).map(pick).join('')}</div>` : '<p class="empty" style="padding:6px 0 0">Všetko z tohto výberu je už pridané.</p>'}</div>
+  <div class="grp"><h3><u style="background:var(--ok)"></u>Pridané<em>${pub.length}</em></h3>${pub.length ? ACC.map(([k, n]) => { const L = pub.filter(p => accOf(p) === k); return L.length ? `<h4 class="acch">${n}<em>${L.length}</em></h4><div class="ig all done ${selOn ? 'pick' : ''}">${L.map(pick).join('')}</div>` : ''; }).join('') : '<p class="empty" style="padding:6px 0 0">Zatiaľ nič pridané. Stlač „Označiť viac“, vyber príspevky a zvoľ účet.</p>'}</div>`;
 }
 function vPost() {
   const p = byId[R.a]; if (!p) return `<p class="empty">Tento príspevok tu nie je. <a class="btn sm" href="#instagram">Späť</a></p>`;
