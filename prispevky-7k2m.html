@@ -138,6 +138,8 @@ input[type=date].in { color-scheme: dark; }
 .idea .acts { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); background: #2c241e; border: 1px solid var(--bd); border-radius: 12px; padding: 11px 14px 9px; font-size: 14px; font-weight: 600; display: flex; gap: 14px; align-items: center; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 50; box-shadow: 0 16px 40px rgba(0,0,0,.5); max-width: calc(100vw - 32px); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; } .toast button { color: var(--gold); font-weight: 700; }
+.ig.all .rd img { opacity: 1; } .ig .pb span { background: var(--ok); color: #12201a; }
+.selbar u { flex-basis: 100%; height: 0; }
 .ig .sel { box-shadow: inset 0 0 0 3px var(--gold); } .ig.pick img { opacity: .8 !important; } .ig.pick .sel img { opacity: 1 !important; }
 .ig.pick a::after { content: ''; position: absolute; right: 8px; bottom: 8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(243,233,221,.85); background: rgba(21,17,15,.55); box-sizing: border-box; }
 .ig.pick a.sel::after { content: '✓'; background: var(--gold); border-color: var(--gold); color: #1a1512; font: 700 14px/21px "Matter"; text-align: center; }
@@ -227,14 +229,14 @@ const accName = k => (ACC.find(a => a[0] === k) || ACC[2])[1];
 let accF = 'all', selOn = false, sel = new Set(), selList = [];
 const accSeg = L => `<div class="seg">${[['all', 'Všetky účty']].concat(ACC).map(([k, n]) => `<button class="${accF === k ? 'on' : ''}" data-a="acc-f" data-k="${k}">${n} ${k === 'all' ? L.length : L.filter(p => accOf(p) === k).length}</button>`).join('')}</div>`;
 const selBtn = () => `<button class="btn sm ${selOn ? 'p' : ''}" data-a="sel-mode">${selOn ? 'Hotovo' : 'Označiť viac'}</button>`;
-const stLab = p => st(p.id).pub ? dshort(st(p.id).pub) : st(p.id).plan ? nice(st(p.id).plan) : 'bez termínu';
-const stCls = p => st(p.id).pub ? '' : st(p.id).plan ? 'pl' : 'rd';
+const stLab = p => st(p.id).pub ? '✓ ' + dshort(st(p.id).pub) : st(p.id).plan ? nice(st(p.id).plan) : 'bez termínu';
+const stCls = p => st(p.id).pub ? 'pb' : st(p.id).plan ? 'pl' : 'rd';
 const pick = p => `<a class="${stCls(p)} ${sel.has(p.id) ? 'sel' : ''}" href="#post/${p.id}" ${selOn ? `data-a="sel" data-id="${p.id}" role="checkbox" aria-checked="${sel.has(p.id)}"` : ''} title="${esc(p.name)}"><img src="${thumb(p)}" alt="${esc(p.name)}" loading="lazy"><span>${stLab(p)}</span>${isReel(p) ? '<em>▶</em>' : ''}</a>`;
 function selBar() {
   const on = selOn && (R.v === 'instagram' || R.v === 'videa'), el = $('selbar'), n = sel.size, d = n ? '' : 'disabled';
   if (!on && selOn) { selOn = false; sel.clear(); }
   document.body.classList.toggle('selon', on); el.classList.toggle('on', on); if (!on) return void (el.innerHTML = '');
-  el.innerHTML = `<b>${n ? n + ' ' + pl(n, 'vybraný', 'vybrané', 'vybraných') : 'Ťukni na obrázky'}</b><button class="btn sm p" data-a="sel-pub" ${d}>Označiť ako zverejnené</button><button class="btn sm" data-a="sel-unpub" ${d}>Zrušiť zverejnenie</button><i>Presunúť do:</i>${ACC.map(([k, nm]) => `<button class="btn sm" data-a="sel-acc" data-k="${k}" ${d}>${nm}</button>`).join('')}<button class="btn sm" data-a="sel-all">${selList.length && selList.every(id => sel.has(id)) ? 'Zrušiť výber' : 'Vybrať všetky'}</button><button class="btn sm" data-a="sel-mode">Hotovo</button>`;
+  el.innerHTML = `<b>${n ? n + ' ' + pl(n, 'vybraný', 'vybrané', 'vybraných') : 'Ťukni na obrázky'}</b><i style="margin-left:0">Zverejnené na:</i>${ACC.map(([k, nm]) => `<button class="btn sm p" data-a="sel-pubacc" data-k="${k}" ${d}>${nm}</button>`).join('')}<u></u><i style="margin-left:0">Len presunúť:</i>${ACC.map(([k, nm]) => `<button class="btn sm" data-a="sel-acc" data-k="${k}" ${d}>${nm}</button>`).join('')}<button class="btn sm" data-a="sel-unpub" ${d}>Zrušiť zverejnenie</button><button class="btn sm" data-a="sel-all">${selList.length && selList.every(id => sel.has(id)) ? 'Zrušiť výber' : 'Vybrať všetky'}</button><button class="btn sm" data-a="sel-mode">Hotovo</button>`;
 }
 const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -357,12 +359,12 @@ function vInstagram() {
   const ev = events(), f = p => (accF === 'all' || accOf(p) === accF) && (igF === 'all' || (igF === 'reel') === isReel(p)) && (!q || p.name.toLowerCase().includes(q));
   const P = POSTS.filter(f), plan = P.filter(p => !st(p.id).pub && st(p.id).plan).sort((a, b) => st(a.id).plan < st(b.id).plan ? 1 : -1), pub = P.filter(p => st(p.id).pub).sort((a, b) => st(a.id).pub < st(b.id).pub ? 1 : -1), rd = P.filter(p => !st(p.id).pub && !st(p.id).plan);
   const cell = (p, c, lab) => `<a class="${c}" href="#post/${p.id}" title="${esc(p.name)}"><img src="${thumb(p)}" alt="${esc(p.name)}" loading="lazy"><span>${lab}</span>${isReel(p) ? '<em>▶</em>' : ''}</a>`;
-  const grid = plan.map(p => cell(p, 'pl', nice(st(p.id).plan))).join('') + pub.map(p => cell(p, '', dshort(st(p.id).pub))).join('');
+  const grid = plan.concat(pub, rd).map(pick).join('');
   const seg = [['all', 'Všetko ' + POSTS.length], ['post', 'Príspevky ' + POSTS.filter(p => !isReel(p)).length], ['reel', 'Reels ' + POSTS.filter(isReel).length]];
-  return `<div class="top"><div><h1>Instagram. <i>Takto bude vyzerať profil.</i></h1><p class="sub">Zlatý rámik je naplánované, ostatné je už vonku. <b>▶</b> je Reel.</p></div></div>
+  return `<div class="top"><div><h1>Instagram. <i>Takto bude vyzerať profil.</i></h1><p class="sub">Zelená fajka je vonku, zlatý rámik je naplánované. <b>▶</b> je Reel. Cez „Označiť viac“ vyberieš, čo vyšlo a na ktorom účte.</p></div></div>
   <div class="bar"><div class="seg">${seg.map(([k, n]) => `<button class="${igF === k ? 'on' : ''}" data-a="ig-f" data-k="${k}">${n}</button>`).join('')}</div><input class="srch" type="search" placeholder="Hľadať…" aria-label="Hľadať" data-i="q" value="${esc(q)}"></div>
-  <div class="bar" style="margin-top:-4px">${accSeg(POSTS)}${selBtn()}</div>
-  ${selOn ? (selList = rd.concat(plan, pub).map(p => p.id), `<p class="sub" style="margin:0 0 12px">Ťukni na všetko, čo chceš označiť naraz. Dole potom vyber, čo sa má stať.</p><div class="ig pick">${rd.concat(plan, pub).map(pick).join('') || '<p class="empty">Nič tu nie je.</p>'}</div>`) : `<div class="igw"><div>${grid ? `<div class="ig">${grid}</div>` : `<div class="pan"><p class="empty">Zatiaľ nič naplánované ani zverejnené. Vyber si z pripravených a stlač Zaradiť, alebo otvor príspevok a nastav mu dátum.</p></div>`}</div>
+  <div class="bar" style="margin-top:-4px">${accSeg(POSTS.filter(p => igF === 'all' || (igF === 'reel') === isReel(p)))}${selBtn()}</div>
+  ${selOn ? (selList = rd.concat(plan, pub).map(p => p.id), `<p class="sub" style="margin:0 0 12px">Ťukni na všetko, čo chceš označiť naraz. Dole potom vyber, čo sa má stať.</p><div class="ig pick">${rd.concat(plan, pub).map(pick).join('') || '<p class="empty">Nič tu nie je.</p>'}</div>`) : `<div class="igw"><div>${grid ? `<div class="ig all">${grid}</div>` : `<div class="pan"><p class="empty">V tomto výbere nie je žiadny príspevok.</p></div>`}</div>
   <div class="pan"><h3>Pripravené <span>${rd.length} bez termínu</span></h3>${rd.map(p => `<div class="row"><a href="#post/${p.id}"><img src="${thumb(p)}" alt="" loading="lazy"></a><div><a href="#post/${p.id}"><b>${esc(p.name)}</b></a><p><span class="t o">${kusy(p)}</span><span>${esc(p.tema)}</span></p></div><button class="btn sm" data-a="gap-fill" data-id="${p.id}" data-d="${nextFree(ev, ['IG', 'R'])}">Zaradiť</button></div>`).join('') || '<p class="empty">Všetko má termín alebo je vonku.</p>'}</div></div>`}`;
 }
 function vPost() {
@@ -463,6 +465,9 @@ document.addEventListener('click', e => {
   else if (a === 'sel-all') { if (selList.length && selList.every(i => sel.has(i))) sel.clear(); else selList.forEach(i => sel.add(i)); }
   else if (a === 'sel-go') { selOn = true; sel = new Set([id]); accF = 'all'; igF = 'all'; q = ''; location.hash = isReel(byId[id]) ? '#videa' : '#instagram'; return; }
   else if (a === 'post-acc') { const old = st(id).acc || ''; set('post', id, { acc: b.dataset.k }); toast('Presunuté do ' + accName(b.dataset.k), () => set('post', id, { acc: old })); }
+  else if (a === 'sel-pubacc') { const k = b.dataset.k, ids = [...sel].filter(i => byId[i]), old = ids.map(i => [i, st(i).pub || 0, st(i).acc || '']);
+    if (!ids.length) return; ids.forEach(i => set('post', i, { pub: st(i).pub || today(), acc: k })); sel.clear();
+    toast(ids.length + ' ' + pl(ids.length, 'označený', 'označené', 'označených') + ' ako zverejnené na ' + accName(k), () => old.forEach(([i, p, c]) => set('post', i, { pub: p, acc: c }))); }
   else if (a === 'sel-pub' || a === 'sel-unpub' || a === 'sel-acc') {
     const ids = [...sel].filter(i => byId[i]), key = a === 'sel-acc' ? 'acc' : 'pub', val = a === 'sel-acc' ? b.dataset.k : a === 'sel-pub' ? today() : 0;
     const ch = ids.filter(i => a === 'sel-pub' ? !st(i).pub : a === 'sel-unpub' ? st(i).pub : accOf(byId[i]) !== val), old = ch.map(i => [i, st(i)[key] || (key === 'pub' ? 0 : '')]);
