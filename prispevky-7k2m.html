@@ -344,7 +344,7 @@ function vPrehlad() {
     <div class="btns"><a class="btn" href="#instagram">Príspevky</a><button class="btn p" data-a="video-new" data-k="long">+ Nové video</button></div></div>
   <form class="cap" data-f="idea">${sv('bulb')}<input name="t" autocomplete="off" maxlength="4000" placeholder="Zapíš nápad jednou vetou a stlač Enter…" aria-label="Nový nápad"><button class="btn sm" type="submit">Uložiť</button></form>
   <div class="ch4">${tile('IG', 'Príspevky', rdyP.length, pl(rdyP.length, 'pripravený', 'pripravené', 'pripravených'), nx(next(['IG'])), '#instagram')}
-    ${tile('R', 'Reels', rdyR.length + reelV.length, pl(rdyR.length + reelV.length, 'pripravený', 'pripravené', 'pripravených'), nx(next(['R'])), '#videa')}
+    ${tile('R', 'Reels', rdyR.length + reelV.length, pl(rdyR.length + reelV.length, 'pripravený', 'pripravené', 'pripravených'), nx(next(['R'])), '#instagram')}
     ${tile('YT', 'YouTube', ytWait.length, pl(ytWait.length, 'čaká', 'čakajú', 'čaká'), nx(next(['YT'])), '#videa')}
     ${tile('HH', 'HeroHero', br.length, 'len u členov', nx(next(['HH'])), '#videa')}</div>
   ${gaps.length ? `<div class="gaps">${gaps.join('')}</div>` : ''}
@@ -388,13 +388,12 @@ function vPost() {
 /* ---- Videá ---- */
 function vcard(v) { return `<a class="vc" href="#video/${v.id}"><div class="h"><span class="t ${v.kind === 'reel' ? '' : 'g'}">${v.kind === 'reel' ? 'Reel' : 'Dlhé video'}</span>${v.topic ? `<span>${esc(v.topic)}</span>` : ''}<em>${words(v) ? words(v) + ' slov' : ''}</em></div><h4>${esc(v.title || 'Bez názvu')}</h4><div class="route">${routeChips(v)}<i>${nextStep(v)}</i></div></a>`; }
 function vVidea() {
-  const V = vids(), G = [['Scenár', 'var(--gold)', 0], ['Výroba', 'var(--am)', 1], ['Vonku', 'var(--ok)', 2]];
-  const reels = POSTS.filter(isReel);
-  return `<div class="top"><div><h1>Videá. <i>Jeden scenár, jedna cesta.</i></h1><p class="sub">Dlhé video ide najprv na HeroHero, potom na YouTube a dajú sa z neho strihať Reels. Reel má vlastný krátky scenár.</p></div>
-    <div class="btns"><button class="btn" data-a="video-new" data-k="reel">+ Nový Reel</button><button class="btn p" data-a="video-new" data-k="long">+ Nové dlhé video</button></div></div>
-  ${V.length ? G.map(([n, c, k]) => { const L = V.filter(v => stage(v) === k); return `<div class="grp"><h3><u style="background:${c}"></u>${n}<em>${L.length}</em></h3>${L.length ? `<div class="cards">${L.map(vcard).join('')}</div>` : `<p class="empty" style="padding:6px 0 0">${['Žiadny rozpísaný scenár.', 'Nič vo výrobe.', 'Zatiaľ nič vonku.'][k]}</p>`}</div>`; }).join('')
-    : `<div class="pan" style="margin-top:22px"><p class="empty">Zatiaľ tu nemáš žiadne video. Stlač „+ Nové dlhé video“ alebo „+ Nový Reel“, napíš scenár a odškrtávaj, čo je hotové.</p></div>`}
-  ${reels.length ? (selList = reels.map(p => p.id), `<div class="grp"><h3><u style="background:var(--fa)"></u>Hotové Reels z počítača<em>${reels.length}</em><span style="margin-left:auto">${selBtn()}</span></h3>${ACC.map(([k, n]) => { const L = reels.filter(p => accOf(p) === k); return `<h4 class="acch">${n}<em>${L.length}</em></h4>${L.length ? `<div class="ig ${selOn ? 'pick' : ''}">${L.map(pick).join('')}</div>` : `<p class="empty" style="padding:0">Zatiaľ nič. Stlač „Označiť viac“, vyber Reels a presuň ich sem.</p>`}`; }).join('')}</div>`) : ''}`;
+  const V = vids(), out = k => V.filter(v => vch(v, k).pub);
+  const G = [['Scenár', 'var(--gold)', V.filter(v => stage(v) === 0), 'Žiadny rozpísaný scenár.'], ['Výroba', 'var(--am)', V.filter(v => stage(v) === 1), 'Nič vo výrobe.'], ['Vonku na HeroHero', 'var(--ok)', out('hh'), 'Zatiaľ nič na HeroHero.'], ['Vonku na YouTube', 'var(--ok)', out('yt'), 'Zatiaľ nič na YouTube.']];
+  return `<div class="top"><div><h1>Videá. <i>Jeden scenár, jedna cesta.</i></h1><p class="sub">Dlhé video ide najprv na HeroHero, potom na YouTube. Reels a príspevky sú v časti Instagram.</p></div>
+    <div class="btns"><button class="btn p" data-a="video-new" data-k="long">+ Nové video</button></div></div>
+  ${V.length ? G.map(([n, c, L, e]) => `<div class="grp"><h3><u style="background:${c}"></u>${n}<em>${L.length}</em></h3>${L.length ? `<div class="cards">${L.map(vcard).join('')}</div>` : `<p class="empty" style="padding:6px 0 0">${e}</p>`}</div>`).join('')
+    : `<div class="pan" style="margin-top:22px"><p class="empty">Zatiaľ tu nemáš žiadne video. Stlač „+ Nové video“, napíš scenár a odškrtávaj, čo je hotové.</p></div>`}`;
 }
 function chBlock(v, k, lab, name, body, cls, right) { return `<div class="stop ${cls}"><u>${cls === 'd' ? '✓' : ''}</u><h4>${KB(lab, cls === 'd' ? 'ok' : cls === 'n' ? 'pl' : '')}${name}<em>${right || ''}</em></h4><div class="cd">${body}</div></div>`; }
 function pubLine(v, k, c) { return `<div class="ln">${c.pub ? `<button class="btn sm ok" data-a="ch-pub" data-id="${v.id}" data-k="${k}">✓ Vonku od ${dshort(c.pub)}, zrušiť</button>` : `<label>Plán</label><input class="in" type="date" data-i="ch-plan" data-id="${v.id}" data-k="${k}" value="${esc(c.plan || '')}"><button class="btn sm" data-a="ch-pub" data-id="${v.id}" data-k="${k}">Označiť ako vonku</button>`}</div>`; }
@@ -464,7 +463,7 @@ document.addEventListener('click', e => {
   else if (a === 'sel-mode') { selOn = !selOn; sel.clear(); }
   else if (a === 'sel') { sel.has(id) ? sel.delete(id) : sel.add(id); }
   else if (a === 'sel-all') { if (selList.length && selList.every(i => sel.has(i))) sel.clear(); else selList.forEach(i => sel.add(i)); }
-  else if (a === 'sel-go') { selOn = true; sel = new Set([id]); accF = 'all'; igF = 'all'; q = ''; location.hash = isReel(byId[id]) ? '#videa' : '#instagram'; return; }
+  else if (a === 'sel-go') { selOn = true; sel = new Set([id]); accF = 'all'; igF = 'all'; q = ''; location.hash = '#instagram'; return; }
   else if (a === 'post-acc') { const old = st(id).acc || ''; set('post', id, { acc: b.dataset.k }); toast('Presunuté do ' + accName(b.dataset.k), () => set('post', id, { acc: old })); }
   else if (a === 'sel-pubacc') { const k = b.dataset.k, ids = [...sel].filter(i => byId[i]), old = ids.map(i => [i, st(i).pub || 0, st(i).acc || '']);
     if (!ids.length) return; ids.forEach(i => set('post', i, { pub: st(i).pub || today(), acc: k })); sel.clear();
