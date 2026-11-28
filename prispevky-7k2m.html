@@ -87,6 +87,9 @@ h1 { font-family: "Calvino"; font-weight: 700; font-size: 38px; line-height: 1.0
 .row { display: flex; gap: 12px; align-items: center; border: 1px solid var(--bd); background: var(--sf); border-radius: 14px; padding: 10px; margin-top: 8px; min-width: 0; }
 .row:hover { border-color: rgba(243,233,221,.22); }
 .row img { width: 48px; height: 60px; border-radius: 8px; object-fit: cover; flex: none; background: var(--sf2); } .row > div { min-width: 0; flex: 1; }
+.res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } .res .rk { width: 22px; text-align: center; font-weight: 700; color: var(--gold); flex: none; } .res .noi { width: 48px; height: 60px; border-radius: 8px; background: var(--sf2); flex: none; }
+.res .nm { flex: none !important; text-align: right; } .res .nm b { font-size: 17px; } .res .nm small { display: block; font-size: 11.5px; color: var(--mu); margin-top: 2px; }
+@media (max-width: 1100px) { .res { grid-template-columns: minmax(0, 1fr); } }
 .row b { font-weight: 600; font-size: 14px; line-height: 1.25; display: block; } .row p { font-size: 12px; color: var(--mu); margin-top: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .grp { margin-top: 26px; } .grp > h3 { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .grp > h3 u { width: 9px; height: 9px; border-radius: 50%; } .grp > h3 em { font-style: normal; color: var(--fa); font-weight: 600; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
@@ -198,6 +201,35 @@ function push(kind, id) {
 function set(kind, id, patch) { const k = KIND[kind]; S[k][id] = Object.assign({}, S[k][id], patch, { t: Date.now() }); push(kind, id); return S[k][id]; }
 function del(kind, id) { const k = KIND[kind], old = S[k][id]; delete S[k][id]; push(kind, id); return old; }
 const st = id => S.posts[id] || {};
+/* ---- čísla z Instagramu (Sort Feed), stav k IG_AT ---- */
+const IG_AT = '2026-11-29';
+// [kód, profil, dátum, typ p|r, lajky, komentáre, zhliadnutia, id príspevku v Štúdiu, názov ak nie je v Štúdiu]
+const IGR = [
+ ['DfSs27dDm8p','js','2026-11-03','p',12619,219,0,'keanu'],['DfX3Ysljj6l','js','2026-11-05','p',8373,78,0,'einstein'],['DfvDVoFDp8p','js','2026-11-14','p',5515,81,0,'verstappen'],
+ ['Df0QL-dCCu_','js','2026-11-16','p',4940,31,0,'somar'],['DgGMZD7Dq0O','js','2026-11-23','p',2902,359,0,'slovensko'],['Dfkwy2tjmcq','js','2026-11-10','p',1919,10,0,'veci-luxus'],
+ ['DfsgvL0Do1u','js','2026-11-13','p',1735,6,0,'','Pekný večer všetkým (3 obrázky)'],['Dfc_RwpDh1h','js','2026-11-07','p',1373,3,0,'alexander'],['DgDr0WDjulv','js','2026-11-22','p',1327,17,0,'deti-investicia'],
+ ['Df2yJyXjo0U','js','2026-11-17','p',1289,8,0,'nechaj-si-to'],['DffpC2fDgwr','js','2026-11-08','p',1171,10,0,'kamarati-firmy'],['Df7n_-7jnnR','js','2026-11-19','p',973,0,0,'dobre-spravy-2'],
+ ['DfNl7yJjrAQ','js','2026-11-01','p',835,19,0,'','Môžeš zarábať 5 000 € a žiť od výplaty k výplate'],['DfuZdHlOKqw','js','2026-11-14','p',812,5,0,'muz-chlapec'],['Df5WUopjqw2','js','2026-11-18','p',680,0,0,'gta-2013-2026'],
+ ['DfiNQK1js0S','js','2026-11-09','p',641,20,0,'miliardari'],['Dfp4usyOerc','js','2026-11-12','p',579,7,0,'kurca'],['DfnQ2amjiRJ','js','2026-11-11','p',352,51,0,'nehnutelnost-300000'],
+ ['DfacmFYjnoc','js','2026-11-06','p',307,6,0,'deti-peniaze'],['Dfh1ElNjqYB','js','2026-11-09','p',263,2,0,'','Najväčšie bohatstvo vzniká časom'],['DfVSP8vDh35','js','2026-11-04','p',258,12,0,'svetovy-majetok'],
+ ['DfSTiRYjrRk','js','2026-11-03','p',202,3,0,'kriza-2008'],['Df424Q1DvLY','js','2026-11-18','p',156,4,0,'pojmy-7'],['DffcB80jo3m','js','2026-11-08','p',59,0,0,'trump'],
+ ['DgAKZ0UjoPp','plus','2026-11-21','p',277,14,0,'trhy-padaju'],['DgS1jaqDoSl','plus','2026-11-28','p',64,2,0,'elon-775'],['DfabT3ejkPj','plus','2026-11-06','p',23,0,0,'inflacia-kosik'],['DfSvJ86Di69','plus','2026-11-03','p',10,0,0,'zaciname-mladi'],
+ ['DfQKOTeuHC_','plus','2026-11-02','r',121,2,11483,'','Kúpiť vs. dovoliť si'],['DfUbtNiuiFK','plus','2026-11-04','r',26,0,7323,'','AI zmení svet, ale zarobíš na nej?'],['Dfc-k1WOdNO','plus','2026-11-07','r',32,0,4415,'','Fakt, ktorý väčšina investorov nepozná'],
+ ['Dfme2emCizg','plus','2026-11-11','r',22,6,973,'','Byt vs ETF: 150 000 € na 20 rokov'],['DfxmdsCDaPT','plus','2026-11-15','r',13,0,595,'','Psychológia peňazí 2/5: Nikdy nie je dosť'],['DfVUK0aOdf1','plus','2026-11-04','r',11,0,517,'','Prečo je problém vlastniť S&P 500'],
+ ['Dfp0tg0O5YH','plus','2026-11-12','r',13,0,428,'','Kto investuje podľa minulosti?'],['DfzqV2ZCHcm','plus','2026-11-16','r',7,0,401,'','Psychológia peňazí 3/5: Nikto nie je blázon'],['DfkmFA8OxTQ','plus','2026-11-10','r',12,0,378,'','Amerika nebola vždy najväčšia ekonomika'],
+ ['DfseeMiir_F','plus','2026-11-13','r',14,0,315,'','Ronald Read: upratovač s 8 miliónmi'],['DfunwJpjQMg','plus','2026-11-14','r',6,0,270,'','Psychológia peňazí 1/5: Nič nie je zadarmo'],
+ ['Df74UEvRDnC','lp','2026-11-19','r',221,1,22879,'reel-gta6'],['DgALyUMRL5f','lp','2026-11-21','r',230,9,19970,'reel-korekcia'],['DfxP_INxsSe','lp','2026-11-15','r',112,0,11769,'reel-druhy-pilier'],
+ ['DfsPYGhxhhR','lp','2026-11-13','r',150,1,11717,'reel-etf'],['DgLUleaRxOT','lp','2026-11-25','r',41,0,6509,'reel-zlozene-urocenie'],['Dfunp3AR8nX','lp','2026-11-14','r',45,0,5705,'reel-investovanie-1'],
+ ['DfsYT9mxGXa','lp','2026-11-13','r',18,0,5177,'reel-nvidia'],['DgP0IALRk5K','lp','2026-11-27','r',58,1,3061,'reel-black-friday'],['DgDsUkqxKZh','lp','2026-11-22','r',44,0,2422,'reel-zlato'],
+ ['DfuFs8jRi9l','lp','2026-11-14','r',25,0,1594,'reel-anthropic'],['DfzbajCxLpl','lp','2026-11-16','r',53,0,1564,'reel-inflacia'],['Df0RH1eR6uU','lp','2026-11-16','r',54,3,1392,'reel-uver'],
+ ['DfwgP6tRu3x','lp','2026-11-15','r',16,2,1000,'reel-investovanie-3'],['DgS79qBRtUp','lp','2026-11-28','r',9,0,596,'reel-poplatky'],['Df4hBCEx0iC','lp','2026-11-18','r',18,0,543,'reel-urokove-sadzby'],
+ ['Df2rra1xFdC','lp','2026-11-17','r',16,0,529,'reel-diverzifikacia'],['DfvFBtZRvhh','lp','2026-11-14','r',14,0,526,'reel-investovanie-2'],['DgGImUcRi4G','lp','2026-11-23','r',11,0,473,'reel-opcie'],
+ ['Df2eYIARR0_','lp','2026-11-17','r',12,0,461,'reel-ipo'],['Df-hTlfR0Db','lp','2026-11-20','r',8,0,430,'reel-dlhopisy'],['DgNxm8cR2oB','lp','2026-11-26','r',6,0,298,'reel-kreditka']
+].map(([code, acc, d, typ, likes, com, views, pid, name]) => ({ code, acc, d, typ, likes, com, views, pid, name, url: 'https://www.instagram.com/' + { js: 'js_mentor', plus: 'js_mentor_plus', lp: 'ludske_peniaze' }[acc] + (typ === 'r' ? '/reel/' : '/p/') + code + '/' }));
+const IGP = Object.fromEntries(IGR.filter(r => r.pid).map(r => [r.pid, r]));
+const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+function igSync() { if ((S.meta.ig || {}).at === IG_AT) return; for (const r of IGR) if (r.pid && byId[r.pid]) { const o = st(r.pid); S.posts[r.pid] = Object.assign({}, o, { pub: r.d, acc: r.acc, t: Date.now() }); }
+  S.meta.ig = { at: IG_AT, t: Date.now() }; lsSet(); }
 const SV = (id, title, img, hh, yt, note) => ({ id, title, img, kind: 'long', ts: Date.parse(yt || hh), prod: { s: 1, n: 1, st: 1, ti: 1 }, ch: { hh: hh ? { pub: hh } : { on: false }, yt: yt ? { pub: yt } : {} }, note: note || '', t: 0 });
 const SEED = [
   SV('v-chaos', 'Chaos na akciovom trhu? Čo sa vlastne deje?', 'chaos', '', '2026-11-26'),
@@ -224,7 +256,7 @@ async function load() {
         for (const id in loc) if (!srv[id] || (loc[id].t || 0) > (srv[id].t || 0)) { srv[id] = loc[id]; push(kind, id); } }
       lsSet(); }
   } catch (e) {}
-  seedVideos();
+  seedVideos(); igSync();
   $('sync').textContent = cloud ? 'uložené pre všetky zariadenia' : 'uložené len v tomto zariadení';
 }
 
@@ -260,7 +292,7 @@ const pl = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const KB = (t, c) => `<span class="kb ${c || ''}">${t}</span>`;
 const IC = { home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  vid: '<rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="m16 10 5-3v10l-5-3z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>' };
+  vid: '<rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="m16 10 5-3v10l-5-3z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>' };
 const sv = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 let toastT, toastUndo;
 function toast(text, undo) { $('toastT').textContent = text; toastUndo = undo; $('toastB').hidden = !undo; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), undo ? 6000 : 2400); }
@@ -310,7 +342,7 @@ const ready = () => POSTS.filter(p => !st(p.id).pub && !st(p.id).plan);
 function nextFree(ev, kinds) { let d = today(); for (let i = 0; i < 60; i++, d = addDays(d, 1)) if (!ev.some(e => e.d === d && kinds.includes(e.k))) return d; return d; }
 
 /* ---- smerovanie ---- */
-const NAV = [['prehlad', 'Prehľad', 'home'], ['instagram', 'Instagram', 'grid'], ['videa', 'Videá', 'vid'], ['plan', 'Plán', 'cal'], ['napady', 'Nápady', 'bulb']];
+const NAV = [['prehlad', 'Prehľad', 'home'], ['instagram', 'Instagram', 'grid'], ['videa', 'Videá', 'vid'], ['plan', 'Plán', 'cal'], ['vysledky', 'Výsledky', 'chart'], ['napady', 'Nápady', 'bulb']];
 let R = { v: 'prehlad', a: '' }, igF = 'all', q = '', slide = 1;
 function route() { const h = decodeURIComponent(location.hash.slice(1)); const i = h.indexOf('/'); R = { v: (i < 0 ? h : h.slice(0, i)) || 'prehlad', a: i < 0 ? '' : h.slice(i + 1) }; slide = 1; render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', route);
@@ -323,7 +355,7 @@ function chrome() {
   const wk = ev.filter(e => e.d >= mon && e.d <= addDays(mon, 6)), out = wk.filter(e => e.done).length;
   $('week').innerHTML = `<p>Tento týždeň vonku</p><b>${out} z ${wk.length}</b><small>${wk.length ? 'naplánovaných vecí' : 'zatiaľ nič v pláne'}</small>`;
 }
-function render() { chrome(); const f = { prehlad: vPrehlad, instagram: vInstagram, post: vPost, videa: vVidea, video: vVideo, plan: vPlan, napady: vNapady, tema: vTema }[R.v] || vPrehlad; selList = []; $('main').innerHTML = f(); selBar(); document.querySelectorAll('textarea[data-grow]').forEach(grow); }
+function render() { chrome(); const f = { prehlad: vPrehlad, instagram: vInstagram, post: vPost, videa: vVidea, video: vVideo, plan: vPlan, napady: vNapady, tema: vTema, vysledky: vVysledky }[R.v] || vPrehlad; selList = []; $('main').innerHTML = f(); selBar(); document.querySelectorAll('textarea[data-grow]').forEach(grow); }
 
 /* ---- Prehľad ---- */
 function bridgeRow(v) {
@@ -392,7 +424,7 @@ function vPost() {
   const ths = p.n > 1 ? `<div class="ths">${Array.from({ length: p.n }, (_, i) => `<button class="${i + 1 === slide ? 'on' : ''}" data-a="slide" data-n="${i + 1}" aria-label="Obrázok ${i + 1}"><img src="${file(p, i + 1)}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
   return `<a class="crumb" href="#instagram">‹ Instagram</a>
   <div class="det"><div><div class="view" id="view"><img id="vimg" src="${file(p, slide)}" alt="${esc(p.name)}">${p.n > 1 ? `<span class="cnt" id="vcnt">${slide} / ${p.n}</span><button class="pv" data-a="slide" data-n="prev" aria-label="Predošlý">‹</button><button class="nx" data-a="slide" data-n="next" aria-label="Ďalší">›</button>` : ''}</div>${ths}</div>
-  <div class="rp"><h1 style="font-size:28px">${esc(p.name)}</h1><div class="meta"><span class="t ${s.pub ? 'o' : s.plan ? 'g' : ''}">${s.pub ? 'Zverejnené ' + dshort(s.pub) : s.plan ? 'Naplánované ' + nice(s.plan) : 'Bez termínu'}</span><span class="t">${kusy(p)}</span><span class="t">${esc(p.tema)}</span><span class="t g">${accName(accOf(p))}</span></div>
+  <div class="rp"><h1 style="font-size:28px">${esc(p.name)}</h1><div class="meta"><span class="t ${s.pub ? 'o' : s.plan ? 'g' : ''}">${s.pub ? 'Zverejnené ' + dshort(s.pub) : s.plan ? 'Naplánované ' + nice(s.plan) : 'Bez termínu'}</span><span class="t">${kusy(p)}</span><span class="t">${esc(p.tema)}</span><span class="t g">${accName(accOf(p))}</span></div>${IGP[p.id] ? `<p class="path" style="margin-top:12px">Na Instagrame od ${dshort(IGP[p.id].d)}: <b>${IGP[p.id].views ? num(IGP[p.id].views) + ' zhliadnutí, ' : ''}${num(IGP[p.id].likes)} lajkov, ${num(IGP[p.id].com)} komentárov</b> (stav k ${dshort(IG_AT)}). <a href="${IGP[p.id].url}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Otvoriť na Instagrame</a></p>` : ''}
     <div class="btns" style="margin:16px 0 0;width:100%"><button class="btn ${s.pub ? 'ok' : 'p'}" style="flex:1" data-a="post-pub" data-id="${p.id}">${s.pub ? '✓ Zverejnené, zrušiť' : 'Označiť ako zverejnené'}</button></div>
     <button type="button" class="lnk" data-a="sel-go" data-id="${p.id}">Označiť viac naraz</button>
     <div class="fld"><span>Účet</span><div class="seg" style="width:max-content;max-width:100%;flex-wrap:wrap">${ACC.map(([k, n]) => `<button class="${accOf(p) === k ? 'on' : ''}" data-a="post-acc" data-id="${p.id}" data-k="${k}">${n}</button>`).join('')}</div></div>
@@ -449,6 +481,17 @@ function vVideo() {
 function vPlan() { const ev = events(), nd = ready().length;
   return `<div class="top"><div><h1>Plán. <i>Najbližších 14 dní.</i></h1><p class="sub">Všetky kanály na jednom mieste. Bez termínu ${pl(nd, 'čaká', 'čakajú', 'čaká')} <b>${nd} ${pl(nd, 'hotová vec', 'hotové veci', 'hotových vecí')}</b>.</p></div><div class="btns"><a class="btn" href="#instagram">Zaradiť príspevky</a></div></div>
   <div class="pan" style="margin-top:22px;max-width:760px">${weekHtml(ev, 14)}</div>`; }
+function vVysledky() {
+  const SEC = [['js', 'JS Mentor', 'likes', 'Príbehy ľudí ťahajú najviac: Keanu, Einstein a Verstappen majú 9 až 22-krát viac lajkov ako bežný príspevok. Najviac komentárov má Slovensko (359). Príspevky s číslami a investovaním (kríza 2008, svetový majetok, 7 pojmov) sú pod priemerom.'],
+    ['lp', 'Ľudské peniaze', 'views', 'Aktuálne témy vyhrávajú: GTA 6 a „akcie padajú“ majú okolo 20 000 zhliadnutí, druhý pilier a ETF okolo 12 000. Výkladové pojmy bez háčika (dlhopis, IPO, opcie, kreditka) končia pod 600.'],
+    ['plus', 'JS Mentor Plus', 'views', 'Malý profil. Najviac zhliadnutí majú Reels zdieľané aj na hlavnom profile (Kúpiť vs. dovoliť si, AI a rok 2000). Z príspevkov je prvý „Prečo trhy padajú“ (277 lajkov).']];
+  const row = (r, i, key) => { const p = byId[r.pid]; return `<a class="row" href="${p ? '#post/' + p.id : r.url}" ${p ? '' : 'target="_blank" rel="noopener"'}><span class="rk">${i + 1}</span>${p ? `<img src="${thumb(p)}" alt="" loading="lazy">` : '<i class="noi"></i>'}<div><b>${esc(p ? p.name : r.name)}</b><p><span>${dshort(r.d)}</span><span class="t">${r.typ === 'r' ? 'Reel' : 'Príspevok'}</span>${p ? '' : '<span>nie je v Štúdiu</span>'}</p></div><div class="nm"><b>${num(key === 'views' && r.views ? r.views : r.likes)}</b><small>${key === 'views' && r.views ? 'zhliadnutí' : 'lajkov'}</small><small>${key === 'views' && r.views ? num(r.likes) + ' lajkov · ' : ''}${num(r.com)} kom.</small></div></a>`; };
+  return `<div class="top"><div><h1>Výsledky. <i>Čo zabralo za posledný mesiac.</i></h1><p class="sub">Čísla z Instagramu k ${dshort(IG_AT)} (lajky, komentáre, zhliadnutia). Dosah a uloženia Instagram verejne neukazuje. Neobnovujú sa samy.</p></div></div>
+  ${SEC.map(([k, n, key, txt]) => { const L = IGR.filter(r => r.acc === k).sort((a, b) => (key === 'views' ? (b.views || 0) - (a.views || 0) : 0) || b.likes - a.likes), sum = f => L.reduce((a, r) => a + (r[f] || 0), 0);
+    return `<div class="grp"><h3><u style="background:var(--gold)"></u>${n}<em>${L.length} ${pl(L.length, 'vec', 'veci', 'vecí')} za mesiac</em></h3><p class="sub" style="margin:8px 0 4px;max-width:900px">${txt}</p>
+    <div class="meta" style="margin:10px 0 2px"><span class="t g">${num(sum('likes'))} lajkov spolu</span><span class="t">${num(sum('com'))} komentárov</span>${sum('views') ? `<span class="t">${num(sum('views'))} zhliadnutí Reels</span>` : ''}</div>
+    <div class="res">${L.map((r, i) => row(r, i, key)).join('')}</div></div>`; }).join('')}`;
+}
 function vNapady() {
   const L = Object.entries(S.ideas).map(([id, i]) => Object.assign({ id }, i)).filter(i => !i.done).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const topics = [...new Set(vids().map(v => (v.topic || '').trim()).filter(Boolean))];
