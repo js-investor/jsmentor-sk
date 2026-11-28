@@ -278,8 +278,8 @@ const accName = k => (ACC.find(a => a[0] === k) || ACC[2])[1];
 let accF = 'all', selOn = false, sel = new Set(), selList = [];
 const accSeg = L => `<div class="seg">${[['all', 'Všetky účty']].concat(ACC).map(([k, n]) => `<button class="${accF === k ? 'on' : ''}" data-a="acc-f" data-k="${k}">${n} ${k === 'all' ? L.length : L.filter(p => accOf(p) === k).length}</button>`).join('')}</div>`;
 const selBtn = () => `<button class="btn sm ${selOn ? 'p' : ''}" data-a="sel-mode">${selOn ? 'Hotovo' : 'Označiť viac'}</button>`;
-const stLab = p => st(p.id).pub ? '✓' : st(p.id).plan ? nice(st(p.id).plan) : '';
-const stCls = p => st(p.id).pub ? 'pb' : st(p.id).plan ? 'pl' : 'rd';
+const stLab = p => st(p.id).pub ? '✓' : '';
+const stCls = p => st(p.id).pub ? 'pb' : 'rd';
 const pick = p => `<a class="${stCls(p)} ${sel.has(p.id) ? 'sel' : ''}" href="#post/${p.id}" ${selOn ? `data-a="sel" data-id="${p.id}" role="checkbox" aria-checked="${sel.has(p.id)}"` : ''} title="${esc(p.name)}"><img src="${thumb(p)}" alt="${esc(p.name)}" loading="lazy">${stLab(p) ? `<span>${stLab(p)}</span>` : ''}${isReel(p) ? '<em>▶</em>' : ''}</a>`;
 function selBar() {
   const on = selOn && (R.v === 'instagram' || R.v === 'videa'), el = $('selbar'), n = sel.size, d = n ? '' : 'disabled';
@@ -337,11 +337,11 @@ function events() {
   return ev;
 }
 const evOn = (ev, d) => ev.filter(e => e.d === d);
-const ready = () => POSTS.filter(p => !st(p.id).pub && !st(p.id).plan);
+const ready = () => POSTS.filter(p => !st(p.id).pub);
 function nextFree(ev, kinds) { let d = today(); for (let i = 0; i < 60; i++, d = addDays(d, 1)) if (!ev.some(e => e.d === d && kinds.includes(e.k))) return d; return d; }
 
 /* ---- smerovanie ---- */
-const NAV = [['prehlad', 'Prehľad', 'home'], ['instagram', 'Instagram', 'grid'], ['videa', 'Videá', 'vid'], ['plan', 'Plán', 'cal'], ['vysledky', 'Výsledky', 'chart'], ['napady', 'Nápady', 'bulb']];
+const NAV = [['prehlad', 'Prehľad', 'home'], ['instagram', 'Instagram', 'grid'], ['videa', 'Videá', 'vid'], ['vysledky', 'Výsledky', 'chart'], ['napady', 'Nápady', 'bulb']];
 let R = { v: 'prehlad', a: '' }, igF = 'all', q = '', slide = 1;
 function route() { const h = decodeURIComponent(location.hash.slice(1)); const i = h.indexOf('/'); R = { v: (i < 0 ? h : h.slice(0, i)) || 'prehlad', a: i < 0 ? '' : h.slice(i + 1) }; slide = 1; render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', route);
@@ -351,7 +351,7 @@ function chrome() {
   $('nav').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" class="${k === sec ? 'on' : ''}">${sv(i)}${n}<em>${cnt[k] || ''}</em></a>`).join('');
   $('tab').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" class="${k === sec ? 'on' : ''}">${sv(i)}${n}</a>`).join('');
 }
-function render() { chrome(); const f = { prehlad: vPrehlad, instagram: vInstagram, post: vPost, videa: vVidea, video: vVideo, plan: vPlan, napady: vNapady, tema: vTema, vysledky: vVysledky }[R.v] || vPrehlad; selList = []; $('main').innerHTML = f(); selBar(); document.querySelectorAll('textarea[data-grow]').forEach(grow); }
+function render() { chrome(); const f = { prehlad: vPrehlad, instagram: vInstagram, post: vPost, videa: vVidea, video: vVideo, napady: vNapady, tema: vTema, vysledky: vVysledky }[R.v] || vPrehlad; selList = []; $('main').innerHTML = f(); selBar(); document.querySelectorAll('textarea[data-grow]').forEach(grow); }
 
 /* ---- Prehľad ---- */
 function bridgeRow(v) {
@@ -359,7 +359,7 @@ function bridgeRow(v) {
   let mid, btn;
   if (yt.never) { mid = `<p><b>Len pre členov</b><span>nejde von</span></p><div class="pg"><i style="width:0"></i></div>`; btn = `<button class="btn sm ok" data-a="yt-never" data-id="${v.id}">Ostáva na HeroHero</button>`; }
   else { mid = `<p><b>${left <= 0 ? 'Voľné od ' + nice(f) : 'Exkluzívne ešte ' + left + ' ' + pl(left, 'deň', 'dni', 'dní')}</b><span>${Math.min(gone, ex)} z ${ex} dní</span></p><div class="pg"><i style="width:${ex ? Math.min(100, Math.round(gone / ex * 100)) : 100}%"></i></div>`;
-    btn = yt.plan ? `<a class="btn sm" href="#video/${v.id}">YouTube ${nice(yt.plan)}</a>` : `<button class="btn sm ${left <= 0 ? 'p' : ''}" data-a="yt-plan" data-id="${v.id}">Naplánovať na ${left <= 0 ? 'YouTube' : dshort(f)}</button>`; }
+    btn = left <= 0 ? `<button class="btn sm p" data-a="ch-pub" data-id="${v.id}" data-k="yt">Je už na YouTube</button>` : `<a class="btn sm" href="#video/${v.id}">Otvoriť</a>`; }
   return `<div class="br"><a href="#video/${v.id}"><h4>${esc(v.title || 'Bez názvu')}</h4><p>na HeroHero od ${dshort(hh.pub)}</p></a><div class="ex">${mid}</div>${btn}</div>`;
 }
 function weekHtml(ev, n) {
@@ -371,39 +371,37 @@ function vPrehlad() {
   const ev = events(), t = today(), hr = new Date().getHours(), V = vids();
   const td = evOn(ev, t).filter(e => !e.done), rdy = ready(), rdyP = rdy.filter(p => !isReel(p)), rdyR = rdy.filter(isReel);
   const next = ks => ev.filter(e => !e.done && e.d >= t && ks.includes(e.k)).sort((a, b) => a.d < b.d ? -1 : 1)[0];
-  const nx = e => e ? `${nice(e.d).replace(/^./, c => c.toUpperCase())}: <b>${esc(e.t)}</b>` : 'Nič naplánované';
+  const last = ks => ev.filter(e => e.done && ks.includes(e.k)).sort((a, b) => a.d < b.d ? 1 : -1)[0];
+  const nx = e => e ? `Naposledy ${dshort(e.d)}: <b>${esc(e.t)}</b>` : 'Zatiaľ nič vonku';
   const br = V.filter(v => v.kind !== 'reel' && vch(v, 'hh').pub && !vch(v, 'yt').pub);
-  const brFree = br.filter(v => !vch(v, 'yt').never && !vch(v, 'yt').plan && diff(freeDate(v), t) <= 0);
+  const brFree = br.filter(v => !vch(v, 'yt').never && diff(freeDate(v), t) <= 0);
   const ytWait = V.filter(v => v.kind !== 'reel' && !vch(v, 'yt').pub && !vch(v, 'yt').never && (v.prod || {}).ti);
   const reelV = V.filter(v => v.kind === 'reel' && !vch(v, 're').pub && (v.prod || {}).ti);
-  const sum = td.length ? `Dnes ${pl(td.length, 'ide von', 'idú von', 'ide von')} <b>${td.length} ${pl(td.length, 'vec', 'veci', 'vecí')}</b>.` : `Na dnes nemáš nič naplánované.`;
+  const sum = `Nepridaných máš <b>${rdyP.length} ${pl(rdyP.length, 'príspevok', 'príspevky', 'príspevkov')}</b> a <b>${rdyR.length} ${pl(rdyR.length, 'Reel', 'Reels', 'Reels')}</b>.`;
   const tile = (k, n, num, sm, p, h) => `<a class="kt" href="${h}"><div class="h">${KB(k, 'on')}${n}</div><b>${num}<small>${sm}</small></b><p>${p}</p></a>`;
   // diery v pláne
   const gaps = [];
-  let empty = null; for (let i = 0, d = t; i < 7; i++, d = addDays(d, 1)) if (!evOn(ev, d).length) { empty = d; break; }
-  if (empty && rdy[0]) gaps.push(`<div class="gap"><u>!</u><div><b>${empty === t ? 'Dnes' : DNIL[pd(empty).getDay()].replace(/^./, c => c.toUpperCase()) + ' ' + dshort(empty)} nemáš nič</b><p>Čaká hotový: ${esc(rdy[0].name)}</p></div><button class="btn sm" data-a="gap-fill" data-id="${rdy[0].id}" data-d="${empty}">Zaradiť</button></div>`);
   const lastYt = V.map(v => vch(v, 'yt').pub).filter(Boolean).sort().pop();
-  if (brFree[0] && (!lastYt || diff(t, lastYt) >= 7)) gaps.push(`<div class="gap"><u>${lastYt ? diff(t, lastYt) : '▶'}</u><div><b>${lastYt ? 'Na YouTube ' + diff(t, lastYt) + ' dní nič' : 'Na YouTube zatiaľ nič'}</b><p>Voľné z HeroHero: ${esc(brFree[0].title || 'Bez názvu')}</p></div><button class="btn sm" data-a="yt-plan" data-id="${brFree[0].id}">Naplánovať</button></div>`);
+  if (brFree[0] && (!lastYt || diff(t, lastYt) >= 7)) gaps.push(`<div class="gap"><u>${lastYt ? diff(t, lastYt) : '▶'}</u><div><b>${lastYt ? 'Na YouTube ' + diff(t, lastYt) + ' dní nič' : 'Na YouTube zatiaľ nič'}</b><p>Voľné z HeroHero: ${esc(brFree[0].title || 'Bez názvu')}</p></div><a class="btn sm" href="#video/${brFree[0].id}">Otvoriť</a></div>`);
   const old = Object.values(S.ideas).filter(i => !i.done && i.ts && Date.now() - i.ts > 30 * 864e5);
   if (old.length) gaps.push(`<div class="gap"><u>${old.length}</u><div><b>${old.length} ${pl(old.length, 'nápad starší', 'nápady staršie', 'nápadov starších')} ako mesiac</b><p>${esc(old.sort((a, b) => a.ts - b.ts)[0].text)}</p></div><a class="btn sm" href="#napady">Pozrieť</a></div>`);
   return `<div class="top"><div><h1>${hr < 10 ? 'Dobré ráno' : hr < 18 ? 'Dobrý deň' : 'Dobrý večer'}. <i>Čo dnes vydáš?</i></h1><p class="sub">${sum}${brFree.length ? ` ${brFree.length === 1 ? 'Jedno video' : brFree.length + ' videá'} z HeroHero ${brFree.length === 1 ? 'je voľné' : 'sú voľné'} <b>na YouTube</b>.` : ''}</p></div>
     <div class="btns"><a class="btn" href="#instagram">Príspevky</a><button class="btn p" data-a="video-new" data-k="long">+ Nové video</button></div></div>
   <form class="cap" data-f="idea">${sv('bulb')}<input name="t" autocomplete="off" maxlength="4000" placeholder="Zapíš nápad jednou vetou a stlač Enter…" aria-label="Nový nápad"><button class="btn sm" type="submit">Uložiť</button></form>
-  <div class="ch4">${tile('IG', 'Príspevky', rdyP.length, pl(rdyP.length, 'pripravený', 'pripravené', 'pripravených'), nx(next(['IG'])), '#instagram')}
-    ${tile('R', 'Reels', rdyR.length + reelV.length, pl(rdyR.length + reelV.length, 'pripravený', 'pripravené', 'pripravených'), nx(next(['R'])), '#instagram')}
-    ${tile('YT', 'YouTube', ytWait.length, pl(ytWait.length, 'čaká', 'čakajú', 'čaká'), nx(next(['YT'])), '#videa')}
-    ${tile('HH', 'HeroHero', br.length, 'len u členov', nx(next(['HH'])), '#videa')}</div>
+  <div class="ch4">${tile('IG', 'Príspevky', rdyP.length, pl(rdyP.length, 'nepridaný', 'nepridané', 'nepridaných'), nx(last(['IG'])), '#instagram')}
+    ${tile('R', 'Reels', rdyR.length + reelV.length, pl(rdyR.length + reelV.length, 'nepridaný', 'nepridané', 'nepridaných'), nx(last(['R'])), '#instagram')}
+    ${tile('YT', 'YouTube', ytWait.length, pl(ytWait.length, 'čaká', 'čakajú', 'čaká'), nx(last(['YT'])), '#videa')}
+    ${tile('HH', 'HeroHero', br.length, 'len u členov', nx(last(['HH'])), '#videa')}</div>
   ${gaps.length ? `<div class="gaps">${gaps.join('')}</div>` : ''}
-  <div class="two"><div class="pan"><h3>Z HeroHero na YouTube <span>členovia to majú prví, potom to môže ísť von</span></h3>
+  <div class="pan" style="margin-top:14px"><h3>Z HeroHero na YouTube <span>členovia to majú prví, potom to môže ísť von</span></h3>
     ${br.length ? br.map(bridgeRow).join('') : `<p class="empty">Zatiaľ tu nič nie je. Keď pri dlhom videu označíš, že je vonku na HeroHero, objaví sa tu a začne sa mu počítať lehota, po ktorej môže ísť na YouTube.</p>`}
-    <div class="cd" style="margin:6px 0 10px"><div class="ln" style="margin:0"><label for="exd">Bežná lehota len pre členov</label><input class="in" id="exd" type="number" min="0" max="365" style="width:78px" data-i="meta-ex" value="${exDays({})}"><label>dní</label></div></div></div>
-  <div class="pan"><h3>Najbližších 7 dní</h3>${weekHtml(ev, 7)}<a class="btn sm" href="#plan" style="margin:6px 0 10px">Celý plán</a></div></div>`;
+    <div class="cd" style="margin:6px 0 10px"><div class="ln" style="margin:0"><label for="exd">Bežná lehota len pre členov</label><input class="in" id="exd" type="number" min="0" max="365" style="width:78px" data-i="meta-ex" value="${exDays({})}"><label>dní</label></div></div></div>`;
 }
 
 /* ---- Instagram ---- */
 function vInstagram() {
   const ev = events(), f = p => (accF === 'all' || accOf(p) === accF) && (igF === 'all' || (igF === 'reel') === isReel(p)) && (!q || p.name.toLowerCase().includes(q));
-  const P = POSTS.filter(f), plan = P.filter(p => !st(p.id).pub && st(p.id).plan).sort((a, b) => st(a.id).plan < st(b.id).plan ? 1 : -1), pub = P.filter(p => st(p.id).pub).sort((a, b) => st(a.id).pub < st(b.id).pub ? 1 : -1), rd = P.filter(p => !st(p.id).pub && !st(p.id).plan);
+  const P = POSTS.filter(f), plan = [], pub = P.filter(p => st(p.id).pub).sort((a, b) => st(a.id).pub < st(b.id).pub ? 1 : -1), rd = P.filter(p => !st(p.id).pub);
   const cell = (p, c, lab) => `<a class="${c}" href="#post/${p.id}" title="${esc(p.name)}"><img src="${thumb(p)}" alt="${esc(p.name)}" loading="lazy"><span>${lab}</span>${isReel(p) ? '<em>▶</em>' : ''}</a>`;
   const grid = plan.concat(pub, rd).map(pick).join('');
   const seg = [['all', 'Všetko ' + POSTS.length], ['post', 'Príspevky ' + POSTS.filter(p => !isReel(p)).length], ['reel', 'Reels ' + POSTS.filter(isReel).length]];
@@ -420,11 +418,10 @@ function vPost() {
   const ths = p.n > 1 ? `<div class="ths">${Array.from({ length: p.n }, (_, i) => `<button class="${i + 1 === slide ? 'on' : ''}" data-a="slide" data-n="${i + 1}" aria-label="Obrázok ${i + 1}"><img src="${file(p, i + 1)}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
   return `<a class="crumb" href="#instagram">‹ Instagram</a>
   <div class="det"><div><div class="view" id="view"><img id="vimg" src="${file(p, slide)}" alt="${esc(p.name)}">${p.n > 1 ? `<span class="cnt" id="vcnt">${slide} / ${p.n}</span><button class="pv" data-a="slide" data-n="prev" aria-label="Predošlý">‹</button><button class="nx" data-a="slide" data-n="next" aria-label="Ďalší">›</button>` : ''}</div>${ths}</div>
-  <div class="rp"><h1 style="font-size:28px">${esc(p.name)}</h1><div class="meta"><span class="t ${s.pub ? 'o' : s.plan ? 'g' : ''}">${s.pub ? 'Zverejnené ' + dshort(s.pub) : s.plan ? 'Naplánované ' + nice(s.plan) : 'Bez termínu'}</span><span class="t">${kusy(p)}</span><span class="t">${esc(p.tema)}</span><span class="t g">${accName(accOf(p))}</span></div>${IGP[p.id] ? `<p class="path" style="margin-top:12px">Na Instagrame od ${dshort(IGP[p.id].d)}: <b>${IGP[p.id].views ? num(IGP[p.id].views) + ' zhliadnutí, ' : ''}${num(IGP[p.id].likes)} lajkov, ${num(IGP[p.id].com)} komentárov</b> (stav k ${dshort(IG_AT)}). <a href="${IGP[p.id].url}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Otvoriť na Instagrame</a></p>` : ''}
+  <div class="rp"><h1 style="font-size:28px">${esc(p.name)}</h1><div class="meta"><span class="t ${s.pub ? 'o' : ''}">${s.pub ? 'Zverejnené ' + dshort(s.pub) : 'Nepridané'}</span><span class="t">${kusy(p)}</span><span class="t">${esc(p.tema)}</span><span class="t g">${accName(accOf(p))}</span></div>${IGP[p.id] ? `<p class="path" style="margin-top:12px">Na Instagrame od ${dshort(IGP[p.id].d)}: <b>${IGP[p.id].views ? num(IGP[p.id].views) + ' zhliadnutí, ' : ''}${num(IGP[p.id].likes)} lajkov, ${num(IGP[p.id].com)} komentárov</b> (stav k ${dshort(IG_AT)}). <a href="${IGP[p.id].url}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Otvoriť na Instagrame</a></p>` : ''}
     <div class="btns" style="margin:16px 0 0;width:100%"><button class="btn ${s.pub ? 'ok' : 'p'}" style="flex:1" data-a="post-pub" data-id="${p.id}">${s.pub ? '✓ Zverejnené, zrušiť' : 'Označiť ako zverejnené'}</button></div>
     <button type="button" class="lnk" data-a="sel-go" data-id="${p.id}">Označiť viac naraz</button>
     <div class="fld"><span>Účet</span><div class="seg" style="width:max-content;max-width:100%;flex-wrap:wrap">${ACC.map(([k, n]) => `<button class="${accOf(p) === k ? 'on' : ''}" data-a="post-acc" data-id="${p.id}" data-k="${k}">${n}</button>`).join('')}</div></div>
-    <label class="fld"><span>Plán zverejnenia</span><input class="in" type="date" data-i="post-plan" data-id="${p.id}" value="${esc(s.plan || '')}"></label>
     <div class="cpt" style="margin-top:16px"><h6 class="lbl">Popisok<button type="button" data-a="post-copy" data-id="${p.id}">Kopírovať</button></h6><textarea data-grow data-i="post-cap" data-id="${p.id}" placeholder="Sem napíš popisok…">${esc(s.cap ?? p.cap ?? '')}</textarea></div>
     <div class="btns" style="margin:12px 0 0;width:100%">${isReel(p) ? '' : `<button class="btn" style="flex:1" data-a="post-dl" data-id="${p.id}">Stiahnuť ${p.n === 1 ? 'obrázok' : 'všetkých ' + p.n}</button>`}</div>
     <label class="fld"><span>Poznámka</span><textarea class="in note" data-i="post-note" data-id="${p.id}" placeholder="Čokoľvek k tomuto príspevku">${esc(s.note || '')}</textarea></label>
@@ -442,7 +439,7 @@ function vVidea() {
     : `<div class="pan" style="margin-top:22px"><p class="empty">Zatiaľ tu nemáš žiadne video. Stlač „+ Nové video“, napíš scenár a odškrtávaj, čo je hotové.</p></div>`}`;
 }
 function chBlock(v, k, lab, name, body, cls, right) { return `<div class="stop ${cls}"><u>${cls === 'd' ? '✓' : ''}</u><h4>${KB(lab, cls === 'd' ? 'ok' : cls === 'n' ? 'pl' : '')}${name}<em>${right || ''}</em></h4><div class="cd">${body}</div></div>`; }
-function pubLine(v, k, c) { return `<div class="ln">${c.pub ? `<button class="btn sm ok" data-a="ch-pub" data-id="${v.id}" data-k="${k}">✓ Vonku od ${dshort(c.pub)}, zrušiť</button>` : `<label>Plán</label><input class="in" type="date" data-i="ch-plan" data-id="${v.id}" data-k="${k}" value="${esc(c.plan || '')}"><button class="btn sm" data-a="ch-pub" data-id="${v.id}" data-k="${k}">Označiť ako vonku</button>`}</div>`; }
+function pubLine(v, k, c) { return `<div class="ln">${c.pub ? `<button class="btn sm ok" data-a="ch-pub" data-id="${v.id}" data-k="${k}">✓ Vonku od ${dshort(c.pub)}, zrušiť</button>` : `<button class="btn sm" data-a="ch-pub" data-id="${v.id}" data-k="${k}">Označiť ako vonku</button>`}</div>`; }
 function vVideo() {
   const v0 = S.videos[R.a]; if (!v0) return `<p class="empty">Toto video tu nie je. <a class="btn sm" href="#videa">Späť na videá</a></p>`;
   const v = Object.assign({ id: R.a }, v0), p = v.prod || {}, n = words(v);
