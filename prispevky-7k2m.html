@@ -1152,7 +1152,7 @@ const XIKK = [['Ľudia', 'muz:Muž|zena:Žena|par:Pár|rodina:Rodina|dieta:Dieť
   ['Peniaze', 'vyplata:Výplata|banka:Banka|investicie:Investície|dlh:Dlh|hypoteka:Hypotéka|poistenie:Poistenie|dane:Dane a papiere|uspory:Úspory|zlato:Zlato'],
   ['Znaky', 'usmev:Úsmev|smutok:Smútok|prekvapenie:Prekvapenie|palec-hore:Palec hore|palec-dole:Palec dole|srdce:Srdce|otaznik:Otáznik|vykricnik:Výkričník|fajka:Fajka|krizik:Krížik'],
   ['Cesta', 'semienko:Semienko|stromcek:Stromček|strom:Strom|strom-kos:Strom s úrodou|strom-lezadlo:Strom a oddych|penazenka:Peňaženka|trezor:Trezor|smerovnik:Smerovník|cesta:Cesta'],
-  ['Svet', 'usa:USA|europa:Európa|japonsko:Japonsko|cina:Čína|india:India|taiwan:Taiwan|britania:Veľká Británia|brazilia:Brazília|svet:Celý svet'],
+  ['Svet', 'usa:USA|europa:Európa|japonsko:Japonsko|cina:Čína|india:India|taiwan:Taiwan|britania:Veľká Británia|brazilia:Brazília|slovensko:Slovensko|svet:Celý svet'],
   ['Fondy', 'buffett:Warren Buffett|velke-firmy:Veľké firmy|stredne-firmy:Stredné firmy|male-firmy:Malé firmy|dividendy:Dividendy|dlhopisy:Dlhopisy|technologie:Technológie|hotovost:Hotovosť|byk:Akciový trh'],
   ['Firmy', 'apple:Apple|microsoft:Microsoft|nvidia:Nvidia|amazon:Amazon|google:Google|meta:Meta|tesla:Tesla|coca-cola:Coca-Cola|amex:American Express|tsmc:TSMC|samsung:Samsung|tencent:Tencent|toyota:Toyota|nestle:Nestlé|asml:ASML|novo:Novo Nordisk|sap:SAP|lvmh:LVMH'],
   ['Ďalšie', 'terc:Cieľ|cas:Čas|kalendar:Kalendár|rast:Rast|pokles:Pokles|raketa:Raketa|praca:Práca|podnikanie:Podnikanie']
@@ -1164,15 +1164,15 @@ function xIcoDraw() {
 }
 async function xIkData(key) {   // obrázok z webu ako súbor pre tabuľu; key = 'dom' alebo 'k/renta'
   if (!/^(k\/)?[a-z0-9-]+$/.test(key || '')) return null;
-  try { const r = await fetch('/assets/prispevky-7k2m/ikonky/' + key + '.webp'); if (!r.ok) throw 0; const bl = await r.blob(), url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); }); return { id: 'ik-' + key.replace('/', '-'), dataURL: url, mimeType: 'image/webp', created: Date.now() }; } catch (e) { return null; }
+  try { const r = await fetch('/assets/prispevky-7k2m/ikonky/' + key + '.webp'); if (!r.ok) throw 0; const bl = await r.blob(), url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); }); return { id: 'ik2-' + key.replace('/', '-'), dataURL: url, mimeType: 'image/webp', created: Date.now() }; } catch (e) { return null; }
 }
 async function xIkFile(key) {   // načíta obrázok do otvorenej tabule (ak tam ešte nie je)
-  if (!xApi) return false; const fid = 'ik-' + String(key || '').replace('/', '-'); if (xApi.getFiles()[fid]) return true; const board = xBoard, f = await xIkData(key);
+  if (!xApi) return false; const fid = 'ik2-' + String(key || '').replace('/', '-'); if (xApi.getFiles()[fid]) return true; const board = xBoard, f = await xIkData(key);
   if (!f || !xApi || xBoard !== board) return false; xApi.addFiles([f]); return true;
 }
 async function xIkAdd(key) {
   if (!(await xIkFile(key))) { if (xApi) toast('Obrázok sa nepodarilo načítať, skontroluj internet'); return; }
-  const L = window.ExcalidrawLib, st = xApi.getAppState(), z = st.zoom.value, fid = 'ik-' + key.replace('/', '-'), w = (key.startsWith('k/') ? 150 : 120) / z, pan = $('xico'), left = pan && !pan.hidden && !$('xb').classList.contains('mob') ? pan.offsetLeft + pan.offsetWidth : 0;
+  const L = window.ExcalidrawLib, st = xApi.getAppState(), z = st.zoom.value, fid = 'ik2-' + key.replace('/', '-'), w = (key.startsWith('k/') ? 150 : 120) / z, pan = $('xico'), left = pan && !pan.hidden && !$('xb').classList.contains('mob') ? pan.offsetLeft + pan.offsetWidth : 0;
   const c = L.viewportCoordsToSceneCoords({ clientX: st.offsetLeft + (left + st.width) / 2, clientY: st.offsetTop + st.height / 2 }, st), live = xApi.getSceneElements(); const x0 = c.x - w / 2, y0 = c.y - w / 2, hit = (X, Y) => live.some(e => e.x < X + w * .9 && e.x + e.width > X + w * .1 && e.y < Y + w * .9 && e.y + e.height > Y + w * .1); let x = x0, y = y0;
   for (let k = 1; k < 20 && hit(x, y); k++) { x = x0 + (k % 4) * w * 1.2; y = y0 + Math.floor(k / 4) * w * 1.2; }
   const el = xConv([{ type: 'image', fileId: fid, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: key } }])[0];
@@ -1216,7 +1216,7 @@ function fbKit() {
       return K.line(pts, st.strokeColor, st.strokeWidth, st); },
     ring: (cx, cy, r, A) => { if (!pen || A.length < 2) return; add({ type: 'ellipse', x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, backgroundColor: 'transparent', strokeColor: XINK, strokeWidth: 1.5, roughness: 1.2 }); A.forEach(a => K.line([[cx, cy], [cx + Math.cos(a) * r, cy + Math.sin(a) * r]], XINK, 1.5)); },   // obrys koláča ceruzkou: kruh a jedna čiara na každej hranici
     swatch: (i, x, y, s) => add(Object.assign({ type: 'rectangle', x, y, width: s, height: s, roundness: null }, K.pie(i, i === 6 ? 1 : 2))),
-    icon: (name, x, y, w) => { if (!need.includes(name)) need.push(name); return add({ type: 'image', fileId: 'ik-k-' + name, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: 'k/' + name } }); },
+    icon: (name, x, y, w) => { if (!need.includes(name)) need.push(name); return add({ type: 'image', fileId: 'ik2-k-' + name, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: 'k/' + name } }); },
     card: (x, y, w, h, hero) => K.rect(x, y, w, h, XIVORY, { pk: hero ? 'hero' : 'paper', strokeColor: hero ? XINK : '#d9cbb8', strokeWidth: hero ? 3 : 1.5 }),
     pill: (t, cx, y, w) => K.rect(cx - w / 2, y, w, 40, XGOLDF, { pk: 'gold', label: K.lab(t, K.fit(t, 16, w - 22)) }),
     lab: (t, fs, c) => ({ text: t, fontSize: fs, fontFamily: 2, textAlign: 'center', verticalAlign: 'middle', strokeColor: c || XINK }),
@@ -1548,20 +1548,20 @@ async function xClientPng() {
 function xPdfGroups() {
   const all = xApi.getSceneElements().filter(e => e.type !== 'frame'), S = xSteps(); if (S.length < 2) return all.length ? [all] : [];
   const G = S.map(s => Array.isArray(s.t) ? s.t.filter(e => e.type !== 'frame') : all.filter(e => e.frameId === s.t.id)).filter(g => g.length), used = new Set(); G.forEach(g => g.forEach(e => used.add(e.id)));
-  if (all.some(e => !used.has(e.id))) G.push(all);   // voľné poznámky mimo krokov: na konci strana s celou tabuľou, nech sa nič nestratí
+  const rest = all.filter(e => !used.has(e.id)); if (rest.length) G.push(rest);   // voľné poznámky mimo krokov: na konci jedna strana len s nimi (celá tabuľa by bola nečitateľne malá)
   return G;
 }
 async function xPdfPage(els, k, n, G) {
-  const L = window.ExcalidrawLib, W = 2339, H = 1654, m = 124, head = 214, foot = 104, out = document.createElement('canvas'); out.width = W; out.height = H; const c = out.getContext('2d');
+  const L = window.ExcalidrawLib, W = 2339, H = 1654, Q = 2, m = 124, head = 214, foot = 104, out = document.createElement('canvas'); out.width = W * Q; out.height = H * Q; const c = out.getContext('2d'); c.scale(Q, Q);   // Q = dvojnásobná hustota (asi 400 bodov na palec), nech je PDF ostré aj pri priblížení
   c.fillStyle = G.bg; c.fillRect(0, 0, W, H); c.textBaseline = 'alphabetic';
   const b = L.getCommonBounds(els), pad = 30, aw = W - 2 * m, ah = H - head - foot - 56, sc = Math.max(.02, Math.min(3, aw / (b[2] - b[0] + 2 * pad), ah / (b[3] - b[1] + 2 * pad)));
-  const cv = await L.exportToCanvas({ elements: els.map(e => e.frameId ? Object.assign({}, e, { frameId: null }) : e), files: G.files, appState: { exportBackground: true, viewBackgroundColor: G.bg }, exportPadding: pad, getDimensions: (w, h) => ({ width: Math.round(w * sc), height: Math.round(h * sc), scale: sc }) });
+  const cv = await L.exportToCanvas({ elements: els.map(e => e.frameId ? Object.assign({}, e, { frameId: null }) : e), files: G.files, appState: { exportBackground: true, viewBackgroundColor: G.bg }, exportPadding: pad, getDimensions: (w, h) => ({ width: Math.round(w * sc * Q), height: Math.round(h * sc * Q), scale: sc * Q }) }), cw = cv.width / Q, chh = cv.height / Q;
   const lh = 84, lw = G.logo ? lh * G.logo.width / G.logo.height : 0; let fs = 58; c.fillStyle = XINK; c.font = `700 ${fs}px Calvino, Georgia, serif`; while (fs > 30 && c.measureText(G.name).width > W - 2 * m - lw - 60) { fs -= 2; c.font = `700 ${fs}px Calvino, Georgia, serif`; }
   c.fillText(G.name, m, 124); c.fillStyle = XMUTE; c.font = '500 27px Matter, system-ui, sans-serif'; c.fillText(G.date, m, 168); if (G.logo) c.drawImage(G.logo, W - m - lw, 70, lw, lh);
   c.fillStyle = 'rgba(63,46,36,.16)'; c.fillRect(m, head, W - 2 * m, 2); c.fillRect(m, H - foot, W - 2 * m, 2);
-  c.drawImage(cv, Math.round((W - cv.width) / 2), Math.round(head + 28 + (ah - cv.height) / 2));
+  c.imageSmoothingQuality = 'high'; c.drawImage(cv, (W - cw) / 2, head + 28 + (ah - chh) / 2, cw, chh);
   c.fillStyle = XMUTE; c.fillText('jsmentor.sk', m, H - foot + 58); if (n > 1) { const t = k + ' / ' + n; c.fillText(t, W - m - c.measureText(t).width, H - foot + 58); }
-  const bl = await new Promise(ok => out.toBlob(ok, 'image/jpeg', .9)); if (!bl) throw new Error('jpeg'); return { jpg: new Uint8Array(await bl.arrayBuffer()), w: W, h: H };
+  const bl = await new Promise(ok => out.toBlob(ok, 'image/jpeg', .92)); if (!bl) throw new Error('jpeg'); return { jpg: new Uint8Array(await bl.arrayBuffer()), w: W * Q, h: H * Q };
 }
 function xPdfBuild(pages, title) {   // malé PDF napísané ručne: na každej strane jeden JPEG cez celú plochu A4 na šírku
   const enc = new TextEncoder(), parts = [], off = []; let len = 0; const put = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
