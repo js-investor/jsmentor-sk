@@ -258,7 +258,7 @@ body .excalidraw, body .excalidraw.theme--dark { --color-primary: #3f2e24; --col
 .x-fin .fh { display: flex; align-items: center; gap: 2px; padding: 7px 7px 7px 8px; border-bottom: 1px solid rgba(63,46,36,.10); flex: none; }
 .x-fin .fh b { flex: 1; font: 600 15px "Matter", system-ui, sans-serif; padding: 1px 0 0 8px; }
 .x-fin .fh button { width: 34px; height: 34px; }
-.x-fin .fbody { overflow-y: auto; padding: 10px 12px 12px; display: grid; gap: 3px; }
+.x-fin .fbody { overflow-y: auto; overflow-x: hidden; padding: 10px 12px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .x-fin .fl p { font: 500 13px/1.5 "Matter", system-ui, sans-serif; color: #7a6a5c; margin: 0 4px 6px; }
 .x-fin .fl button { width: 100%; height: auto; display: flex; gap: 11px; align-items: center; justify-content: flex-start; text-align: left; padding: 5px 8px; border-radius: 11px; }
 .x-fin .fl button > div { min-width: 0; }
@@ -270,8 +270,13 @@ body .excalidraw, body .excalidraw.theme--dark { --color-primary: #3f2e24; --col
 .x-fin .fi input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; font: 600 15px "Matter", system-ui, sans-serif; color: #3f2e24; text-align: right; outline: none; padding: 1px 0 0; }
 .x-fin .fi i { font: 500 12.5px "Matter", system-ui, sans-serif; color: #8a7968; font-style: normal; margin-left: 6px; white-space: nowrap; padding-top: 1px; }
 .x-fin label.fc { display: flex; align-items: center; gap: 10px; font: 600 13.5px "Matter", system-ui, sans-serif; color: #3f2e24; padding: 9px 4px 5px; cursor: pointer; } .x-fin .fc input { width: 18px; height: 18px; margin: 0; accent-color: #3f2e24; }
-.x-fin label.fi[hidden] { display: none; }
+.x-fin label.fi[hidden], .x-fin [data-dep][hidden] { display: none; }
+.x-fin .fhd { font: 600 13.5px "Matter", system-ui, sans-serif; color: #3f2e24; margin: 9px 4px 1px; padding-top: 10px; border-top: 1px solid rgba(63,46,36,.10); }
+.x-fin .fl p.fg { font: 600 12.5px "Matter", system-ui, sans-serif; color: #8a7968; margin: 8px 4px 2px; } .x-fin .fl p.fg:first-of-type { margin-top: 2px; }
+.x-fin .fs { display: grid; gap: 5px; padding: 4px 4px 3px; font: 500 13.5px/1.3 "Matter", system-ui, sans-serif; color: #5a4a3d; } .x-fin .fs .fseg { margin: 0; }
+.x-fin .fi.tx input { text-align: left; font-weight: 500; font-size: 14px; }
 .x-fin .ft { position: sticky; bottom: 0; z-index: 1; display: grid; background: #fffdf9; box-shadow: 0 16px 0 0 #fffdf9; }   /* dlhý formulár: výsledok a tlačidlo ostávajú dole na očiach, polia sa posúvajú pod nimi */
+@media (max-height: 700px) { .x-fin .ft .fr div:nth-child(n+3) { display: none; } }   /* nízke okno: v pripnutom výsledku len dva hlavné riadky, nech ostane miesto na polia */
 .x-fin .ft::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: linear-gradient(rgba(255,253,249,0), #fffdf9); pointer-events: none; }
 .x-fin .fp { font: 500 12.5px/1.45 "Matter", system-ui, sans-serif; color: #8a7968; margin: 8px 4px 2px; }
 .x-fin .fn { display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 8px; padding: 3px 4px; }
@@ -669,6 +674,7 @@ const xi = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${XI[k]}</svg>`;
 const XT = [['selection', 'select', 'Výber', 'V'], ['hand', 'hand', 'Posúvať plochu', 'H'], 0, ['sticky', 'sticky', 'Lístok', 'N'], ['text', 'text', 'Text', 'T'], ['shapes', 'shapes', 'Tvary', ''], ['arrow', 'arrow', 'Šípka', 'A'], ['freedraw', 'pen', 'Pero', 'P'], ['frame', 'frame', 'Rám', 'F'], ['image', 'image', 'Obrázok', '9'], ['eraser', 'eraser', 'Guma', 'E'], ['laser', 'laser', 'Laser na ukazovanie', 'K']];
 const XSH = [['rectangle', 'rect', 'Obdĺžnik  R'], ['ellipse', 'ellipse', 'Elipsa  O'], ['diamond', 'diamond', 'Kosoštvorec  D'], ['line', 'line', 'Čiara  L']];
 const XTPL = [['blank', 'Prázdna tabuľa', '<rect x="62" y="34" width="36" height="22" rx="4" fill="none" stroke="#c9bba9" stroke-dasharray="4 4"/><path d="M80 40v10M75 45h10" stroke="#c9bba9" stroke-width="1.6" stroke-linecap="round"/>'],
+  ['plan', 'Plán pre klienta', '<path d="M22 64h118" stroke="#8a7968" stroke-width="1.8" stroke-dasharray="1 5.500" stroke-linecap="round"/>' + [[30, 10, '#e6d3b3'], [62, 18, '#e6d3b3'], [96, 28, '#d9b15c'], [130, 42, '#3f2e24']].map(([x, h, c], j) => `<rect x="${x - 9}" y="${52 - h}" width="18" height="${h}" rx="2" fill="${c}"/><circle cx="${x}" cy="64" r="${j === 3 ? 5.500 : 3.500}" fill="${j === 3 ? '#d9b15c' : '#3f2e24'}" stroke="#3f2e24" stroke-width="${j === 3 ? 1.400 : 0}"/>`).join('')],
   ['f-hyp', 'Financovanie bývania', '<rect x="38" y="16" width="34" height="42" fill="#f3e5d8" stroke="#3f2e24" stroke-width="1.4"/><rect x="38" y="58" width="34" height="16" fill="#3f2e24" stroke="#3f2e24" stroke-width="1.4"/><path d="M80 40c14-1 24-9 32-21" fill="none" stroke="#c9992f" stroke-width="2.4" stroke-linecap="round"/><path d="M104 18h9v9" fill="none" stroke="#c9992f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 50c14 1 24 9 32 21" fill="none" stroke="#ab4132" stroke-width="2.4" stroke-linecap="round"/><path d="M104 72h9v-9" fill="none" stroke="#ab4132" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'],
   ['f-rast', 'Rast majetku', [[14, 12], [22, 17], [32, 22], [44, 27], [56, 32], [68, 37]].map(([h, d], j) => `<rect x="${34 + j * 17}" y="${80 - d}" width="11" height="${d}" fill="#3f2e24"/><rect x="${34 + j * 17}" y="${80 - h}" width="11" height="${h - d}" fill="#d9b15c"/>`).join('') + '<path d="M28 80h106" stroke="#3f2e24" stroke-width="1.4"/>'],
   ['f-renta', 'Cesta k rente', '<rect x="14" y="30" width="36" height="30" rx="5" fill="#f0e4d1"/><rect x="62" y="30" width="36" height="30" rx="5" fill="#3f2e24"/><rect x="110" y="30" width="36" height="30" rx="5" fill="#d9b15c"/><path d="M52 45h8M100 45h8" stroke="#8a7968" stroke-width="1.6" stroke-linecap="round"/><rect x="68" y="42" width="24" height="6" rx="3" fill="#e8c271"/><rect x="20" y="42" width="24" height="6" rx="3" fill="#3f2e24"/><rect x="116" y="42" width="24" height="6" rx="3" fill="#3f2e24"/>'],
@@ -716,9 +722,9 @@ function dashFill() {
 }
 async function xNew(tpl, name) {
   try { await xIndex(); } catch (e) { return toast('Tento prehliadač nedovoľuje ukladať tabule'); }
-  let els = []; if (tpl && tpl !== 'blank') { try { await loadX(); els = XTPLS[tpl](); } catch (e) { return toast('Šablónu sa nepodarilo načítať, skús to znova'); } }
+  let els = []; const files = {}; if (tpl && tpl !== 'blank') { try { await loadX(); els = XTPLS[tpl](); for (const nm of els.need || []) { const f = await xIkData('k/' + nm); if (f) files[f.id] = f; } } catch (e) { return toast('Šablónu sa nepodarilo načítať, skús to znova'); } }
   const id = uid(), t = XTPL.find(x => x[0] === tpl), nm = name || (t && tpl !== 'blank' ? t[1] : 'Tabuľa ' + (xIdx.length + 1));
-  if (els.length) await idb.put('b:' + id, { elements: els, files: {}, bg: XPAPER, t: Date.now(), fit: 1 });
+  if (els.length) await idb.put('b:' + id, { elements: Array.from(els), files, bg: XPAPER, t: Date.now(), fit: 1 });
   xIdx.push({ id, name: nm, t: Date.now() }); await xPutIdx(); location.hash = '#tabula/' + id;
 }
 async function xDel(id) {
@@ -795,7 +801,7 @@ function xBind() {
   const nav = e => { if (!xApi || !xMiniT || !(e.buttons & 1)) return; e.preventDefault(); const r = mc.getBoundingClientRect(), st = xApi.getAppState(), z = st.zoom.value;
     const sx = (e.clientX - r.left - xMiniT.ox) / xMiniT.k, sy = (e.clientY - r.top - xMiniT.oy) / xMiniT.k; xApi.updateScene({ appState: { scrollX: st.width / z / 2 - sx, scrollY: st.height / z / 2 - sy } }); };
   mc.addEventListener('pointerdown', e => { try { mc.setPointerCapture(e.pointerId); } catch (x) {} nav(e); }); mc.addEventListener('pointermove', nav);
-  const fin = $('xfin'), fld = (k, v) => { const f = XFB[xFb.k].f.find(x => x[0] === k); let x = xClamp(xNum(v), f[4], f[5]); if (f[2] === 'rokov') x = Math.round(x); return x; };
+  const fin = $('xfin'), fld = (k, v) => { const f = XFB[xFb.k].f.find(x => x[0] === k); let x = xClamp(xNum(v), f[4], f[5]); if (f[2] === 'rokov' || f[2] === 'mesiacov') x = Math.round(x); return x; };
   fin.addEventListener('input', e => { const el = e.target, k = el.dataset && el.dataset.p; if (!k || !xFb) return; if (el.type === 'checkbox') { xFb.p[k] = el.checked ? 1 : 0; fin.querySelectorAll('[data-dep="' + k + '"]').forEach(x => { x.hidden = !el.checked; }); } else if (el.dataset.t) xFb.p[k] = el.value.slice(0, 30); else xFb.p[k] = fld(k, el.value); xFinSum(); });
   fin.addEventListener('change', e => { const el = e.target, k = el.dataset && el.dataset.p; if (k && xFb && el.type !== 'checkbox' && !el.dataset.t) el.value = xNumFmt(xFb.p[k]); });
   fin.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.p && e.target.select && e.target.type !== 'checkbox') setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
@@ -929,6 +935,7 @@ function xAct(a, b, e) {
   if (a === 'x-fin') { xClose(); xFin = !xFin; xFb = null; return xFinDraw(); }
   if (a === 'x-fb') { if (!XFB[k]) return; xFb = { k, p: Object.assign(xFbDef(k), xFbMem[k] || {}), edit: null }; return xFinDraw(); }
   if (a === 'x-fbk') { xFb = null; return xFinDraw(); }
+  if (a === 'x-fseg') { if (!xFb) return; xFb.p[b.dataset.p] = k; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return xFinSum(); }
   if (a === 'x-fgo') return xFinGo();
   if (a === 'x-fedit') { xClose(); const f = xSelFb(); if (!f) return; xFin = true; xFb = { k: f.k, p: Object.assign(xFbDef(f.k), f.k === 'byt' && f.p.hyp === undefined ? { hyp: 0 } : {}, f.p), edit: f.gid }; return xFinDraw(); }
   if (a === 'x-ink') return xInkSet(k);
@@ -1149,10 +1156,13 @@ function xIcoDraw() {
   const kr = xIkSet === 'k', pre = kr ? 'k/' : '';
   f.innerHTML = `<div class="fh"><b>Obrázky</b><button data-a="x-ico" aria-label="Zavrieť obrázky">${xi('close')}</button></div><div class="fbody ik"><div class="fseg"><button data-a="x-ikset" data-k="k" class="${kr ? 'on' : ''}">Kreslené</button><button data-a="x-ikset" data-k="3d" class="${kr ? '' : 'on'}">3D</button></div><p>Klikni na obrázok a pridá sa na tabuľu. Potom ho posuň a zväčši, ako potrebuješ.</p>${(kr ? XIKK : XIK).map(([c, l]) => `<h4>${c}</h4><div class="ig${kr ? ' kr' : ''}">${l.map(([nm, lb]) => `<button data-a="x-ik" data-k="${pre}${nm}" title="${lb}" aria-label="${lb}"><img src="/assets/prispevky-7k2m/ikonky/${pre}t/${nm}.webp" alt="" loading="lazy" width="46" height="46"></button>`).join('')}</div>`).join('')}</div>`;
 }
-async function xIkFile(key) {   // načíta obrázok do tabule (ak tam ešte nie je); key = 'dom' alebo 'k/renta'
-  if (!xApi || !/^(k\/)?[a-z-]+$/.test(key || '')) return false; const fid = 'ik-' + key.replace('/', '-'); if (xApi.getFiles()[fid]) return true; const board = xBoard; let url;
-  try { const r = await fetch('/assets/prispevky-7k2m/ikonky/' + key + '.webp'); if (!r.ok) throw 0; const bl = await r.blob(); url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); }); } catch (e) { return false; }
-  if (!xApi || xBoard !== board) return false; xApi.addFiles([{ id: fid, dataURL: url, mimeType: 'image/webp', created: Date.now() }]); return true;
+async function xIkData(key) {   // obrázok z webu ako súbor pre tabuľu; key = 'dom' alebo 'k/renta'
+  if (!/^(k\/)?[a-z0-9-]+$/.test(key || '')) return null;
+  try { const r = await fetch('/assets/prispevky-7k2m/ikonky/' + key + '.webp'); if (!r.ok) throw 0; const bl = await r.blob(), url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); }); return { id: 'ik-' + key.replace('/', '-'), dataURL: url, mimeType: 'image/webp', created: Date.now() }; } catch (e) { return null; }
+}
+async function xIkFile(key) {   // načíta obrázok do otvorenej tabule (ak tam ešte nie je)
+  if (!xApi) return false; const fid = 'ik-' + String(key || '').replace('/', '-'); if (xApi.getFiles()[fid]) return true; const board = xBoard, f = await xIkData(key);
+  if (!f || !xApi || xBoard !== board) return false; xApi.addFiles([f]); return true;
 }
 async function xIkAdd(key) {
   if (!(await xIkFile(key))) { if (xApi) toast('Obrázok sa nepodarilo načítať, skontroluj internet'); return; }
@@ -1179,13 +1189,14 @@ function fbKit() {
   const pre = 'f' + uid() + '-', sk = [], al = [], need = [], pen = xRough, rg = pen ? 1.7 : 0; let n = 0; const add = o => { o.id = pre + (n++); sk.push(o); return o; };
   const LT = [XLIGHT, '#cbb9a4', XIVORY, XLIME, '#5a4628'];   // svetlé texty z tmavých kariet: v ceruzke sú na šrafovanom papieri, preto hnedé
   const shade = e => {   // plná výplň → šrafy ceruzkou: zlatá šikmo, tmavé malé plochy krížom, ostatné béžovo
-    const bg = e.backgroundColor, pk = e.pk; delete e.pk; if (!pen) return e;
-    if (bg && bg !== 'transparent') { const big = e.label || pk === 'card';
+    const bg = e.backgroundColor, pk = e.pk; delete e.pk; if (!pen) return e; let sw = 1.5;
+    if (pk === 'paper' || pk === 'hero' || pk === 'track') { e.backgroundColor = 'transparent'; e.strokeColor = pk === 'hero' ? XINK : '#8a7058'; if (pk === 'hero') sw = 3; }   // karta s obrázkom ostáva čistý papier, šrafy by sa bili s kresbou
+    else if (bg && bg !== 'transparent') { const big = e.label || pk === 'card';
       if (pk === 'sand') { e.backgroundColor = '#b39a72'; e.fillStyle = 'zigzag'; e.strokeColor = '#8a7058'; }
       else if (pk === 'gold' || bg === XGOLDF) { e.backgroundColor = '#c9992f'; e.fillStyle = 'hachure'; e.strokeColor = '#8a6a1f'; }
       else if (xDark(bg) && !big) { e.fillStyle = 'cross-hatch'; e.strokeColor = XINK; }
       else { e.backgroundColor = big ? '#dfd0b6' : '#c9b48f'; e.fillStyle = 'hachure'; e.strokeColor = xDark(bg) ? XINK : '#8a7058'; } }   // pod textom svetlejšie šrafy, nech sa dá čítať
-    e.strokeWidth = 1.5; e.roughness = rg; e.roundness = null; if (e.label) { e.label.fontFamily = 1; e.label.strokeColor = XINK; } return e; };
+    e.strokeWidth = sw; e.roughness = rg; e.roundness = null; if (e.label) { e.label.fontFamily = 1; e.label.strokeColor = XINK; } return e; };
   const K = {
     rect: (x, y, w, h, bg, o) => add(shade(Object.assign({ type: 'rectangle', x, y, width: w, height: h, backgroundColor: bg || 'transparent', strokeColor: 'transparent', fillStyle: 'solid', strokeWidth: 2, roughness: 0, roundness: { type: 3 } }, o))),
     dot: (cx, cy, r, bg) => add(shade({ type: 'ellipse', x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, backgroundColor: bg, strokeColor: XINK, fillStyle: 'solid', strokeWidth: 2, roughness: 0 })),
@@ -1200,12 +1211,21 @@ function fbKit() {
     ring: (cx, cy, r, A) => { if (!pen || A.length < 2) return; add({ type: 'ellipse', x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, backgroundColor: 'transparent', strokeColor: XINK, strokeWidth: 1.5, roughness: 1.2 }); A.forEach(a => K.line([[cx, cy], [cx + Math.cos(a) * r, cy + Math.sin(a) * r]], XINK, 1.5)); },   // obrys koláča ceruzkou: kruh a jedna čiara na každej hranici
     swatch: (i, x, y, s) => add(Object.assign({ type: 'rectangle', x, y, width: s, height: s, roundness: null }, K.pie(i, i === 6 ? 1 : 2))),
     icon: (name, x, y, w) => { if (!need.includes(name)) need.push(name); return add({ type: 'image', fileId: 'ik-k-' + name, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: 'k/' + name } }); },
+    card: (x, y, w, h, hero) => K.rect(x, y, w, h, XIVORY, { pk: hero ? 'hero' : 'paper', strokeColor: hero ? XINK : '#d9cbb8', strokeWidth: hero ? 3 : 1.5 }),
+    pill: (t, cx, y, w) => K.rect(cx - w / 2, y, w, 40, XGOLDF, { pk: 'gold', label: K.lab(t, K.fit(t, 16, w - 22)) }),
     lab: (t, fs, c) => ({ text: t, fontSize: fs, fontFamily: 2, textAlign: 'center', verticalAlign: 'middle', strokeColor: c || XINK }),
     fit: (t, fs, maxW, num) => { while (fs > 14 && xMeasure(t, fs, num) > maxW) fs -= 1; return fs; },
     done: () => { const els = xConv(sk, { regenerateIds: false }), by = {}; els.forEach(e => { by[e.id] = e; }); al.forEach(([id, a, x]) => { const e = by[id]; if (e) e.x = a === 'm' ? x - e.width / 2 : x - e.width; }); return { els, first: by[pre + '0'] || els[0], need }; }
   };
   return K;
 }
+/* ---- bloky z klientskeho plánu: mesačné pripisovanie, posledných 5 rokov opatrnejší výnos a zaokrúhlenie ako v pláne ---- */
+const XAS = '≈ ', xMes = n => { n = Math.abs(Math.round(n)); return n === 1 ? 'mesiac' : n >= 2 && n <= 4 ? 'mesiace' : 'mesiacov'; };
+const xR100 = v => Math.floor(v / 100 + .5) * 100, xR10 = v => Math.round(v / 10) * 10, xZk = v => Math.abs(v) < 10000 ? xR100(v) : Math.floor(v / 1000 + .5) * 1000, xAsi = v => XAS + xEur(v);
+const xPct2 = n => String(Math.round(n * 100) / 100).replace('.', ',') + ' %', xEurC = n => Math.abs(n - Math.round(n)) < .005 ? xEur(n) : n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
+const xFvM = (v, r, y, c) => { const i = r / 1200, m = Math.round(y * 12), g = Math.pow(1 + i, m); return v * g + (i ? c * (g - 1) / i : c * m); };
+const xInvP = (p, y) => { const ng = Math.max(0, p.roky - 5); return y <= ng ? xFvM(p.p0 || 0, p.r, y, p.im) : xFvM(xFvM(p.p0 || 0, p.r, ng, p.im), p.r2, y - ng, p.im); };
+const XFBG = [['Plán klienta krok za krokom', ['dnes', 'ciele', 'ucty', 'spor', 'port', 'r2030', 'popl3', 'vstup', 'cesta']], ['Ďalšie bloky', ['hyp', 'rast', 'renta', 'tok', 'rebrik', 'os', 'byt', 'popl', 'infl', 'najom', 'vyd']]];
 const XFB = {
   hyp: { n: 'Financovanie bývania', d: 'Hypotéka, vlastné zdroje, splátka, vývoj', ic: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M4 15.5h16"/>',
     f: [['cena', 'Cena nehnuteľnosti', '€', 200000, 1000, 1e8], ['vl', 'Vlastné zdroje', '%', 10, 0, 100], ['urok', 'Úrok hypotéky', '% ročne', 4, 0, 25], ['roky', 'Splatnosť', 'rokov', 30, 1, 50], ['show', 'Ukázať vývoj v čase', 'chk', 1], ['rast', 'Rast ceny nehnuteľnosti', '% ročne', 6, -20, 30, 'show'], ['po', 'Pozrieť sa o', 'rokov', 10, 1, 60, 'show']],
@@ -1246,15 +1266,102 @@ const XFB = {
       K.arrow([[x2 + w + 16, mid], [x3 - 16, mid]], XINK, 2); K.text(xPct(p.wr) + ' ročne', x2 + w + g / 2, mid - 36, 15, { a: 'm', c: XMUTE });
       K.rect(x3, 0, w, h, XGOLDF); K.text('Renta', x3 + 26, 24, 16, { c: '#5a4628' }); K.text(t3, x3 + 26, 50, K.fit(t3, 34, w - 52, 1), { num: 1 }); K.text(xEur(p.renta * 12) + ' ročne.', x3 + 26, 106, 15, { c: '#5a4628' }); } },
   port: { n: 'Rozloženie portfólia', d: 'Koláč: z čoho sa portfólio skladá', ic: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500V12l6.200 5.800M12 12h8.500"/>',
-    f: [['suma', 'Hodnota portfólia', '€', 100000, 0, 1e9], ['', 'Zložky a ich podiel. Názov vieš prepísať, nulu koláč vynechá.', 'h'], ['a', 'Americké akcie (S&P 500)', 'np', 45, 0, 100], ['b', 'Svet bez USA', 'np', 30, 0, 100], ['c', 'Rozvíjajúce sa krajiny', 'np', 15, 0, 100], ['d', 'Dividendové akcie', 'np', 10, 0, 100], ['e', 'Dlhopisy', 'np', 0, 0, 100], ['f', 'Zlato', 'np', 0, 0, 100]],
+    f: [['suma', 'Hodnota portfólia', '€', 100000, 0, 1e9], ['mes', 'Suma je mesačný vklad', 'chk', 0], ['', 'Zložky a ich podiel. Názov vieš prepísať, nulu koláč vynechá.', 'h'], ['a', 'Americké akcie (S&P 500)', 'np', 45, 0, 100], ['b', 'Svet bez USA', 'np', 30, 0, 100], ['c', 'Rozvíjajúce sa krajiny', 'np', 15, 0, 100], ['d', 'Dividendové akcie', 'np', 10, 0, 100], ['e', 'Dlhopisy', 'np', 0, 0, 100], ['f', 'Zlato', 'np', 0, 0, 100]],
     calc(p) { const R = 'abcdef'.split('').map((k, i) => ({ i, n: String(p[k + 'n'] || '').trim() || 'Zložka ' + (i + 1), v: Math.max(0, +p[k] || 0) })).filter(q => q.v > 0), tot = Math.round(R.reduce((s, q) => s + q.v, 0) * 100) / 100, den = Math.max(tot, 100); R.forEach(q => { q.s = q.v / den; });
       if (tot > 0 && tot < 100) R.push({ i: 6, n: 'Nerozdelené', v: 100 - tot, s: (100 - tot) / 100 }); return { R, tot }; },
     sum(p, c) { const L = [['Podiely spolu', xPct(c.tot)]]; if (c.tot > 0 && c.tot < 100) L.push(['Nerozdelené', xPct(100 - c.tot)]); if (c.tot > 100) L.push(['Nad 100 % je', xPct(c.tot - 100)], ['Koláč', 'prepočítaný na 100 %']); if (!c.tot) L.push(['Koláč', 'zadaj aspoň jeden podiel']); return L; },
-    draw(p, c, K) { const R = c.R, cx = 196, cy = 306, r = 150, X = 448, rh = R.length > 5 ? 56 : 62; K.text('Rozloženie portfólia', 0, 0, 16, { c: XMUTE }); K.text(p.suma > 0 ? xEur(p.suma) : 'Portfólio', 0, 24, 46, { num: 1 });
+    draw(p, c, K) { const R = c.R, cx = 196, cy = 306, r = 150, X = 448, rh = R.length > 5 ? 56 : 62; K.text('Rozloženie portfólia', 0, 0, 16, { c: XMUTE }); K.text(p.suma > 0 ? xEur(p.suma) + (p.mes ? ' mesačne' : '') : 'Portfólio', 0, 24, 46, { num: 1 });
       let a = -Math.PI / 2; const A = []; if (!R.length) K.sector(cx, cy, r, 0, 2 * Math.PI, 6);
       R.forEach(q => { const a1 = a + q.s * 2 * Math.PI, m = (a + a1) / 2; A.push(a); K.sector(cx, cy, r, a, a1, q.i); if (q.s >= .035) K.text(xPct(q.s * 100), cx + Math.cos(m) * (r + 36), cy + Math.sin(m) * (r + 28) - 11, 17, { a: 'm', c: XMUTE }); a = a1; }); K.ring(cx, cy, r, A);
       let y = cy - R.length * rh / 2 + 6; R.forEach(q => { const pc = xPct(q.s * 100); K.swatch(q.i, X, y + 1, 28); K.text(q.n, X + 44, y - 2, K.fit(q.n, 20, 300)); if (p.suma > 0) K.text(xEur(p.suma * q.s), X + 44, y + 25, 16, { c: XMUTE }); K.text(pc, X + 440, y + (p.suma > 0 ? 4 : -5), 28, { a: 'e', num: 1 }); y += rh; });
       if (c.tot > 100) K.text('Podiely dávali spolu ' + xPct(c.tot) + ', koláč je prepočítaný na 100 %.', 0, cy + r + 62, 16, { c: XMUTE }); } },
+  dnes: { n: 'Kde si dnes', d: 'Koľko ostáva, účty a rezerva v mesiacoch', ic: '<path d="M12 21s-6-5.400-6-10.400a6 6 0 0 1 12 0C18 15.600 12 21 12 21z"/><circle cx="12" cy="10.400" r="2"/>',
+    f: [['prijem', 'Čistý príjem', '€ mesačne', 1500, 0, 1e6], ['vydaj', 'Výdavky na život', '€ mesačne', 700, 0, 1e6], ['ucty', 'Na účtoch', '€', 25000, 0, 1e9], ['inv', 'V investíciách', '€', 600, 0, 1e9]],
+    calc(p) { const ost = p.prijem - p.vydaj; return { ost, miera: p.prijem > 0 ? Math.max(0, Math.round(ost / p.prijem * 100)) : 0, rez: p.vydaj > 0 ? Math.floor(p.ucty / p.vydaj) : null }; },
+    sum(p, c) { const L = [[c.ost >= 0 ? 'Každý mesiac ostane' : 'Každý mesiac chýba', xEur(Math.abs(c.ost))], ['Odkladáš z príjmu', xPct(c.miera)]]; if (c.rez !== null) L.push(['Rezerva vydrží', c.rez + ' ' + xMes(c.rez)]); return L; },
+    draw(p, c, K) { const big = (c.ost >= 0 ? '+' : '') + xEur(c.ost), X = 500, W = 620, R = [['uspory', 'Na účtoch', xEur(p.ucty)], ['investicie', 'V investíciách', xEur(p.inv)], ['terc', 'Odkladáš z príjmu', xPct(c.miera)]].concat(c.rez !== null ? [['rezerva', 'Rezerva vydrží', c.rez + ' ' + xMes(c.rez)]] : []);
+      K.text('Kde si dnes', 0, 0, 16, { c: XMUTE }); K.rect(0, 40, 430, 290, XINK, { pk: 'card' }); K.text(c.ost >= 0 ? 'Každý mesiac ti ostane' : 'Každý mesiac ti chýba', 32, 88, 19, { c: '#cbb9a4' }); K.text(big, 32, 122, K.fit(big, 78, 366, 1), { num: 1, c: XGOLDL }); K.text('príjem ' + xEur(p.prijem) + ', život ' + xEur(p.vydaj), 32, 244, 17, { c: XLIGHT });
+      R.forEach(([ic, nm, v], j) => { const y = 42 + j * 74; K.icon(ic, X, y, 58); K.text(nm, X + 78, y + 15, 22); K.text(v, X + W, y + 9, K.fit(v, 34, 280, 1), { a: 'e', num: 1 }); if (j < R.length - 1) K.line([[X, y + 66], [X + W, y + 66]], '#cbb9a4', 1); });
+      if (c.ost > 0) K.text(xEur(c.ost) + ' mesačne navyše. Dnes im dáme úlohu.', 0, 362, 26, { num: 1 }); } },
+  ucty: { n: 'Tri účty', d: 'Kam ide výplata každý mesiac', ic: '<rect x="3" y="4.500" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="15.500" width="18" height="4" rx="1"/>',
+    f: [['prijem', 'Výplata', '€ mesačne', 1500, 0, 1e6], ['ziv', 'Z toho na život', '€ mesačne', 700, 0, 1e6],
+      ['', 'Sporiaci účet', 'hd'], ['spm', 'Mesačne', '€', 300, 0, 1e6], ['s0', 'Jednorazovo na začiatku', '€', 20000, 0, 1e9], ['su', 'Úrok', '% ročne', 2.35, 0, 20], ['sr', 'Cieľ o', 'rokov', 3, 1, 60],
+      ['', 'Investičný účet', 'hd'], ['im', 'Mesačne', '€', 300, 0, 1e6], ['r', 'Výnos', '% ročne', 9, -10, 30], ['r2', 'Výnos posledných 5 rokov', '% ročne', 6, -10, 30], ['roky', 'Renta o', 'rokov', 30, 1, 60], ['dok', 'Ukázať dokupovanie zo sporiaceho účtu', 'chk', 1]],
+    calc(p) { const bez = p.prijem - p.spm - p.im; return { bez, rad: bez - p.ziv, sav: xR100(xFvM(p.s0, p.su, p.sr, p.spm)), inv: xZk(xInvP(p, p.roky)) }; },
+    sum(p, c) { return [['Sporiaci o ' + p.sr + ' ' + xRok(p.sr), xAsi(c.sav)], ['Investičný o ' + p.roky + ' ' + xRok(p.roky), xAsi(c.inv)], ['Bežný účet', xEur(c.bez) + ' mesačne'], [c.rad >= 0 ? 'Z toho pre radosť' : 'Na život chýba', xEur(Math.abs(c.rad))]]; },
+    draw(p, c, K) { const X = 480, CW = 590, H = 150, G = 28, yy = j => 44 + j * (H + G), mid = yy(1) + H / 2, t0 = xEur(p.prijem);
+      const R = [['vyplata', 'Bežný účet', xEur(c.bez), c.rad >= 0 ? 'každý mesiac: život ' + xEur(p.ziv) + (c.rad > 0 ? ' a radosť ' + xEur(c.rad) : '') : 'na život chýba ' + xEur(-c.rad) + ' mesačne', c.bez],
+        ['rezerva', 'Sporiaci účet, úrok ' + xPct2(p.su), xAsi(c.sav), 'na cieľ o ' + p.sr + ' ' + xRok(p.sr) + (p.s0 ? ', ' + xEur(p.s0) + ' vložíš hneď' : ''), p.spm], ['investicie', 'Investičný účet', xAsi(c.inv), 'na rentu o ' + p.roky + ' ' + xRok(p.roky), p.im]];
+      K.text('Tri účty. Každé euro vie, kam ide.', 0, 0, 16, { c: XMUTE }); K.icon('praca', 34, mid - 112, 116); K.text('Výplata každý mesiac', 92, mid + 16, 17, { a: 'm', c: XMUTE }); K.text(t0, 92, mid + 42, K.fit(t0, 40, 200, 1), { a: 'm', num: 1 });
+      R.forEach(([ic, nm, big, sub, mes], j) => { const y = yy(j), yc = y + H / 2; K.line([[200, mid - 30 + (j - 1) * 22], [258, yc]], XINK, 2); K.pill(xEur(mes) + ' mesačne', 352, yc - 20, 180); K.arrow([[448, yc], [X - 8, yc]], XINK, 2);
+        K.card(X, y, CW, H, j === 2); K.icon(ic, X + 20, y + 24, 102); K.text(nm, X + 142, y + 20, 17, { c: XMUTE }); K.text(big, X + 142, y + 44, K.fit(big, 46, CW - 166, 1), { num: 1 }); K.text(sub, X + 142, y + 108, K.fit(sub, 16, CW - 166), { c: XMUTE }); });
+      if (p.dok) { const x = X + CW + 12, a = yy(1) + H / 2, b = yy(2) + H / 2; K.arrow([[x, a], [x + 54, (a + b) / 2], [x, b]], XMUTE, 2, { strokeStyle: 'dashed', roundness: { type: 2 } }); K.text('keď investície klesnú,\ndokúpiš odtiaľto', x + 70, (a + b) / 2 - 20, 15, { c: XMUTE }); }
+      K.text('Sporiaci účet: úrok ' + xPct2(p.su) + ' ročne. Investičný účet: výnos ' + xPct(p.r) + ' ročne, posledných 5 rokov ' + xPct(p.r2) + '.\nModelový výpočet, výnos nie je zaručený.', 0, yy(3) + 4, 15, { c: XMUTE }); } },
+  spor: { n: 'Sporenie na cieľ', d: 'Koľko nasporíš na byt a čo ti ostane', ic: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle class="f" cx="12" cy="12" r="1.300"/>',
+    f: [['s0', 'Dnes vložíš', '€', 20000, 0, 1e9], ['spm', 'Mesačne', '€', 300, 0, 1e6], ['su', 'Úrok sporiaceho účtu', '% ročne', 2.35, 0, 20], ['sr', 'Cieľ o', 'rokov', 3, 1, 40], ['byt', 'Cieľ je byt alebo dom na hypotéku', 'chk', 1], ['cena', 'Cena nehnuteľnosti', '€', 230000, 0, 1e9, 'byt'], ['vl', 'Vlastné zdroje', '%', 10, 0, 100, 'byt']],
+    calc(p) { const m = Math.round(p.sr * 12), sav = xR100(xFvM(p.s0, p.su, p.sr, p.spm)), vkl = p.spm * m, own = Math.round(p.cena * p.vl / 100); return { m, sav, vkl, urok: sav - p.s0 - vkl, own, hyp: p.cena - own, ost: sav - own }; },
+    sum(p, c) { const L = [['Nasporíš o ' + p.sr + ' ' + xRok(p.sr), xAsi(c.sav)], ['Z toho úroky', xAsi(c.urok)]]; if (p.byt) L.push(['Vlastné zdroje', xEur(c.own)], [c.ost >= 0 ? 'Ostane ti' : 'Chýba ti', xAsi(Math.abs(c.ost))]); return L; },
+    draw(p, c, K) { const W = 820, u = Math.max(0, c.urok), tot = Math.max(1, p.s0 + c.vkl + u), P = [[p.s0, XINK, '', 'dnes vložíš', xEur(p.s0)], [c.vkl, XGOLDF, 'gold', 'vklady ' + c.m + ' × ' + xEur(p.spm), xEur(c.vkl)], [u, XSAND, 'sand', 'úroky', xAsi(c.urok)]]; let x = 0;
+      K.text((p.byt ? 'Byt' : 'Cieľ') + ' o ' + p.sr + ' ' + xRok(p.sr) + ': nasporíš', 0, 0, 16, { c: XMUTE }); K.text(xAsi(c.sav), 0, 24, 54, { num: 1 });
+      P.forEach(([v, col, pk]) => { const w = v / tot * W; if (w >= 1) K.rect(x, 116, w, 56, col, { roundness: null, pk }); x += w; });
+      P.forEach(([v, col, pk, nm, t], j) => { const lx = j * 280; K.rect(lx, 197, 16, 16, col, { roundness: null, pk }); K.text(nm, lx + 24, 194, 16, { c: XMUTE }); K.text(t, lx + 24, 218, 26, { num: 1 }); });
+      if (p.byt) { const y = 300, t = xAsi(Math.abs(c.ost)), t1 = 'Na byt dáš ' + xEur(c.own); K.line([[0, y - 18], [W, y - 18]], '#cbb9a4', 1); K.icon('byt', 0, y, 124); K.text(t1, 148, y + 14, K.fit(t1, 28, 350, 1), { num: 1 }); K.text(xPct(p.vl) + ' z ceny ' + xEur(p.cena) + '.\nZvyšok ' + xEur(c.hyp) + ' požičia banka.', 148, y + 58, 16, { c: XMUTE });
+        K.rect(W - 296, y + 8, 296, 108, XINK, { pk: 'card' }); K.text(c.ost >= 0 ? 'Na sporiacom účte ti ostane' : 'Do vlastných zdrojov chýba', W - 272, y + 28, 15, { c: '#cbb9a4' }); K.text(t, W - 272, y + 52, K.fit(t, 36, 250, 1), { num: 1, c: XGOLDL }); }
+      K.text('Úrok ' + xPct2(p.su) + ' ročne, pripisuje sa mesačne. Modelový výpočet.', 0, p.byt ? 446 : 274, 15, { c: XMUTE }); } },
+  r2030: { n: 'Renta o 20 a o 30 rokov', d: 'Čo spraví desať rokov navyše', ic: '<rect x="3" y="8" width="7.500" height="12" rx="1.500"/><rect x="13.500" y="4" width="7.500" height="16" rx="1.500"/>',
+    f: [['im', 'Investuješ mesačne', '€', 300, 0, 1e6], ['p0', 'Už máš investované', '€', 0, 0, 1e9], ['r', 'Výnos', '% ročne', 9, -10, 30], ['r2', 'Výnos posledných 5 rokov', '% ročne', 6, -10, 30], ['a', 'Prvý pohľad o', 'rokov', 20, 1, 59], ['roky', 'Druhý pohľad o', 'rokov', 30, 2, 60], ['wr', 'Ročný výber z účtu', '%', 4, .5, 15], ['vek', 'Vek dnes (0 = skryť)', 'rokov', 28, 0, 100], ['inf', 'Inflácia', '% ročne', 2.5, 0, 20]],
+    calc(p) { const a = Math.max(1, Math.min(p.a, p.roky - 1)), at = y => { const v = xInvP(p, y); return { y, v: xZk(v), ren: xR10(v * p.wr / 1200), dep: (p.p0 || 0) + p.im * 12 * y }; }, A = at(a), B = at(p.roky); return { A, B, real: xR10(B.ren / Math.pow(1 + p.inf / 100, p.roky)) }; },
+    sum(p, c) { return [['Renta o ' + c.A.y + ' ' + xRok(c.A.y), xAsi(c.A.ren) + ' mesačne'], ['Renta o ' + c.B.y + ' ' + xRok(c.B.y), xAsi(c.B.ren) + ' mesačne'], ['V dnešných cenách', xAsi(c.real) + ' mesačne']]; },
+    draw(p, c, K) { const w = 500, h = 318, g = 40, mx = Math.max(c.A.ren, c.B.ren, 1); K.text('Renta o ' + c.A.y + ' a o ' + c.B.y + ' ' + xRok(c.B.y), 0, 0, 16, { c: XMUTE });
+      [c.A, c.B].forEach((q, j) => { const x = j * (w + g), y = 36, dk = j === 1, mu = dk ? '#cbb9a4' : XMUTE, fg = dk ? XLIGHT : XINK, t = xAsi(q.ren), tv = xAsi(q.v);
+        if (dk) K.rect(x, y, w, h, XINK, { pk: 'card' }); else K.card(x, y, w, h); K.text('o ' + q.y + ' ' + xRok(q.y) + (p.vek ? ', v ' + (p.vek + q.y) + ' rokoch' : ''), x + 34, y + 28, 18, { c: mu });
+        K.text(t, x + 34, y + 58, K.fit(t, 68, w - 68, 1), { num: 1, c: dk ? XGOLDL : XINK }); K.text('mesačne, bez práce', x + 34, y + 148, 19, { c: fg });
+        K.rect(x + 34, y + 192, w - 68, 12, dk ? '#5a4a3d' : XBEIGE, { roundness: null, pk: 'track' }); K.rect(x + 34, y + 192, Math.max(6, (w - 68) * q.ren / mx), 12, XGOLDF, { roundness: null, pk: 'gold' });
+        K.text('na investičnom účte', x + 34, y + 228, 17, { c: fg }); K.text(tv, x + w - 34, y + 222, K.fit(tv, 26, 220, 1), { a: 'e', num: 1, c: fg }); K.text('z toho tvoje vklady', x + 34, y + 270, 17, { c: mu }); K.text(xEur(q.dep), x + w - 34, y + 266, 22, { a: 'e', num: 1, c: mu }); });
+      K.text('Z investičného účtu berieš ' + xPct(p.wr) + ' ročne. V dnešných cenách je ' + xEur(c.B.ren) + ' asi ' + xEur(c.real) + '. Sumy bez daní.\nModelový výpočet: výnos ' + xPct(p.r) + ' ročne, posledných 5 rokov ' + xPct(p.r2) + '. Výnos nie je zaručený.', 0, 36 + h + 22, 15, { c: XMUTE }); } },
+  popl3: { n: 'Poplatky: ja, poradca, banka', d: 'Čo spravia poplatky s tým istým vkladom', ic: '<path d="M4 6h16M4 12h11M4 18h7"/>',
+    f: [['im', 'Investuješ mesačne', '€', 300, 0, 1e6], ['roky', 'Obdobie', 'rokov', 30, 1, 60], ['r', 'Výnos v pláne', '% ročne', 9, -10, 30], ['r2', 'Výnos posledných 5 rokov', '% ročne', 6, -10, 30],
+      ['', 'U mňa', 'hd'], ['va', 'Vstupný poplatok z vkladov', '%', 1, 0, 20], ['fa', 'Ročný poplatok', '%', .5, 0, 10], ['od', 'Nižší poplatok od sumy', '€', 100000, 0, 1e9], ['fa2', 'Ročný poplatok od tej sumy', '%', .35, 0, 10],
+      ['', 'Bežný poradca', 'hd'], ['vb', 'Vstupný poplatok z vkladov', '%', 2, 0, 20], ['fb', 'Ročný poplatok', '%', 1, 0, 10], ['', 'Banka', 'hd'], ['fc', 'Ročné náklady fondu', '%', 2.2, 0, 10]],
+    calc(p) { const N = p.roky, vkl = p.im * 12 * N, ng = Math.max(0, N - 5), sim = (fee, vst) => { let b = 0, dlh = vst; for (let m = 0; m < N * 12; m++) { const g = (Math.floor(m / 12) < ng ? p.r : p.r2) + p.fa2; let vk = p.im; if (dlh > 0) { const t = Math.min(dlh, vk); vk -= t; dlh -= t; } b = b * (1 + (g - fee(b)) / 1200) + vk; } return xR100(b); };   // rovnaký hrubý výnos trhu pre všetkých = výnos v pláne + môj ročný poplatok pri väčšej sume
+      const va = vkl * p.va / 100, vb = vkl * p.vb / 100; return { vkl, va, vb, A: sim(b => b >= p.od ? p.fa2 : p.fa, va), B: sim(() => p.fb, vb), C: sim(() => p.fc, 0) }; },
+    sum(p, c) { return [['U mňa', xAsi(c.A)], ['Bežný poradca', xAsi(c.B)], ['Banka', xAsi(c.C)], ['Viac ako v banke', xEur(c.A - c.C)]]; },
+    draw(p, c, K) { const W = 660, X = W + 50, mx = Math.max(c.A, c.B, c.C, 1), d1 = c.A - c.C, d2 = c.A - c.B, sg = v => (v >= 0 ? '+' : '') + xEur(v), tt = xEur(p.im) + ' mesačne, o ' + p.roky + ' ' + xRok(p.roky);
+      const R = [['U mňa', 'vstupný ' + xEur(c.va) + ' (' + xPct2(p.va) + '), ročný ' + xPct2(p.fa) + (p.fa2 !== p.fa ? ', od ' + xEur(p.od) + ' ' + xPct2(p.fa2) : ''), c.A], ['Bežný poradca', 'vstupný ' + xEur(c.vb) + ' (' + xPct2(p.vb) + '), ročný ' + xPct2(p.fb), c.B], ['Banka', 'ročné náklady ' + xPct2(p.fc), c.C]];
+      K.text('Čo spravia poplatky', 0, 0, 16, { c: XMUTE }); K.text(tt, 0, 24, K.fit(tt, 36, W, 1), { num: 1 });
+      R.forEach(([nm, sub, v], j) => { const y = 100 + j * 104, t = xAsi(v); K.text(nm, 0, y, 24, { num: 1 }); K.text(sub, 0, y + 34, K.fit(sub, 15, W - 240), { c: XMUTE }); K.text(t, W, y + 6, K.fit(t, 30, 230, 1), { a: 'e', num: 1 }); K.rect(0, y + 62, W, 14, XBEIGE, { roundness: null, pk: 'track' }); K.rect(0, y + 62, Math.max(6, W * Math.max(0, v) / mx), 14, j ? '#8a7058' : XINK, { roundness: null }); });
+      K.rect(X, 100, 390, 286, XINK, { pk: 'card' }); K.text(d1 >= 0 ? 'o toľko viac ako v banke' : 'rozdiel oproti banke', X + 30, 126, 18, { c: '#cbb9a4' }); K.text(sg(d1), X + 30, 156, K.fit(sg(d1), 52, 330, 1), { num: 1, c: XGOLDL }); if (d1 > 0) K.text('len vďaka nižším poplatkom', X + 30, 228, 16, { c: XLIGHT });
+      K.line([[X + 30, 268], [X + 360, 268]], '#8a7968', 1); K.text('oproti bežnému poradcovi', X + 30, 286, 17, { c: '#cbb9a4' }); K.text(sg(d2), X + 30, 312, K.fit(sg(d2), 32, 330, 1), { num: 1, c: XGOLDL });
+      K.text('Rovnaký hrubý výnos trhu pre všetkých, vklady spolu ' + xEur(c.vkl) + '. Vstupný poplatok sa strhne z prvých vkladov.\nModelový výpočet, výnos nie je zaručený.', 0, 420, 15, { c: XMUTE }); } },
+  vstup: { n: 'Vstupný poplatok', d: 'Tri spôsoby, ako ho zaplatiť', ic: '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6.500v11" stroke-dasharray="2 2.500"/>',
+    f: [['im', 'Investuješ mesačne', '€', 300, 0, 1e6], ['roky', 'Obdobie', 'rokov', 30, 1, 60], ['j', 'Jednorazovo', '% z vkladov', 1, 0, 20], ['po', 'Postupne', '% z vkladov', 1.5, 0, 20], ['pm', 'Postupne, počas', 'mesiacov', 24, 1, 120], ['pr', 'Priebežne', '% z vkladu', 5, 0, 30], ['r', 'Výnos', '% ročne', 9, -10, 30], ['r2', 'Výnos posledných 5 rokov', '% ročne', 6, -10, 30]],
+    calc(p) { const vkl = p.im * 12 * p.roky, O = [['Jednorazovo', vkl * p.j / 100, 'raz, z prvých vkladov', xPct2(p.j) + ' z vkladov'], ['Postupne', vkl * p.po / 100, xEurC(vkl * p.po / 100 / p.pm) + ' mesačne', xPct2(p.po) + ', prvých ' + p.pm + ' ' + xMes(p.pm)], ['Priebežne', vkl * p.pr / 100, xEurC(p.im * p.pr / 100) + ' mesačne', xPct2(p.pr) + ' z každého vkladu, stále']];
+      const V = O.map(o => o[1]), mn = Math.min.apply(null, V), mxx = Math.max.apply(null, V), inv = xZk(xInvP(p, p.roky)); return { vkl, O, best: V.indexOf(mn), worst: mxx > mn ? V.indexOf(mxx) : -1, inv, sh: inv > 0 ? mn / inv * 100 : 0 }; },
+    sum(p, c) { return c.O.map(o => [o[0], xEur(o[1])]).concat([['Vklady spolu', xEur(c.vkl)]]); },
+    draw(p, c, K) { const w = 330, h = 214, g = 26, W = 3 * w + 2 * g, b = c.O[c.best], y2 = 396, bx = 440, bw = W - bx, s = 'Platí sa len z toho, čo vložíš: ' + xEur(p.im) + ' mesačne na ' + p.roky + ' ' + xRok(p.roky) + ', spolu ' + xEur(c.vkl) + '.';
+      K.text('Vstupný poplatok: vyber si', 0, 0, 16, { c: XMUTE }); K.text(s, 0, 28, K.fit(s, 22, W));
+      c.O.forEach(([nm, v, l2, l3], j) => { const x = j * (w + g), y = 122, cx = x + w / 2, t = xEur(v); K.card(x, y, w, h, j === c.best); if (j === c.best) K.pill('najvýhodnejšie', cx, y - 50, 176);
+        K.text(nm, cx, y + 32, 20, { a: 'm' }); K.text(t, cx, y + 64, K.fit(t, 46, w - 40, 1), { a: 'm', num: 1, c: j === c.worst ? XRED : XINK }); K.text(l2, cx, y + 130, K.fit(l2, 21, w - 36), { a: 'm' }); K.text(l3, cx, y + 166, K.fit(l3, 15, w - 30), { a: 'm', c: XMUTE }); });
+      K.text('Koľko je to z investičného účtu o ' + p.roky + ' ' + xRok(p.roky), 0, y2, 17, { c: XMUTE }); K.text(xPct2(c.sh), 0, y2 + 26, 56, { num: 1 }); K.text(xEur(b[1]) + ' pri účte ' + xAsi(c.inv) + '.', 0, y2 + 102, 18);
+      K.text('poplatok ' + xEur(b[1]), bx, y2 + 34, 18); K.text('investičný účet ' + xAsi(c.inv), bx + bw, y2 + 34, 18, { a: 'e', c: XMUTE }); K.rect(bx, y2 + 70, bw, 22, XBEIGE, { roundness: null, pk: 'track' }); K.rect(bx, y2 + 70, Math.max(5, bw * Math.min(1, c.sh / 100)), 22, XRED, { roundness: null });
+      K.text('Vstupný poplatok sa ráta z plánovaných vkladov: ' + xEur(p.im) + ' × 12 × ' + p.roky + ' = ' + xEur(c.vkl) + '. Výnos ' + xPct(p.r) + ' ročne, posledných 5 rokov ' + xPct(p.r2) + '.', 0, y2 + 148, 15, { c: XMUTE }); } },
+  cesta: { n: 'Celá cesta', d: 'Road mapa: dnes, cieľ, o 10, 20 a 30 rokov', ic: '<path d="M3 17.500h18" stroke-dasharray="1 3.400"/><circle class="f" cx="5" cy="17.500" r="1.700"/><circle class="f" cx="12" cy="17.500" r="1.700"/><circle cx="19" cy="17.500" r="2.600"/><path d="M5 13.500v-2M12 13.500V8M19 12V4.500"/>',
+    f: [['kto', 'Kto ide po ceste', 'seg', 'muz', [['muz', 'Muž'], ['zena', 'Žena'], ['par', 'Pár'], ['rodina', 'Rodina']]], ['vek', 'Vek dnes (0 = skryť)', 'rokov', 28, 0, 100], ['ucty', 'Dnes na účtoch', '€', 25000, 0, 1e9],
+      ['', 'Sporiaci účet', 'hd'], ['s0', 'Z účtov naň presunieš', '€', 20000, 0, 1e9], ['spm', 'Mesačne', '€', 300, 0, 1e6], ['su', 'Úrok', '% ročne', 2.35, 0, 20],
+      ['ciel', 'Na ceste je cieľ platený zo sporenia', 'chk', 1], ['cn', 'Názov cieľa', 'txt', 'Kúpa bytu', 0, 0, 'ciel'], ['cp', 'Obrázok cieľa', 'seg', 'byt', [['byt', 'Byt'], ['byvanie', 'Dom'], ['auto', 'Auto'], ['studium', 'Štúdium']], 0, 'ciel'], ['cr', 'Cieľ o', 'rokov', 3, 1, 59, 'ciel'], ['cs', 'Z úspor naň pôjde', '€', 23000, 0, 1e9, 'ciel'],
+      ['', 'Investičný účet', 'hd'], ['im', 'Mesačne', '€', 300, 0, 1e6], ['r', 'Výnos', '% ročne', 9, -10, 30], ['r2', 'Výnos posledných 5 rokov', '% ročne', 6, -10, 30], ['roky', 'Celá cesta', 'rokov', 30, 6, 60], ['wr', 'Ročný výber pri rente', '%', 4, .5, 15]],
+    calc(p) { const N = p.roky, cur = p.ucty - p.s0, g = !!p.ciel && p.cr < N, base = g ? xFvM(p.s0, p.su, p.cr, p.spm) - p.cs : 0, sav = y => !g || y < p.cr ? xFvM(p.s0, p.su, y, p.spm) : base * Math.pow(1 + p.su / 1200, (y - p.cr) * 12), inv = y => xInvP(p, y), r5 = v => Math.max(1, Math.round(v / 5) * 5);
+      let Y = [r5(N / 3), r5(2 * N / 3)].filter((y, j, a) => y < N && a.indexOf(y) === j); if (g) Y = Y.filter(y => Math.abs(y - p.cr) >= 2).concat(p.cr); Y.sort((a, b) => a - b);
+      return { g, Y, N, sav, inv, tot: y => xZk(cur) + xZk(sav(y)) + xZk(inv(y)), ren: y => xR10(inv(y) * p.wr / 1200) }; },
+    sum(p, c) { return [['O ' + c.N + ' ' + xRok(c.N), xAsi(c.tot(c.N))], ['Renta', xAsi(c.ren(c.N)) + ' mesačne'], ['Dnes', xEur(c.tot(0))]]; },
+    draw(p, c, K) { const yr = new Date().getFullYear(), gap = 262, x0 = 124, LY = 236, mids = c.Y.filter(y => !(c.g && y === p.cr)), last = mids.length > 1 ? mids[mids.length - 1] : -1;
+      const M = [{ y: 0, ic: ['muz', 'zena', 'par', 'rodina'].includes(p.kto) ? p.kto : 'muz', note: 'na účtoch' }].concat(c.Y.map(y => c.g && y === p.cr ? { y, ic: ['byt', 'byvanie', 'auto', 'studium'].includes(p.cp) ? p.cp : 'byt', note: (String(p.cn || '').trim() || 'Cieľ') + ',\nz úspor ' + xEur(p.cs) } : y === last ? { y, ic: 'uspory', note: 'renta by bola\n' + xEur(c.ren(y)) + ' mesačne' } : { y, ic: 'investicie', note: 'z toho investície\n' + xAsi(xZk(c.inv(y))) }), [{ y: c.N, ic: 'renta', end: 1 }]);
+      K.text('Celá cesta na jednej strane', 0, 0, 16, { c: XMUTE }); K.line([[0, LY], [x0 + (M.length - 1) * gap + 150, LY]], XMUTE, 2, { strokeStyle: 'dotted' });
+      M.forEach((m, j) => { const x = x0 + j * gap, t = (m.y ? XAS : '') + xEur(c.tot(m.y)); K.icon(m.ic, x - 80, 44, 160); K.dot(x, LY, m.end ? 13 : 9, m.end ? XGOLDF : XINK);
+        K.text(m.y ? 'o ' + m.y + ' ' + xRok(m.y) : 'dnes', x, LY + 26, 20, { a: 'm' }); K.text((yr + m.y) + (p.vek ? ', vek ' + (p.vek + m.y) : ''), x, LY + 54, 15, { a: 'm', c: XMUTE });
+        if (m.end) { K.rect(x - 124, LY + 84, 248, 62, XINK, { pk: 'card' }); K.text(t, x, LY + 94, K.fit(t, 34, 224, 1), { a: 'm', num: 1, c: XGOLDL }); K.text('z toho investície ' + xAsi(xZk(c.inv(c.N))), x, LY + 158, 15, { a: 'm', c: XMUTE }); K.pill('renta ' + xAsi(c.ren(c.N)) + ' mesačne', x, LY + 188, 250); }
+        else { K.text(t, x, LY + 86, K.fit(t, 34, gap - 26, 1), { a: 'm', num: 1 }); K.text(m.note, x, LY + 138, 15, { a: 'm', c: XMUTE }); } });
+      K.text('Majetok spolu na všetkých účtoch.' + (c.g ? ' Po cieli sa na sporiaci účet už neprispieva.' : '') + ' Modelový príklad: výnos ' + xPct(p.r) + ' ročne, posledných 5 rokov ' + xPct(p.r2) + '. Výnos nie je zaručený.', 0, LY + 262, 15, { c: XMUTE }); } },
   tok: { n: 'Tok peňazí', d: 'Príjem: život, rezerva, investície', ic: '<path d="M3 12h6M9 12c4 0 4-6 8-6h4M9 12h12M9 12c4 0 4 6 8 6h4"/>',
     f: [['prijem', 'Čistý príjem', '€ mesačne', 2500, 0, 1e6], ['rez', 'Na rezervu', '%', 10, 0, 100], ['inv', 'Na investície', '%', 20, 0, 100]],
     calc(p) { const inv = Math.min(p.inv, 100), rez = Math.min(p.rez, 100 - inv), ziv = 100 - inv - rez; return { rez, inv, ziv, aR: p.prijem * rez / 100, aI: p.prijem * inv / 100, aZ: p.prijem * ziv / 100 }; },
@@ -1326,7 +1433,7 @@ const XFB = {
     draw(p, c, K) { const mx = Math.max.apply(null, c.R.map(r => r[2]).concat(1)), rh = 86, x0 = 98, bw = 400; K.text('Bežné výdavky mesačne', 0, 0, 16, { c: XMUTE }); K.text(xEur(c.sum), 0, 24, 46, { num: 1 });
       c.R.forEach(([ic, nm, v], j) => { const y = 108 + j * rh, w = Math.max(6, v / mx * bw); K.icon(ic, 0, y, 72); K.text(nm, x0, y + 6, 18); K.rect(x0, y + 36, w, 22, XINK, { roundness: null }); K.text(xEur(v), x0 + w + 14, y + 32, 24, { num: 1 }); });
       if (p.prijem > 0) { const yb = 108 + c.R.length * rh + 12, t = xEur(Math.abs(c.rest)) + ' mesačne'; K.rect(0, yb, 440, 110, XINK, { pk: 'card' }); K.text((c.rest >= 0 ? 'Z príjmu ' + xEur(p.prijem) + ' ti ostáva' : 'Do príjmu ' + xEur(p.prijem) + ' ti chýba'), 24, yb + 22, 16, { c: '#cbb9a4' }); K.text(t, 24, yb + 46, K.fit(t, 36, 392, 1), { num: 1, c: XGOLDL }); } } },
-  ciele: { n: 'Ciele na ceste', d: 'Rezerva, bývanie, štúdium detí a renta za sebou', ic: '<path d="M5 21V4"/><path d="M5 5h12l-3 3.500 3 3.500H5"/>',
+  ciele: { n: 'Ciele na ceste', d: 'Rezerva, bývanie, deti a renta za sebou', ic: '<path d="M5 21V4"/><path d="M5 5h12l-3 3.500 3 3.500H5"/>',
     f: [['rez', 'Rezerva', '€', 6000, 0, 1e8], ['byv', 'Bývanie, vlastné zdroje', '€', 30000, 0, 1e8], ['byvr', 'Bývanie o', 'rokov', 3, 0, 60], ['det', 'Štúdium detí', '€', 20000, 0, 1e8], ['detr', 'Štúdium detí o', 'rokov', 12, 0, 60], ['ren', 'Renta', '€ mesačne', 2000, 0, 1e6], ['renr', 'Renta o', 'rokov', 25, 0, 60]],
     calc(p) { return { M: [['rezerva', 'Rezerva', xEur(p.rez), 0, p.rez], ['byvanie', 'Bývanie', xEur(p.byv), p.byvr, p.byv], ['studium', 'Štúdium detí', xEur(p.det), p.detr, p.det], ['renta', 'Renta', xEur(p.ren) + ' mesačne', p.renr, p.ren]].filter(m => m[4] > 0).sort((a, b) => a[3] - b[3]) }; },
     sum(p, c) { return c.M.length ? c.M.map(m => [m[1] + (m[3] ? ' o ' + m[3] + ' ' + xRok(m[3]) : ' ako prvá'), m[2]]) : [['Ciele', 'zadaj aspoň jeden']]; },
@@ -1334,16 +1441,19 @@ const XFB = {
       K.arrow([[0, y], [80 + (nn - 1) * gap + 150, y]], XINK, 2);
       c.M.forEach(([ic, nm, val, yr], j) => { const x = 80 + j * gap; K.icon(ic, x - 62, y - 140, 124); K.dot(x, y, 10, XGOLDF); K.text(nm, x, y + 24, 20, { a: 'm' }); K.text(val, x, y + 54, K.fit(val, 26, gap - 28, 1), { a: 'm', num: 1 }); K.text(yr ? 'o ' + yr + ' ' + xRok(yr) : 'ako prvé', x, y + 92, 15, { a: 'm', c: XMUTE }); }); } }
 };
-const xFbDef = k => { const p = {}; XFB[k].f.forEach(f => { if (f[2] === 'h') return; p[f[0]] = f[3]; if (f[2] === 'np') p[f[0] + 'n'] = f[1]; }); return p; };
+const xFbDef = k => { const p = {}; XFB[k].f.forEach(f => { if (f[2] === 'h' || f[2] === 'hd') return; p[f[0]] = f[3]; if (f[2] === 'np') p[f[0] + 'n'] = f[1]; }); return p; };
 function fbEls(k, p) { const D = XFB[k], K = fbKit(); D.draw(p, D.calc(p), K); const r = K.done(), gid = 'g' + uid(); r.els.forEach(e => { e.groupIds = [gid]; }); r.first.customData = Object.assign({}, r.first.customData, { fb: { k, p: Object.assign({}, p) } }); r.els.need = r.need; return r.els; }
 function xFinSum() { const r = $('xfr'); if (!r || !xFb) return; const D = XFB[xFb.k]; r.innerHTML = D.sum(xFb.p, D.calc(xFb.p)).map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join(''); }
 function xFinDraw() {
   const f = $('xfin'), xb = $('xb'); if (!f) return; if (xFin && xIco) { xIco = false; xIcoDraw(); } f.hidden = !xFin; if (xb) xb.classList.toggle('fo', xFin || xIco); if (!xFin) { f.innerHTML = ''; return; } const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  if (!xFb) { f.innerHTML = `<div class="fh"><b>Finančné bloky</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody fl"><div class="fseg"><button data-a="x-rough" data-k="1" class="${xRough ? 'on' : ''}">Ceruzka</button><button data-a="x-rough" data-k="0" class="${xRough ? '' : 'on'}">Čistý štýl</button></div><p>Zadáš čísla a blok sa nakreslí. Čísla vieš kedykoľvek zmeniť.</p>${Object.keys(XFB).map(k => `<button data-a="x-fb" data-k="${k}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${XFB[k].ic}</svg></span><div><b>${XFB[k].n}</b><small>${XFB[k].d}</small></div></button>`).join('')}</div>`; return; }
+  if (!xFb) { f.innerHTML = `<div class="fh"><b>Finančné bloky</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody fl"><div class="fseg"><button data-a="x-rough" data-k="1" class="${xRough ? 'on' : ''}">Ceruzka</button><button data-a="x-rough" data-k="0" class="${xRough ? '' : 'on'}">Čistý štýl</button></div><p>Zadáš čísla a blok sa nakreslí. Čísla vieš kedykoľvek zmeniť.</p>${XFBG.map(([g, ks], gi) => `<p class="fg">${g}</p>` + ks.concat(gi === XFBG.length - 1 ? Object.keys(XFB).filter(k => !XFBG.some(q => q[1].includes(k))) : []).filter(k => XFB[k]).map(k => `<button data-a="x-fb" data-k="${k}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${XFB[k].ic}</svg></span><div><b>${XFB[k].n}</b><small>${XFB[k].d}</small></div></button>`).join('')).join('')}</div>`; return; }
   const D = XFB[xFb.k], p = xFb.p;
-  f.innerHTML = `<div class="fh"><button data-a="x-fbk" aria-label="Späť na zoznam blokov">${xi('back')}</button><b>${D.n}</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody ff" id="xff">${D.f.map(([k, n, u, d, mn, mx, dep]) => u === 'chk' ? `<label class="fc"><input type="checkbox" data-p="${k}" ${p[k] ? 'checked' : ''}>${n}</label>` : u === 'h' ? `<p class="fp">${n}</p>`
-    : u === 'np' ? `<div class="fn"><input data-p="${k}n" data-t="1" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Názov zložky" value="${esc(p[k + 'n'])}"><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Podiel zložky v percentách" value="${xNumFmt(p[k])}"><i>%</i></div></div>`
-    : `<label class="fi"${dep ? ` data-dep="${dep}"${p[dep] ? '' : ' hidden'}` : ''}><span>${n}</span><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${xNumFmt(p[k])}"><i>${u}</i></div></label>`).join('')}<div class="ft"><div class="fr" id="xfr"></div><button class="go" data-a="x-fgo">${xFb.edit ? 'Prepočítať blok' : 'Vložiť na tabuľu'}</button></div></div>`; xFinSum();
+  f.innerHTML = `<div class="fh"><button data-a="x-fbk" aria-label="Späť na zoznam blokov">${xi('back')}</button><b>${D.n}</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody ff" id="xff">${D.f.map(([k, n, u, d, mn, mx, dep]) => { const da = dep ? ` data-dep="${dep}"${p[dep] ? '' : ' hidden'}` : '';
+    if (u === 'chk') return `<label class="fc"${da}><input type="checkbox" data-p="${k}" ${p[k] ? 'checked' : ''}>${n}</label>`; if (u === 'h') return `<p class="fp">${n}</p>`; if (u === 'hd') return `<p class="fhd">${n}</p>`;
+    if (u === 'np') return `<div class="fn"><input data-p="${k}n" data-t="1" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Názov zložky" value="${esc(p[k + 'n'])}"><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Podiel zložky v percentách" value="${xNumFmt(p[k])}"><i>%</i></div></div>`;
+    if (u === 'seg') return `<div class="fs"${da}><span>${n}</span><div class="fseg" style="grid-template-columns:repeat(${mn.length},1fr)">${mn.map(([v, t]) => `<button data-a="x-fseg" data-p="${k}" data-k="${v}" class="${p[k] === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+    if (u === 'txt') return `<label class="fi tx"${da}><span>${n}</span><div><input data-p="${k}" data-t="1" maxlength="24" autocomplete="off" spellcheck="false" value="${esc(p[k])}"></div></label>`;
+    return `<label class="fi"${da}><span>${n}</span><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${xNumFmt(p[k])}"><i>${u}</i></div></label>`; }).join('')}<div class="ft"><div class="fr" id="xfr"></div><button class="go" data-a="x-fgo">${xFb.edit ? 'Prepočítať blok' : 'Vložiť na tabuľu'}</button></div></div>`; xFinSum();
 }
 async function xFinGo() {
   if (!xApi || !xFb) return; const L = window.ExcalidrawLib, ref = xFb, board = xBoard, k = xFb.k, p = xFb.p; let els;
@@ -1449,6 +1559,11 @@ const XTPLS = {
     cols.forEach(([name, st], i) => { const x = i * 360, kids = ['p' + i, 'h' + i]; cards.push({ k: 'p' + i, x, y: 0, w: 300, h: 640, bg: '#efe7da' }, { k: 'h' + i, x: 20, y: 20, w: 260, h: 50, t: name, bg: XINK, fg: XLIGHT, fs: 20 }); cards[cards.length - 1].x = x + 20;
       st.forEach(([t, ci], j) => { cards.push({ k: 's' + i + j, x: x + 40, y: 96 + j * 244, w: 220, h: 220, t, bg: XCOLS[ci][0], round: 0, fs: 20, cd: { k: 'sticky' } }); kids.push('s' + i + j); }); frames.push({ name, kids }); });
     return xBuild(cards, [], frames); },
+  plan: () => {   // road mapa klienta: bloky z plánu v troch stĺpcoch, poradie krokov ide po riadkoch
+    const D = [['dnes'], ['ciele', { rez: 5000, byv: 23000, byvr: 3, det: 0, ren: 1580, renr: 30 }], ['ucty'], ['spor'], ['port', { suma: 300, mes: 1, a: 30, an: 'S&P 500', b: 10, bn: 'S&P 400', c: 10, cn: 'Russell 2000', d: 10, dn: 'Berkshire Hathaway', e: 25, en: 'Svet mimo USA', f: 15, fn: 'Rastúce krajiny' }], ['r2030'], ['popl3'], ['vstup'], ['cesta']];
+    const L = window.ExcalidrawLib, B = D.map(([k, o]) => { const els = fbEls(k, Object.assign(xFbDef(k), o || {})), b = L.getCommonBounds(els); return { els, b, w: b[2] - b[0], h: b[3] - b[1] }; }), cw = [0, 1, 2].map(c => Math.max.apply(null, B.filter((q, j) => j % 3 === c).map(q => q.w))), out = [], need = []; let y = 0;
+    for (let r = 0; r * 3 < B.length; r++) { const row = B.slice(r * 3, r * 3 + 3); let x = 0; row.forEach((q, c) => { q.els.forEach(e => { e.x += x - q.b[0]; e.y += y - q.b[1]; out.push(e); }); (q.els.need || []).forEach(n => { if (!need.includes(n)) need.push(n); }); x += cw[c] + 340; }); y += Math.max.apply(null, row.map(q => q.h)) + 320; }
+    out.need = need; return out; },
   'f-hyp': () => fbEls('hyp', xFbDef('hyp')), 'f-rast': () => fbEls('rast', xFbDef('rast')), 'f-renta': () => fbEls('renta', xFbDef('renta')),
   obsah: () => { const D = { bg: XINK, fg: XLIGHT }, G = { bg: XSAND }, C = { bg: XIVORY, st: '#d9cbb8' }, n = (k, x, y, w, h, t, s, fs) => Object.assign({ k, x, y, w, h, t, fs: fs || 18 }, s);
     return xBuild([n('c', 0, 0, 240, 96, 'Obsah', D, 26), n('ig', 380, -170, 210, 68, 'Instagram', G), n('yt', 380, 14, 210, 68, 'YouTube', G), n('pc', 380, 198, 210, 68, 'Podcast', G), n('hh', -350, -90, 210, 68, 'HeroHero', G), n('em', -350, 118, 210, 68, 'E-maily', G),
