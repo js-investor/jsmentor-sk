@@ -290,6 +290,14 @@ body .excalidraw, body .excalidraw.theme--dark { --color-primary: #3f2e24; --col
 @keyframes xring { from { transform: scale(.6); opacity: .95; } to { transform: scale(3.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .x-ring { animation-duration: .01s; } }
 
+/* ---- tvoje ikonky a kroky prezentácie ---- */
+.x-ico .ik p { font: 500 13px/1.5 "Matter", system-ui, sans-serif; color: #7a6a5c; margin: 0 4px 2px; }
+.x-ico .ik h4 { font: 600 12px "Matter", system-ui, sans-serif; color: #8a7968; margin: 10px 4px 2px; }
+.x-ico .ig { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.x-ico .ig button { width: 100%; height: 58px; border-radius: 10px; }
+.x-ico .ig img { width: 46px; height: 46px; display: block; }
+.x-client em { font: 600 13px "Matter", system-ui, sans-serif; color: #5a4a3d; font-style: normal; padding: 1px 4px 0; min-width: 34px; text-align: center; }
+
 .tab { display: none; }
 @media (max-width: 1100px) { .ch4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two, .igw, .det { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 820px) {
@@ -639,7 +647,7 @@ const XI = { select: '<path d="M5 3l14 7.5-6.2 1.9-2.3 6.1z"/>', hand: '<path d=
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.8M12 17h.01"/>', grid: '<path d="M4 9h16M4 15h16M9 4v16M15 4v16"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
   euro: '<path d="M18 6.6A7 7 0 1 0 18 17.4"/><path d="M4 10.4h9M4 13.6h8"/>', laser: '<path d="M4 20l6.5-6.5"/><circle cx="14" cy="10" r="2.6"/><path d="M14 3.5v1.8M14 14.7v1.8M7.5 10h1.8M18.7 10h1.8M9.4 5.4l1.3 1.3M17.3 13.3l1.3 1.3M18.6 5.4l-1.3 1.3"/>',
-  marker: '<path d="M8.5 13.5l7-8.5 3.5 3.5-8.5 7z"/><path d="M8.5 13.5L6 17l1.5 1.5h3l1-1"/><path d="M4 21h16"/>', logo: '<path d="M12 3l8.5 6.2-3.2 10H6.700l-3.2-10z"/>', hand2: '<path d="M4 17c3-6 5-9 7-9s1 6 3 6 2-4 6-7"/>', screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', magic: '<path d="M4.500 19.500L15 9"/><path d="M13.500 7.500l3 3"/><path d="M19 3.500v3M17.500 5h3M7 4.500v2M6 5.500h2M19.500 14v2M18.500 15h2"/>' };
+  marker: '<path d="M8.5 13.5l7-8.5 3.5 3.5-8.5 7z"/><path d="M8.5 13.5L6 17l1.5 1.5h3l1-1"/><path d="M4 21h16"/>', logo: '<path d="M12 3l8.5 6.2-3.2 10H6.700l-3.2-10z"/>', hand2: '<path d="M4 17c3-6 5-9 7-9s1 6 3 6 2-4 6-7"/>', screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14a4 4 0 0 0 7 0"/><path d="M9 10h.010M15 10h.010"/>', fwd: '<path d="M9 5l7 7-7 7"/>', magic: '<path d="M4.500 19.500L15 9"/><path d="M13.500 7.500l3 3"/><path d="M19 3.500v3M17.500 5h3M7 4.500v2M6 5.500h2M19.500 14v2M18.500 15h2"/>' };
 const xi = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${XI[k]}</svg>`;
 const XT = [['selection', 'select', 'Výber', 'V'], ['hand', 'hand', 'Posúvať plochu', 'H'], 0, ['sticky', 'sticky', 'Lístok', 'N'], ['text', 'text', 'Text', 'T'], ['shapes', 'shapes', 'Tvary', ''], ['arrow', 'arrow', 'Šípka', 'A'], ['freedraw', 'pen', 'Pero', 'P'], ['frame', 'frame', 'Rám', 'F'], ['image', 'image', 'Obrázok', '9'], ['eraser', 'eraser', 'Guma', 'E'], ['laser', 'laser', 'Laser na ukazovanie', 'K']];
 const XSH = [['rectangle', 'rect', 'Obdĺžnik  R'], ['ellipse', 'ellipse', 'Elipsa  O'], ['diamond', 'diamond', 'Kosoštvorec  D'], ['line', 'line', 'Čiara  L']];
@@ -650,7 +658,7 @@ const XTPL = [['blank', 'Prázdna tabuľa', '<rect x="62" y="34" width="36" heig
   ['mapa', 'Myšlienková mapa', '<path d="M80 45L40 24M80 45L40 66M80 45l40-21M80 45l40 21" stroke="#8a7968" stroke-width="1.4"/><rect x="60" y="36" width="40" height="18" rx="5" fill="#3f2e24"/><rect x="22" y="16" width="30" height="14" rx="4" fill="#e6d3b3"/><rect x="22" y="60" width="30" height="14" rx="4" fill="#e6d3b3"/><rect x="108" y="16" width="30" height="14" rx="4" fill="#e6d3b3"/><rect x="108" y="60" width="30" height="14" rx="4" fill="#e6d3b3"/>'],
   ['stlpce', 'Stĺpce s lístkami', '<rect x="18" y="12" width="36" height="66" rx="5" fill="#efe7da"/><rect x="62" y="12" width="36" height="66" rx="5" fill="#efe7da"/><rect x="106" y="12" width="36" height="66" rx="5" fill="#efe7da"/><rect x="23" y="18" width="26" height="6" rx="3" fill="#3f2e24"/><rect x="67" y="18" width="26" height="6" rx="3" fill="#3f2e24"/><rect x="111" y="18" width="26" height="6" rx="3" fill="#3f2e24"/><rect x="24" y="30" width="24" height="20" fill="#e6d3b3"/><rect x="24" y="54" width="24" height="20" fill="#f3e5d8" stroke="#e3d2c2" stroke-width=".8"/><rect x="68" y="30" width="24" height="20" fill="#3f2e24"/><rect x="112" y="30" width="24" height="20" fill="#e3c27a"/>'],
   ['obsah', 'Mapa obsahu', '<path d="M80 45L118 22M80 45l38 0M80 45l38 23M80 45L42 22M80 45L42 68" stroke="#8a7968" stroke-width="1.4"/><rect x="62" y="36" width="36" height="18" rx="5" fill="#3f2e24"/><rect x="110" y="15" width="32" height="13" rx="4" fill="#e6d3b3"/><rect x="110" y="39" width="32" height="13" rx="4" fill="#e6d3b3"/><rect x="110" y="62" width="32" height="13" rx="4" fill="#e6d3b3"/><rect x="18" y="15" width="32" height="13" rx="4" fill="#f0e4d1"/><rect x="18" y="62" width="32" height="13" rx="4" fill="#f0e4d1"/>']];
-let xLoad = null, xRoot = null, xApi = null, xBoard = null, xIdx = null, xSaveT = null, xLast = '', xPend = null, xMode = null, xCol = XCOLS[0][0], xTool = 'selection', xMiniT = null, xRaf = 0, xSaved = null, xThumbAt = 0, xThumbDirty = false, xZoomTxt = '', xView = null, xLive = false, xInk = XINK, xFin = false, xFb = null, xFixId = '', xPrev = null, xBuf = null, xDrawId = null, xDrawMouse = false, xPt = null, xWr = 0, xWrBack = false, xCl = false;
+let xLoad = null, xRoot = null, xApi = null, xBoard = null, xIdx = null, xSaveT = null, xLast = '', xPend = null, xMode = null, xCol = XCOLS[0][0], xTool = 'selection', xMiniT = null, xRaf = 0, xSaved = null, xThumbAt = 0, xThumbDirty = false, xZoomTxt = '', xView = null, xLive = false, xInk = XINK, xFin = false, xFb = null, xFixId = '', xPrev = null, xBuf = null, xDrawId = null, xDrawMouse = false, xPt = null, xWr = 0, xWrBack = false, xCl = false, xIco = false, xStep = -1, xFr = null, xViewRun = 0;
 let xAssist = (() => { try { return localStorage.getItem('pp-xassist') !== '0'; } catch (e) { return true; } })();
 let xPen = (() => { try { const p = JSON.parse(localStorage.getItem('pp-xpen')); if (p && XINKS.some(i => i[0] === p.c) && [1, 2, 4].includes(p.w)) return { c: p.c, w: p.w, hl: false }; } catch (e) {} return { c: XINK, w: 2, hl: false }; })();
 let xRough = (() => { try { return localStorage.getItem('pp-xrough') === '1'; } catch (e) { return false; } })();
@@ -711,7 +719,7 @@ async function xDup() {
 
 /* ---- tabuľa na celú obrazovku ---- */
 function vBoard() {
-  const tb = `<button class="fin" data-a="x-fin" data-tip="Finančné bloky   B" aria-label="Finančné bloky">${xi('euro')}</button><i class="sep"></i>` + XT.map(t => t ? `<button data-a="x-tool" data-k="${t[0]}" data-tip="${t[2]}${t[3] ? '   ' + t[3] : ''}" aria-label="${t[2]}">${xi(t[1])}</button>` : '<i class="sep"></i>').join('');
+  const tb = `<button class="fin" data-a="x-fin" data-tip="Finančné bloky   B" aria-label="Finančné bloky">${xi('euro')}</button><button data-a="x-ico" data-tip="Tvoje ikonky   I" aria-label="Tvoje ikonky">${xi('smile')}</button><i class="sep"></i>` + XT.map(t => t ? `<button data-a="x-tool" data-k="${t[0]}" data-tip="${t[2]}${t[3] ? '   ' + t[3] : ''}" aria-label="${t[2]}">${xi(t[1])}</button>` : '<i class="sep"></i>').join('');
   return `<div class="xb" id="xb">
     <div id="bw"><div id="board"><div class="ld">Načítavam tabuľu…</div></div></div>
     <div class="x-empty" id="xempty" hidden><div><b>Čistá tabuľa</b><p><kbd>P</kbd> pero v tvojich farbách &nbsp; <kbd>N</kbd> lístok &nbsp; <kbd>T</kbd> text &nbsp; <kbd>R</kbd> tvar<br><kbd>B</kbd> finančné bloky: hypotéka, rast majetku, renta z čísel.<br>Vyber tvar a stlač <kbd>Tab</kbd>: pridá sa prepojená bublina. <kbd>C</kbd> zapne režim pre klienta.</p></div></div>
@@ -721,6 +729,7 @@ function vBoard() {
     <div class="xp x-fly t" id="xfly" hidden></div>
     <div class="xp x-style t" id="xstyle" hidden></div>
     <div class="xp x-fin" id="xfin" hidden></div>
+    <div class="xp x-fin x-ico" id="xico" hidden></div>
     <div class="xp x-undo"><button data-a="x-undo" data-tip="Späť   ⌘Z" aria-label="Späť">${xi('undo')}</button><button data-a="x-redo" data-tip="Znova   ⇧⌘Z" aria-label="Znova">${xi('redo')}</button></div>
     <div class="xp x-mini" id="xmini" ${xMini ? '' : 'hidden'}><canvas id="xminic" width="200" height="130" aria-label="Mapa tabule"></canvas></div>
     <div class="xp x-tr t"><span id="xstat">Uložené</span><button data-a="x-client" data-tip="Režim pre klienta   C" aria-label="Režim pre klienta">${xi('screen')}</button><button data-a="x-cpng" data-tip="Obrázok pre klienta" aria-label="Stiahnuť obrázok pre klienta">${xi('down')}</button></div>
@@ -741,7 +750,7 @@ async function mountBoard() {
   const data = await idb.get('b:' + want).catch(() => null);
   if ($('board') !== el || R.v !== 'tabula' || R.a !== want || xRoot) return;
   const has = !!(data && data.elements && data.elements.length), v = data && !data.fit && data.view;
-  xBoard = want; xLast = ''; xPend = null; xMode = null; xApi = null; xTool = 'selection'; xZoomTxt = ''; xView = v || null; xLive = has; xInk = XINK; xFin = false; xFb = null; xFixId = ''; xPrev = null; xDrawId = null; xWr = 0; xWrBack = false; xBuf = null; xCl = false;
+  xBoard = want; xLast = ''; xPend = null; xMode = null; xApi = null; xTool = 'selection'; xZoomTxt = ''; xView = v || null; xLive = has; xInk = XINK; xFin = false; xFb = null; xFixId = ''; xPrev = null; xDrawId = null; xWr = 0; xWrBack = false; xBuf = null; xCl = false; xIco = false; xStep = -1; xFr = null;
   xSaved = has ? { id: want, elements: data.elements, files: data.files || {}, bg: data.bg } : null; xThumbDirty = has && !b.thumb;
   $('xname').value = b.name || ''; xNameFit(); $('xempty').hidden = has; el.innerHTML = '';
   xRoot = ReactDOM.createRoot(el);
@@ -889,7 +898,7 @@ function xMiniDraw() {
 }
 function xMenu() {
   const m = $('xmenu'); if (!m.hidden) { m.hidden = true; return; } xClose(); const g = xApi && xApi.getAppState().gridSize;
-  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Čiary: ${xRough ? 'kreslené rukou' : 'čisté'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
+  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-ico">${xi('smile')}Tvoje ikonky</button><button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Čiary: ${xRough ? 'kreslené rukou' : 'čisté'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
 }
 function xAct(a, b, e) {
   if (b.blur && b.closest && b.closest('.xb')) b.blur();
@@ -911,6 +920,9 @@ function xAct(a, b, e) {
   if (a === 'x-cpng') { xClose(); return void xClientPng(); }
   if (a === 'x-write') return xWrite(true);
   if (a === 'x-client') return xClient();
+  if (a === 'x-ico') { xClose(); xIco = !xIco; if (xIco) { xFin = false; xFb = null; xFinDraw(); } return xIcoDraw(); }
+  if (a === 'x-ik') return void xIkAdd(k);
+  if (a === 'x-step') return xStepGo(+k);
   if (a === 'x-cink') { xPen.c = k; xPenSave(); if (xTool !== 'freedraw') xApi.setActiveTool({ type: 'freedraw' }); else xPenApply(); const c = $('xclient'); if (c) c.dataset.sig = ''; return xClientBar(); }
   if (a === 'x-assist') { xAssist = !xAssist; try { localStorage.setItem('pp-xassist', xAssist ? '1' : '0'); } catch (x) {} toast(xAssist ? 'Pomoc pri kreslení zapnutá: ťah sa vyhladí, veľké čiary, kruhy a rámiky sa narovnajú' : 'Pomoc pri kreslení vypnutá'); return xStyleUpd(true); }
   if (a === 'x-rough') { xClose(); xRough = !xRough; try { localStorage.setItem('pp-xrough', xRough ? '1' : '0'); } catch (x) {} xApi.updateScene({ appState: { currentItemRoughness: xRough ? 1 : 0 } }); return toast(xRough ? 'Nové tvary a bloky budú kreslené rukou' : 'Nové tvary a bloky budú čisté'); }
@@ -946,6 +958,8 @@ window.addEventListener('keydown', e => {
   else if (xTool === 'freedraw' && e.key >= '1' && e.key <= '4') { eat(); xInkSet(XINKS[+e.key - 1][0]); }
   else if (xTool === 'freedraw' && e.key === 'Enter' && !xApi.getAppState().draggingElement) { eat(); xWrite(); }
   else if (key === 'c') { eat(); xClient(); }
+  else if (key === 'i') { eat(); xClose(); xIco = !xIco; if (xIco) { xFin = false; xFb = null; xFinDraw(); } xIcoDraw(); }
+  else if (xCl && ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'].includes(e.key) && !Object.values(xApi.getAppState().selectedElementIds || {}).some(Boolean)) { eat(); xStepGo(e.key === 'ArrowRight' || e.key === 'PageDown' ? 1 : -1); }
   else if (key === 's' || key === 'g') eat();
 }, true);
 document.addEventListener('pointerdown', e => { if ($('xb') && !e.target.closest('#xfly, #xtools, #xmenu, [data-a="x-menu"]')) xClose(); }, true);
@@ -1063,16 +1077,59 @@ const xMeasure = (() => { let c; return (t, fs, num) => { c = c || document.crea
 function xClient(on) {
   const xb = $('xb'); if (!xb || !xApi) return; if (xb.classList.contains('mob')) return toast('Režim pre klienta je na počítači');
   xCl = on === undefined ? !xCl : !!on; xb.classList.toggle('cl', xCl); xClose(); if (xMode) { xMode = null; xGhost(false); xToolbar(); }
-  const c = $('xclient'), g = $('xglow'); if (c) c.dataset.sig = ''; if (g) g.hidden = true; xClientBar(); xStyleUpd(true); xHintUpd();
-  if (xCl) toast('Režim pre klienta. Ukončíš ho klávesom C alebo tlačidlom dole.');
+  const c = $('xclient'), g = $('xglow'); if (c) c.dataset.sig = ''; if (g) g.hidden = true; xStep = -1;
+  try { const fr = xApi.getAppState().frameRendering; if (fr) { if (xCl) { xFr = fr; xApi.updateScene({ appState: { frameRendering: { enabled: true, clip: true, name: false, outline: false } } }); } else xApi.updateScene({ appState: { frameRendering: xFr || { enabled: true, clip: true, name: true, outline: true } } }); } } catch (e) {}
+  xClientBar(); xStyleUpd(true); xHintUpd();
+  if (xCl) toast(xSteps().length > 1 ? 'Režim pre klienta. Šípkami ← → prechádzaš kroky, klávesom C ho ukončíš.' : 'Režim pre klienta. Ukončíš ho klávesom C alebo tlačidlom dole.');
 }
 function xClientBar() {
-  const c = $('xclient'); if (!c) return; c.hidden = !xCl; if (!xCl) return; const t = xTool, fb = xSelFb(), sig = [t, xPen.c, xWr, fb && fb.gid].join('|'); if (c.dataset.sig === sig) return; c.dataset.sig = sig;
+  const c = $('xclient'); if (!c) return; c.hidden = !xCl; if (!xCl) return; const t = xTool, fb = xSelFb(), ns = xSteps().length, sig = [t, xPen.c, xWr, fb && fb.gid, ns, xStep].join('|'); if (c.dataset.sig === sig) return; c.dataset.sig = sig;
   const sep = '<i class="sep"></i>', b = (a, k, ic, tip, on) => `<button data-a="${a}"${k ? ` data-k="${k}"` : ''} class="${on ? 'on' : ''}" data-tip="${tip}" aria-label="${tip}">${ic}</button>`;
   c.innerHTML = b('x-tool', 'selection', xi('select'), 'Výber   V', t === 'selection') + b('x-tool', 'freedraw', xi('pen'), 'Pero   P', t === 'freedraw')
     + XINKS.map(([col, nm]) => `<button data-a="x-cink" data-k="${col}" class="ci${t === 'freedraw' && xPen.c === col ? ' on' : ''}" data-tip="${nm}" aria-label="Pero: ${nm.toLowerCase()}"><u class="r" style="--c:${col}"></u></button>`).join('') + sep
     + b('x-tool', 'laser', xi('laser'), 'Laser   K', t === 'laser') + `<button data-a="x-write" class="${xWr ? 'on' : ''}" data-tip="Písať klávesnicou" aria-label="Písať klávesnicou rukopisným písmom"><b class="aa">Aa</b></button>` + b('x-tool', 'eraser', xi('eraser'), 'Guma   E', t === 'eraser') + sep
-    + b('x-fin', '', xi('euro'), 'Finančné bloky   B', false) + (fb ? `<button class="tx" data-a="x-fedit">${xi('pen')}Upraviť čísla</button>` : '') + b('x-undo', '', xi('undo'), 'Späť   ⌘Z', false) + sep + `<button class="tx" data-a="x-client">${xi('close')}Ukončiť</button>`;
+    + b('x-fin', '', xi('euro'), 'Finančné bloky   B', false) + b('x-ico', '', xi('smile'), 'Tvoje ikonky   I', false) + (fb ? `<button class="tx" data-a="x-fedit">${xi('pen')}Upraviť čísla</button>` : '') + b('x-undo', '', xi('undo'), 'Späť   ⌘Z', false) + (ns > 1 ? sep + b('x-step', '-1', xi('back'), 'Predchádzajúci krok   ←', false) + `<em>${xStep + 1}/${ns}</em>` + b('x-step', '1', xi('fwd'), 'Ďalší krok   →', false) : '') + sep + `<button class="tx" data-a="x-client">${xi('close')}Ukončiť</button>`;
+}
+function xSteps() {   // kroky prezentácie: rámy a finančné bloky mimo rámov; poradie podľa čísla v názve rámu, inak po riadkoch zľava
+  if (!xApi) return []; const L = window.ExcalidrawLib, els = xApi.getSceneElements(); let S = els.filter(e => e.type === 'frame').map(e => ({ t: e, x: e.x, y: e.y, h: e.height, n: e.name || '' }));
+  S = S.concat(els.filter(e => e.customData && e.customData.fb && e.groupIds && e.groupIds.length && !e.frameId).map(a => { const g = els.filter(e => e.groupIds.includes(a.groupIds[0])), b = L.getCommonBounds(g); return { t: g, x: b[0], y: b[1], h: b[3] - b[1], n: '' }; }));
+  if (S.length < 2) return S; const num = q => { const m = /^\s*(\d+)/.exec(q.n); return m ? +m[1] : null; };
+  if (S.every(q => num(q) !== null)) return S.sort((a, b) => num(a) - num(b));
+  S.sort((a, b) => a.y - b.y); const hh = S.map(q => q.h).sort((a, b) => a - b), tol = (hh[hh.length >> 1] || 1) * .6; let row = 0, y0 = S[0].y; S.forEach(q => { if (q.y - y0 > tol) { row++; y0 = q.y; } q.r = row; });
+  return S.sort((a, b) => a.r - b.r || a.x - b.x);
+}
+function xStepGo(d) {
+  const S = xSteps(); if (!S.length) return toast('Kroky vzniknú z rámov (nástroj Rám, F) alebo z finančných blokov');
+  const k = Math.max(0, Math.min(S.length - 1, xStep < 0 ? (d > 0 ? 0 : S.length - 1) : xStep + d)); if (k === xStep) return; xStep = k;
+  const t = S[k].t, bb = window.ExcalidrawLib.getCommonBounds(Array.isArray(t) ? t : [t]); xViewTo(bb, 84); const c = $('xclient'); if (c) c.dataset.sig = ''; xClientBar();
+}
+function xViewTo(b, bottom) {   // plynulý presun pohľadu na obdĺžnik [x0, y0, x1, y1]; dole ostane miesto na lištu
+  if (!xApi) return; const st = xApi.getAppState(), W = st.width, H = st.height - (bottom || 0), w = Math.max(1, b[2] - b[0]), h = Math.max(1, b[3] - b[1]), pad = 56;
+  const z1 = Math.max(.1, Math.min(3, (W - 2 * pad) / w, (H - 2 * pad) / h)), c1 = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], z0 = st.zoom.value, c0 = [W / 2 / z0 - st.scrollX, H / 2 / z0 - st.scrollY];
+  const set = u => { const z = z0 * Math.pow(z1 / z0, u), cx = c0[0] + (c1[0] - c0[0]) * u, cy = c0[1] + (c1[1] - c0[1]) * u; xApi.updateScene({ appState: { zoom: { value: z }, scrollX: W / 2 / z - cx, scrollY: H / 2 / z - cy } }); };
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return set(1); const t0 = performance.now(), run = ++xViewRun, D = 420;
+  const tick = now => { if (run !== xViewRun || !xApi) return; const u = Math.min(1, (now - t0) / D); set(1 - Math.pow(1 - u, 3)); if (u < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+}
+const XIK = [['Peniaze', 'bankovka:Bankovka|bankovky:Balík bankoviek|mesec:Mešec|renta:Renta|karta:Karta|banka:Banka|pocitadlo:Počítadlo|graf:Graf|rast:Rast|pokles:Pokles|pohar:Pohár|terc:Terč'],
+  ['Život', 'dom:Dom|auto:Auto|kluc:Kľúč|zamok:Zámok|stit:Štít|batoh:Batoh|kalendar:Kalendár|presypacie:Presýpacie hodiny|stopky:Stopky|mobil:Mobil|telefon:Telefón|vozik:Nákupný vozík|zoznam:Zoznam|kava:Káva'],
+  ['Ľudia a nálada', 'hlasim:Hlásim sa|neviem:Neviem|nie:Nie|podanie:Podanie rúk|prosim:Prosím|prst-dole:Prst dole|ruky-hore:Ruky hore|usmev:Úsmev|nadseny:Nadšený|nahnevany:Nahnevaný|srdce:Srdce|mozog:Mozog|robot:Robot'],
+  ['Veci', 'raketa:Raketa|iskry:Iskry|kompas:Kompas|lupa:Lupa|koleso:Záchranné koleso|noznice:Nožnice|spendlik:Špendlík na mape|draha:Horská dráha|papier:Toaletný papier'],
+  ['Jedlo', 'chlieb:Chlieb|maslo:Maslo|mlieko:Mlieko|syr:Syr|vajce:Vajce|jablko:Jablko|cokolada:Čokoláda|spagety:Špagety|stehno:Kuracie stehno'],
+  ['Svet', 'globus-eu:Zemeguľa, Európa|globus-am:Zemeguľa, Amerika|globus-az:Zemeguľa, Ázia|globus-kruh:Zemeguľa s obežnicou|vlajka-eu:Európska únia|vlajka-us:USA|vlajka-de:Nemecko|vlajka-fr:Francúzsko|vlajka-gb:Británia|vlajka-cn:Čína|vlajka-jp:Japonsko|vlajka-in:India|vlajka-kr:Južná Kórea|vlajka-tw:Taiwan|vlajka-ca:Kanada|vlajka-br:Brazília']
+].map(([c, l]) => [c, l.split('|').map(x => x.split(':'))]);
+function xIcoDraw() {
+  const f = $('xico'), xb = $('xb'); if (!f) return; f.hidden = !xIco; if (xb) xb.classList.toggle('fo', xFin || xIco); if (!xIco) { f.innerHTML = ''; return; }
+  f.innerHTML = `<div class="fh"><b>Tvoje ikonky</b><button data-a="x-ico" aria-label="Zavrieť ikonky">${xi('close')}</button></div><div class="fbody ik"><p>Klikni na ikonku a pridá sa na tabuľu. Potom ju posuň a zväčši, ako potrebuješ.</p>${XIK.map(([c, l]) => `<h4>${c}</h4><div class="ig">${l.map(([nm, lb]) => `<button data-a="x-ik" data-k="${nm}" title="${lb}" aria-label="${lb}"><img src="/assets/prispevky-7k2m/ikonky/t/${nm}.webp" alt="" loading="lazy" width="46" height="46"></button>`).join('')}</div>`).join('')}</div>`;
+}
+async function xIkAdd(name) {
+  if (!xApi || !/^[a-z-]+$/.test(name || '')) return; const board = xBoard; let url;
+  try { const r = await fetch('/assets/prispevky-7k2m/ikonky/' + name + '.webp'); if (!r.ok) throw 0; const bl = await r.blob(); url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); }); } catch (e) { return toast('Ikonku sa nepodarilo načítať, skontroluj internet'); }
+  if (!xApi || xBoard !== board) return; const L = window.ExcalidrawLib, st = xApi.getAppState(), z = st.zoom.value, fid = 'ik-' + name, w = 120 / z, pan = $('xico'), left = pan && !pan.hidden && !$('xb').classList.contains('mob') ? pan.offsetLeft + pan.offsetWidth : 0;
+  xApi.addFiles([{ id: fid, dataURL: url, mimeType: 'image/webp', created: Date.now() }]);
+  const c = L.viewportCoordsToSceneCoords({ clientX: st.offsetLeft + (left + st.width) / 2, clientY: st.offsetTop + st.height / 2 }, st), live = xApi.getSceneElements(); const x0 = c.x - w / 2, y0 = c.y - w / 2, hit = (X, Y) => live.some(e => e.x < X + w * .9 && e.x + e.width > X + w * .1 && e.y < Y + w * .9 && e.y + e.height > Y + w * .1); let x = x0, y = y0;
+  for (let k = 1; k < 20 && hit(x, y); k++) { x = x0 + (k % 4) * w * 1.2; y = y0 + Math.floor(k / 4) * w * 1.2; }
+  const el = xConv([{ type: 'image', fileId: fid, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: name } }])[0];
+  xApi.updateScene({ elements: xApi.getSceneElementsIncludingDeleted().concat(el), appState: { selectedElementIds: { [el.id]: true } }, commitToHistory: true });
 }
 function fbDuel(K, o) {   // dve cesty vedľa seba: hnedý a zlatý stĺpec, vpravo rozpis a rozdiel
   const mx = Math.max(o.a.v, o.b.v, 1), H = 300, bw = 190, base = 456, xa = 0, xb = bw + 70, X = xb + bw + 84;
@@ -1194,7 +1251,7 @@ const xFbDef = k => { const p = {}; XFB[k].f.forEach(f => { p[f[0]] = f[3]; }); 
 function fbEls(k, p) { const D = XFB[k], K = fbKit(); D.draw(p, D.calc(p), K); const r = K.done(), gid = 'g' + uid(); r.els.forEach(e => { e.groupIds = [gid]; }); r.first.customData = Object.assign({}, r.first.customData, { fb: { k, p: Object.assign({}, p) } }); return r.els; }
 function xFinSum() { const r = $('xfr'); if (!r || !xFb) return; const D = XFB[xFb.k]; r.innerHTML = D.sum(xFb.p, D.calc(xFb.p)).map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join(''); }
 function xFinDraw() {
-  const f = $('xfin'), xb = $('xb'); if (!f) return; f.hidden = !xFin; if (xb) xb.classList.toggle('fo', xFin); if (!xFin) { f.innerHTML = ''; return; } const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const f = $('xfin'), xb = $('xb'); if (!f) return; if (xFin && xIco) { xIco = false; xIcoDraw(); } f.hidden = !xFin; if (xb) xb.classList.toggle('fo', xFin || xIco); if (!xFin) { f.innerHTML = ''; return; } const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   if (!xFb) { f.innerHTML = `<div class="fh"><b>Finančné bloky</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody fl"><p>Zadáš čísla a blok sa nakreslí. Čísla vieš kedykoľvek zmeniť.</p>${Object.keys(XFB).map(k => `<button data-a="x-fb" data-k="${k}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${XFB[k].ic}</svg></span><div><b>${XFB[k].n}</b><small>${XFB[k].d}</small></div></button>`).join('')}</div>`; return; }
   const D = XFB[xFb.k], p = xFb.p;
   f.innerHTML = `<div class="fh"><button data-a="x-fbk" aria-label="Späť na zoznam blokov">${xi('back')}</button><b>${D.n}</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody ff${p.show === 0 ? ' off' : ''}" id="xff">${D.f.map(([k, n, u, d, mn, mx, dep]) => u === 'chk' ? `<label class="fc"><input type="checkbox" data-p="${k}" ${p[k] ? 'checked' : ''}>${n}</label>` : `<label class="fi${dep ? ' dep' : ''}"><span>${n}</span><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${xNumFmt(p[k])}"><i>${u}</i></div></label>`).join('')}<div class="fr" id="xfr"></div><button class="go" data-a="x-fgo">${xFb.edit ? 'Prepočítať blok' : 'Vložiť na tabuľu'}</button></div>`; xFinSum();
