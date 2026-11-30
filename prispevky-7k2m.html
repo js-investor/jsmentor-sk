@@ -235,7 +235,7 @@ body .excalidraw, body .excalidraw.theme--dark { --color-primary: #3f2e24; --col
 .xb.mob .x-tl input { flex: 1; width: auto !important; max-width: none; }
 .xb.mob .x-tl .mo { display: grid; width: auto; padding: 1px 12px 0; font: 600 13px "Matter", system-ui, sans-serif; background: #3f2e24; color: #f6ecdf; }
 .xb.mob .x-tools, .xb.mob .x-undo, .xb.mob .x-zoom, .xb.mob .x-mini, .xb.mob .x-tr, .xb.mob .x-hint, .xb.mob .x-fly, .xb.mob .x-empty, .xb.mob .x-style { display: none !important; }
-.xb.mob .x-fin { left: 8px; right: 8px; top: 58px; width: auto; max-height: calc(100% - 130px); } .xb.mob .x-fin .fi input { font-size: 16px; }
+.xb.mob .x-fin { left: 8px; right: 8px; top: 58px; width: auto; max-height: calc(100% - 130px); } .xb.mob .x-fin .fi input, .xb.mob .x-fin .fn input { font-size: 16px; }
 .xb.mob .x-menu { left: auto; right: 8px; top: 58px; }
 
 /* ---- tvoje farby: tlačidlo blokov, lišta štýlu, panel finančných blokov ---- */
@@ -270,7 +270,16 @@ body .excalidraw, body .excalidraw.theme--dark { --color-primary: #3f2e24; --col
 .x-fin .fi input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; font: 600 15px "Matter", system-ui, sans-serif; color: #3f2e24; text-align: right; outline: none; padding: 1px 0 0; }
 .x-fin .fi i { font: 500 12.5px "Matter", system-ui, sans-serif; color: #8a7968; font-style: normal; margin-left: 6px; white-space: nowrap; padding-top: 1px; }
 .x-fin label.fc { display: flex; align-items: center; gap: 10px; font: 600 13.5px "Matter", system-ui, sans-serif; color: #3f2e24; padding: 9px 4px 5px; cursor: pointer; } .x-fin .fc input { width: 18px; height: 18px; margin: 0; accent-color: #3f2e24; }
-.x-fin .ff.off .dep { display: none; }
+.x-fin label.fi[hidden] { display: none; }
+.x-fin .ft { position: sticky; bottom: 0; z-index: 1; display: grid; background: #fffdf9; box-shadow: 0 16px 0 0 #fffdf9; }   /* dlhý formulár: výsledok a tlačidlo ostávajú dole na očiach, polia sa posúvajú pod nimi */
+.x-fin .ft::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: linear-gradient(rgba(255,253,249,0), #fffdf9); pointer-events: none; }
+.x-fin .fp { font: 500 12.5px/1.45 "Matter", system-ui, sans-serif; color: #8a7968; margin: 8px 4px 2px; }
+.x-fin .fn { display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 8px; padding: 3px 4px; }
+.x-fin .fn > input { min-width: 0; width: 100%; height: 38px; border: 1px solid #e3d8c8; border-radius: 10px; background: #fbf8f3; padding: 1px 10px 0; font: 500 13.5px "Matter", system-ui, sans-serif; color: #3f2e24; outline: none; }
+.x-fin .fn > input:hover { border-color: #d0c1ac; } .x-fin .fn > input:focus { border-color: #3f2e24; background: #fff; box-shadow: 0 0 0 2px rgba(63,46,36,.14); }
+.x-fin .fn div { display: flex; align-items: center; border: 1px solid #d9cbb8; border-radius: 10px; background: #fff; padding: 0 10px; height: 38px; } .x-fin .fn div:focus-within { border-color: #3f2e24; box-shadow: 0 0 0 2px rgba(63,46,36,.14); }
+.x-fin .fn div input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; font: 600 15px "Matter", system-ui, sans-serif; color: #3f2e24; text-align: right; outline: none; padding: 1px 0 0; }
+.x-fin .fn i { font: 500 12.5px "Matter", system-ui, sans-serif; color: #8a7968; font-style: normal; margin-left: 6px; padding-top: 1px; }
 .xb .excalidraw input[type=range] { accent-color: #3f2e24; }
 .x-fin .fr { margin: 8px 0 0; background: #f5efe5; border-radius: 12px; padding: 11px 14px 10px; display: grid; gap: 6px; }
 .x-fin .fr div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 500 13px "Matter", system-ui, sans-serif; color: #6b5a4c; } .x-fin .fr b { font: 600 14px "Matter", system-ui, sans-serif; color: #3f2e24; white-space: nowrap; }
@@ -641,6 +650,7 @@ function vVysledky() {
 /* ---- Tabule (Excalidraw 0.17.6, MIT; všetko uložené v IndexedDB v tomto zariadení) ---- */
 const XBASE = 'https://unpkg.com/@excalidraw/excalidraw@0.17.6/dist/';
 const XINK = '#3f2e24', XPAPER = '#f8f5ef', XLIGHT = '#f6ecdf', XGREEN = '#2a6647', XRED = '#ab4132', XGOLD = '#c9992f', XGOLDF = '#d9b15c', XMUTE = '#8a7968', XBEIGE = '#f0e4d1', XSAND = '#e6d3b3', XLIME = '#e9f5c6', XROSE = '#f3e5d8', XIVORY = '#fffcf7', XGOLDL = '#e8c271';
+const XPIE = [[XINK, XINK, 'cross-hatch'], [XGOLDF, '#c9992f', 'cross-hatch'], [XSAND, '#b39a72', 'hachure'], ['#8a7058', '#8a7058', 'zigzag'], ['#b8862b', '#b8862b', 'hachure'], ['#cbb9a4', '#a8916c', 'zigzag'], ['transparent', 'transparent', 'solid']];   // [čistý štýl, ceruzka, šrafy]; posledná = nerozdelené
 const XCOLS = [[XSAND, 'Pieskový'], [XBEIGE, 'Béžový'], ['#e3c27a', 'Zlatý'], [XROSE, 'Tehlový'], [XINK, 'Hnedý'], [XGREEN, 'Zelený']];
 const XINKS = [[XINK, 'Hnedá'], [XGOLD, 'Zlatá'], [XRED, 'Červená'], [XGREEN, 'Zelená']];
 const XFILLS = [['transparent', 'Bez výplne'], [XIVORY, 'Biela'], [XBEIGE, 'Béžová'], [XSAND, 'Piesková'], [XGOLDF, 'Zlatá'], [XROSE, 'Tehlová'], [XINK, 'Hnedá'], [XGREEN, 'Zelená']];
@@ -786,10 +796,10 @@ function xBind() {
     const sx = (e.clientX - r.left - xMiniT.ox) / xMiniT.k, sy = (e.clientY - r.top - xMiniT.oy) / xMiniT.k; xApi.updateScene({ appState: { scrollX: st.width / z / 2 - sx, scrollY: st.height / z / 2 - sy } }); };
   mc.addEventListener('pointerdown', e => { try { mc.setPointerCapture(e.pointerId); } catch (x) {} nav(e); }); mc.addEventListener('pointermove', nav);
   const fin = $('xfin'), fld = (k, v) => { const f = XFB[xFb.k].f.find(x => x[0] === k); let x = xClamp(xNum(v), f[4], f[5]); if (f[2] === 'rokov') x = Math.round(x); return x; };
-  fin.addEventListener('input', e => { const el = e.target, k = el.dataset && el.dataset.p; if (!k || !xFb) return; if (el.type === 'checkbox') { xFb.p[k] = el.checked ? 1 : 0; $('xff').classList.toggle('off', !el.checked); } else xFb.p[k] = fld(k, el.value); xFinSum(); });
-  fin.addEventListener('change', e => { const el = e.target, k = el.dataset && el.dataset.p; if (k && xFb && el.type !== 'checkbox') el.value = xNumFmt(xFb.p[k]); });
+  fin.addEventListener('input', e => { const el = e.target, k = el.dataset && el.dataset.p; if (!k || !xFb) return; if (el.type === 'checkbox') { xFb.p[k] = el.checked ? 1 : 0; fin.querySelectorAll('[data-dep="' + k + '"]').forEach(x => { x.hidden = !el.checked; }); } else if (el.dataset.t) xFb.p[k] = el.value.slice(0, 30); else xFb.p[k] = fld(k, el.value); xFinSum(); });
+  fin.addEventListener('change', e => { const el = e.target, k = el.dataset && el.dataset.p; if (k && xFb && el.type !== 'checkbox' && !el.dataset.t) el.value = xNumFmt(xFb.p[k]); });
   fin.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.p && e.target.select && e.target.type !== 'checkbox') setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
-  fin.addEventListener('keydown', e => { e.stopPropagation(); const el = e.target; if (e.key === 'Enter' && el.dataset && el.dataset.p && el.type !== 'checkbox') { e.preventDefault(); xFb.p[el.dataset.p] = fld(el.dataset.p, el.value); el.value = xNumFmt(xFb.p[el.dataset.p]); xFinSum(); xFinGo(); } });
+  fin.addEventListener('keydown', e => { e.stopPropagation(); const el = e.target; if (e.key === 'Enter' && el.dataset && el.dataset.p && el.type !== 'checkbox') { e.preventDefault(); if (!el.dataset.t) { xFb.p[el.dataset.p] = fld(el.dataset.p, el.value); el.value = xNumFmt(xFb.p[el.dataset.p]); } xFinSum(); xFinGo(); } });
 }
 function xChange(id, els, st, files) {
   const t = st.activeTool && st.activeTool.type; if (t !== xTool) { const was = xTool; xTool = t; if (t !== 'selection' && xMode) { xMode = null; xGhost(false); } xToolbar(); if (t === 'freedraw') { xPrev = { w: st.currentItemStrokeWidth, o: st.currentItemOpacity, bg: st.currentItemBackgroundColor }; Promise.resolve().then(xPenApply); } else if (was === 'freedraw') Promise.resolve().then(xPenOff); if (xWr === 1 && was === 'text' && t !== 'text' && !st.editingElement) { xWr = 0; xBuf = null; Promise.resolve().then(xWriteEnd); } }
@@ -906,7 +916,7 @@ function xMiniDraw() {
 }
 function xMenu() {
   const m = $('xmenu'); if (!m.hidden) { m.hidden = true; return; } xClose(); const g = xApi && xApi.getAppState().gridSize;
-  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-ico">${xi('smile')}Obrázky</button><button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Štýl: ${xRough ? 'ceruzka' : 'čistý'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
+  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-ico">${xi('smile')}Obrázky</button><button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-cpdf">${xi('file')}PDF pre klienta (krok = strana)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Štýl: ${xRough ? 'ceruzka' : 'čistý'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
 }
 function xAct(a, b, e) {
   if (b.blur && b.closest && b.closest('.xb')) b.blur();
@@ -920,12 +930,13 @@ function xAct(a, b, e) {
   if (a === 'x-fb') { if (!XFB[k]) return; xFb = { k, p: Object.assign(xFbDef(k), xFbMem[k] || {}), edit: null }; return xFinDraw(); }
   if (a === 'x-fbk') { xFb = null; return xFinDraw(); }
   if (a === 'x-fgo') return xFinGo();
-  if (a === 'x-fedit') { xClose(); const f = xSelFb(); if (!f) return; xFin = true; xFb = { k: f.k, p: Object.assign(xFbDef(f.k), f.p), edit: f.gid }; return xFinDraw(); }
+  if (a === 'x-fedit') { xClose(); const f = xSelFb(); if (!f) return; xFin = true; xFb = { k: f.k, p: Object.assign(xFbDef(f.k), f.k === 'byt' && f.p.hyp === undefined ? { hyp: 0 } : {}, f.p), edit: f.gid }; return xFinDraw(); }
   if (a === 'x-ink') return xInkSet(k);
   if (a === 'x-fill' || a === 'x-scol') return xFillSet(k, a === 'x-scol');
   if (a === 'x-pw') { xPen.w = +k; xPen.hl = false; xPenSave(); xPenApply(); return xStyleUpd(true); }
   if (a === 'x-hl') { xPen.hl = !xPen.hl; xPenSave(); xPenApply(); return xStyleUpd(true); }
   if (a === 'x-cpng') { xClose(); return void xClientPng(); }
+  if (a === 'x-cpdf') { xClose(); return void xClientPdf(); }
   if (a === 'x-write') return xWrite(true);
   if (a === 'x-client') return xClient();
   if (a === 'x-ico') { xClose(); xIco = !xIco; if (xIco) { xFin = false; xFb = null; xFinDraw(); } return xIcoDraw(); }
@@ -1151,14 +1162,18 @@ async function xIkAdd(key) {
   const el = xConv([{ type: 'image', fileId: fid, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: key } }])[0];
   xApi.updateScene({ elements: xApi.getSceneElementsIncludingDeleted().concat(el), appState: { selectedElementIds: { [el.id]: true } }, commitToHistory: true });
 }
-function fbDuel(K, o) {   // dve cesty vedľa seba: hnedý a zlatý stĺpec, vpravo rozpis a rozdiel
-  const mx = Math.max(o.a.v, o.b.v, 1), H = 300, bw = 190, base = 456, xa = 0, xb = bw + 70, X = xb + bw + 84;
+function fbDuel(K, o) {   // cesty vedľa seba: stĺpce zložené z častí (hnedá = byt, zlatá = ETF), vpravo rozpis a výsledok
+  const sw = !o.cols, C = o.cols || [Object.assign({ parts: [[o.a.v, XINK]] }, o.a), Object.assign({ parts: [[o.b.v, XGOLDF, 'gold']] }, o.b)], n = C.length, bw = n > 2 ? 150 : 190, gap = n > 2 ? 46 : 70, H = 300, base = 456, cw = n * bw + (n - 1) * gap, X = cw + (n > 2 ? 70 : 84), CW = n > 2 ? 400 : 380, mx = Math.max.apply(null, C.map(s => s.v).concat(1));
   K.text(o.head, 0, 0, 16, { c: XMUTE }); K.text(o.title, 0, 24, K.fit(o.title, 36, 960, 1), { num: 1 });
-  [[o.a, xa, XINK], [o.b, xb, XGOLDF]].forEach(([s, x, col]) => { const h = Math.max(4, Math.max(0, s.v) / mx * H), t = xEur(s.v); K.rect(x, base - h, bw, h, col, { roundness: null }); K.text(t, x + bw / 2, base - h - 48, K.fit(t, 34, bw + 56, 1), { a: 'm', num: 1 }); K.text(s.n, x + bw / 2, base + 14, 18, { a: 'm' }); });
-  K.line([[xa - 14, base], [xb + bw + 14, base]], XINK, 2);
-  let y = 104; [[o.a, XINK], [o.b, XGOLDF]].forEach(([s, col]) => { K.rect(X, y + 3, 18, 18, col, { roundness: null }); K.text(s.n, X + 30, y, 20); K.text(s.l.join('\n'), X + 30, y + 30, 16, { c: XMUTE }); y += 30 + s.l.length * 20 + 30; });
-  K.rect(X, y + 6, 380, 108, XINK, { pk: 'card' }); K.text(o.dl, X + 24, y + 26, 16, { c: '#cbb9a4' }); K.text(o.dv, X + 24, y + 50, K.fit(o.dv, 36, 332, 1), { num: 1, c: XGOLDL });
-  K.text(o.foot, 0, base + 58, 16, { c: XMUTE });
+  C.forEach((s, j) => { const x = j * (bw + gap), h = Math.max(4, Math.max(0, s.v) / mx * H), t = xEur(s.v), ok = s.v > 0 && s.parts.every(q => q[0] >= 0), ps = ok ? s.parts.filter(q => q[0] > 0) : [[1, s.parts[0][1], s.parts[0][2]]], tot = ok ? s.v : 1; let yy = base;
+    ps.forEach(([v, col, pk]) => { const hh = h * v / tot; K.rect(x, yy - hh, bw, hh, col, { roundness: null, pk }); yy -= hh; });
+    const fv = K.fit(t, n > 2 ? 30 : 34, bw + gap - (n > 2 ? 30 : 14), 1); K.text(t, x + bw / 2, base - h - fv * 1.42, fv, { a: 'm', num: 1 }); K.text(s.s || s.n, x + bw / 2, base + 14, K.fit(s.s || s.n, 18, bw + gap - 14), { a: 'm' }); });
+  K.line([[-14, base], [cw + 14, base]], XINK, 2);
+  let kx = 0; (o.key || []).forEach(([col, t, pk]) => { K.rect(kx, base + 60, 16, 16, col, { roundness: null, pk }); K.text(t, kx + 24, base + 57, 16, { c: XMUTE }); kx += 24 + xMeasure(t, 16) + 26; });
+  let y = 104; C.forEach(s => { const tx = sw ? X + 30 : X; if (sw) K.rect(X, y + 3, 18, 18, s.parts[0][1], { roundness: null, pk: s.parts[0][2] }); K.text(s.n, tx, y, 20); K.text(s.l.join('\n'), tx, y + 30, 16, { c: XMUTE }); y += 30 + s.l.length * 20 + (sw ? 30 : 26); });
+  const ds = o.ds || [], ch = 108 + ds.length * 22 + (ds.length ? 6 : 0); K.rect(X, y + 6, CW, ch, XINK, { pk: 'card' }); K.text(o.dl, X + 24, y + 26, K.fit(o.dl, 16, CW - 48), { c: '#cbb9a4' }); K.text(o.dv, X + 24, y + 50, K.fit(o.dv, 36, CW - 48, 1), { num: 1, c: XGOLDL });
+  if (ds.length) { const f = Math.min.apply(null, ds.map(t => K.fit(t, 16, CW - 48))); K.text(ds.join('\n'), X + 24, y + 104, f, { c: '#cbb9a4' }); }
+  K.text(o.foot, 0, Math.max(base + (o.key ? 98 : 58), y + 6 + ch + 26), 16, { c: XMUTE });
 }
 function fbKit() {
   const pre = 'f' + uid() + '-', sk = [], al = [], need = [], pen = xRough, rg = pen ? 1.7 : 0; let n = 0; const add = o => { o.id = pre + (n++); sk.push(o); return o; };
@@ -1166,7 +1181,8 @@ function fbKit() {
   const shade = e => {   // plná výplň → šrafy ceruzkou: zlatá šikmo, tmavé malé plochy krížom, ostatné béžovo
     const bg = e.backgroundColor, pk = e.pk; delete e.pk; if (!pen) return e;
     if (bg && bg !== 'transparent') { const big = e.label || pk === 'card';
-      if (pk === 'gold' || bg === XGOLDF) { e.backgroundColor = '#c9992f'; e.fillStyle = 'hachure'; e.strokeColor = '#8a6a1f'; }
+      if (pk === 'sand') { e.backgroundColor = '#b39a72'; e.fillStyle = 'zigzag'; e.strokeColor = '#8a7058'; }
+      else if (pk === 'gold' || bg === XGOLDF) { e.backgroundColor = '#c9992f'; e.fillStyle = 'hachure'; e.strokeColor = '#8a6a1f'; }
       else if (xDark(bg) && !big) { e.fillStyle = 'cross-hatch'; e.strokeColor = XINK; }
       else { e.backgroundColor = big ? '#dfd0b6' : '#c9b48f'; e.fillStyle = 'hachure'; e.strokeColor = xDark(bg) ? XINK : '#8a7058'; } }   // pod textom svetlejšie šrafy, nech sa dá čítať
     e.strokeWidth = 1.5; e.roughness = rg; e.roundness = null; if (e.label) { e.label.fontFamily = 1; e.label.strokeColor = XINK; } return e; };
@@ -1176,6 +1192,13 @@ function fbKit() {
     text: (t, x, y, fs, o) => { o = o || {}; let c = o.c || XINK; if (pen) c = LT.includes(c) ? '#5a4a3d' : c === XGOLDL ? '#8a6a1f' : c; const e = add({ type: 'text', x, y, text: String(t), fontSize: fs || 18, fontFamily: pen ? 1 : o.num ? 3 : 2, strokeColor: c, textAlign: o.a === 'm' ? 'center' : o.a === 'e' ? 'right' : 'left' }); if (o.a) al.push([e.id, o.a, x]); return e; },
     line: (pts, c, w, o) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return add(Object.assign({ type: 'line', x: pts[0][0], y: pts[0][1], width: Math.max.apply(null, xs) - Math.min.apply(null, xs), height: Math.max.apply(null, ys) - Math.min.apply(null, ys), points: pts.map(p => [p[0] - pts[0][0], p[1] - pts[0][1]]), strokeColor: c || XINK, strokeWidth: w || 2, roughness: rg, roundness: null }, o)); },
     arrow: (pts, c, w, o) => K.line(pts, c, w, Object.assign({ type: 'arrow', endArrowhead: 'arrow' }, o)),
+    pie: (i, out) => Object.assign(pen ? { backgroundColor: XPIE[i][1], fillStyle: XPIE[i][2], strokeColor: out ? XINK : 'transparent', strokeWidth: 1.5, roughness: out ? 1 : rg } : { backgroundColor: XPIE[i][0], fillStyle: 'solid', strokeColor: out === 2 ? 'transparent' : XPAPER, strokeWidth: 2, roughness: 0 }, i === 6 ? { backgroundColor: 'transparent', strokeColor: pen ? XINK : '#b5a593', strokeStyle: 'dashed', strokeWidth: 1.5 } : {}),
+    sector: (cx, cy, r, a0, a1, i) => {   // výsek koláča = uzavretá čiara s výplňou; v ceruzke len šrafy, obrys kreslí ring; celý kruh je elipsa
+      if (a1 - a0 > 2 * Math.PI - 1e-6) return add(Object.assign({ type: 'ellipse', x: cx - r, y: cy - r, width: 2 * r, height: 2 * r }, K.pie(i, 1))); if (pen && i === 6) return null;
+      const st = K.pie(i), n = Math.max(2, Math.ceil((a1 - a0) / .07)), pts = [[cx, cy]]; for (let j = 0; j <= n; j++) { const a = a0 + (a1 - a0) * j / n; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } pts.push([cx, cy]);
+      return K.line(pts, st.strokeColor, st.strokeWidth, st); },
+    ring: (cx, cy, r, A) => { if (!pen || A.length < 2) return; add({ type: 'ellipse', x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, backgroundColor: 'transparent', strokeColor: XINK, strokeWidth: 1.5, roughness: 1.2 }); A.forEach(a => K.line([[cx, cy], [cx + Math.cos(a) * r, cy + Math.sin(a) * r]], XINK, 1.5)); },   // obrys koláča ceruzkou: kruh a jedna čiara na každej hranici
+    swatch: (i, x, y, s) => add(Object.assign({ type: 'rectangle', x, y, width: s, height: s, roundness: null }, K.pie(i, i === 6 ? 1 : 2))),
     icon: (name, x, y, w) => { if (!need.includes(name)) need.push(name); return add({ type: 'image', fileId: 'ik-k-' + name, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: 'k/' + name } }); },
     lab: (t, fs, c) => ({ text: t, fontSize: fs, fontFamily: 2, textAlign: 'center', verticalAlign: 'middle', strokeColor: c || XINK }),
     fit: (t, fs, maxW, num) => { while (fs > 14 && xMeasure(t, fs, num) > maxW) fs -= 1; return fs; },
@@ -1185,7 +1208,7 @@ function fbKit() {
 }
 const XFB = {
   hyp: { n: 'Financovanie bývania', d: 'Hypotéka, vlastné zdroje, splátka, vývoj', ic: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M4 15.5h16"/>',
-    f: [['cena', 'Cena nehnuteľnosti', '€', 200000, 1000, 1e8], ['vl', 'Vlastné zdroje', '%', 10, 0, 100], ['urok', 'Úrok hypotéky', '% ročne', 4, 0, 25], ['roky', 'Splatnosť', 'rokov', 30, 1, 50], ['show', 'Ukázať vývoj v čase', 'chk', 1], ['rast', 'Rast ceny nehnuteľnosti', '% ročne', 6, -20, 30, 1], ['po', 'Pozrieť sa o', 'rokov', 10, 1, 60, 1]],
+    f: [['cena', 'Cena nehnuteľnosti', '€', 200000, 1000, 1e8], ['vl', 'Vlastné zdroje', '%', 10, 0, 100], ['urok', 'Úrok hypotéky', '% ročne', 4, 0, 25], ['roky', 'Splatnosť', 'rokov', 30, 1, 50], ['show', 'Ukázať vývoj v čase', 'chk', 1], ['rast', 'Rast ceny nehnuteľnosti', '% ročne', 6, -20, 30, 'show'], ['po', 'Pozrieť sa o', 'rokov', 10, 1, 60, 'show']],
     calc(p) { const P = p.cena * (1 - p.vl / 100), own = p.cena - P, r = p.urok / 1200, n = p.roky * 12, M = P <= 0 ? 0 : r ? P * r / (1 - Math.pow(1 + r, -n)) : P / n, k = Math.min(p.po * 12, n), g = Math.pow(1 + r, k);
       const debt = P <= 0 ? 0 : Math.max(0, r ? P * g - M * (g - 1) / r : P - M * k), val = p.cena * Math.pow(1 + p.rast / 100, p.po); return { P, own, M, over: Math.max(0, M * n - P), debt, val, eq: val - debt }; },
     sum(p, c) { const L = [['Hypotéka', xEur(c.P)], ['Splátka', xEur(c.M) + ' mesačne'], ['Na úrokoch zaplatíš', xEur(c.over)]], o = ' o ' + p.po + ' ' + xRok(p.po); if (p.show) L.push(['Hodnota' + o, xEur(c.val)], ['Dlh' + o, xEur(c.debt)], ['Čistý majetok' + o, xEur(c.eq)]); return L; },
@@ -1222,6 +1245,16 @@ const XFB = {
       K.rect(x2, 0, w, h, XINK, { pk: 'card' }); K.text('Tvoje renta číslo', x2 + 26, 24, 16, { c: '#cbb9a4' }); K.text(xEur(c.target), x2 + 26, 50, K.fit(xEur(c.target), 42, w - 52, 1), { num: 1, c: XGOLDL }); K.text('Majetok, ktorý ťa bude živiť.', x2 + 26, 116, 15, { c: XLIGHT });
       K.arrow([[x2 + w + 16, mid], [x3 - 16, mid]], XINK, 2); K.text(xPct(p.wr) + ' ročne', x2 + w + g / 2, mid - 36, 15, { a: 'm', c: XMUTE });
       K.rect(x3, 0, w, h, XGOLDF); K.text('Renta', x3 + 26, 24, 16, { c: '#5a4628' }); K.text(t3, x3 + 26, 50, K.fit(t3, 34, w - 52, 1), { num: 1 }); K.text(xEur(p.renta * 12) + ' ročne.', x3 + 26, 106, 15, { c: '#5a4628' }); } },
+  port: { n: 'Rozloženie portfólia', d: 'Koláč: z čoho sa portfólio skladá', ic: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500V12l6.200 5.800M12 12h8.500"/>',
+    f: [['suma', 'Hodnota portfólia', '€', 100000, 0, 1e9], ['', 'Zložky a ich podiel. Názov vieš prepísať, nulu koláč vynechá.', 'h'], ['a', 'Americké akcie (S&P 500)', 'np', 45, 0, 100], ['b', 'Svet bez USA', 'np', 30, 0, 100], ['c', 'Rozvíjajúce sa krajiny', 'np', 15, 0, 100], ['d', 'Dividendové akcie', 'np', 10, 0, 100], ['e', 'Dlhopisy', 'np', 0, 0, 100], ['f', 'Zlato', 'np', 0, 0, 100]],
+    calc(p) { const R = 'abcdef'.split('').map((k, i) => ({ i, n: String(p[k + 'n'] || '').trim() || 'Zložka ' + (i + 1), v: Math.max(0, +p[k] || 0) })).filter(q => q.v > 0), tot = Math.round(R.reduce((s, q) => s + q.v, 0) * 100) / 100, den = Math.max(tot, 100); R.forEach(q => { q.s = q.v / den; });
+      if (tot > 0 && tot < 100) R.push({ i: 6, n: 'Nerozdelené', v: 100 - tot, s: (100 - tot) / 100 }); return { R, tot }; },
+    sum(p, c) { const L = [['Podiely spolu', xPct(c.tot)]]; if (c.tot > 0 && c.tot < 100) L.push(['Nerozdelené', xPct(100 - c.tot)]); if (c.tot > 100) L.push(['Nad 100 % je', xPct(c.tot - 100)], ['Koláč', 'prepočítaný na 100 %']); if (!c.tot) L.push(['Koláč', 'zadaj aspoň jeden podiel']); return L; },
+    draw(p, c, K) { const R = c.R, cx = 196, cy = 306, r = 150, X = 448, rh = R.length > 5 ? 56 : 62; K.text('Rozloženie portfólia', 0, 0, 16, { c: XMUTE }); K.text(p.suma > 0 ? xEur(p.suma) : 'Portfólio', 0, 24, 46, { num: 1 });
+      let a = -Math.PI / 2; const A = []; if (!R.length) K.sector(cx, cy, r, 0, 2 * Math.PI, 6);
+      R.forEach(q => { const a1 = a + q.s * 2 * Math.PI, m = (a + a1) / 2; A.push(a); K.sector(cx, cy, r, a, a1, q.i); if (q.s >= .035) K.text(xPct(q.s * 100), cx + Math.cos(m) * (r + 36), cy + Math.sin(m) * (r + 28) - 11, 17, { a: 'm', c: XMUTE }); a = a1; }); K.ring(cx, cy, r, A);
+      let y = cy - R.length * rh / 2 + 6; R.forEach(q => { const pc = xPct(q.s * 100); K.swatch(q.i, X, y + 1, 28); K.text(q.n, X + 44, y - 2, K.fit(q.n, 20, 300)); if (p.suma > 0) K.text(xEur(p.suma * q.s), X + 44, y + 25, 16, { c: XMUTE }); K.text(pc, X + 440, y + (p.suma > 0 ? 4 : -5), 28, { a: 'e', num: 1 }); y += rh; });
+      if (c.tot > 100) K.text('Podiely dávali spolu ' + xPct(c.tot) + ', koláč je prepočítaný na 100 %.', 0, cy + r + 62, 16, { c: XMUTE }); } },
   tok: { n: 'Tok peňazí', d: 'Príjem: život, rezerva, investície', ic: '<path d="M3 12h6M9 12c4 0 4-6 8-6h4M9 12h12M9 12c4 0 4 6 8 6h4"/>',
     f: [['prijem', 'Čistý príjem', '€ mesačne', 2500, 0, 1e6], ['rez', 'Na rezervu', '%', 10, 0, 100], ['inv', 'Na investície', '%', 20, 0, 100]],
     calc(p) { const inv = Math.min(p.inv, 100), rez = Math.min(p.rez, 100 - inv), ziv = 100 - inv - rez; return { rez, inv, ziv, aR: p.prijem * rez / 100, aI: p.prijem * inv / 100, aZ: p.prijem * ziv / 100 }; },
@@ -1247,13 +1280,24 @@ const XFB = {
       K.rect(0, by, xr, bh, XINK, { roundness: null }); K.rect(xr, by, W - xr, bh, XGOLDF, { roundness: null });
       for (let a = Math.ceil((c.vek + 1) / st) * st; a < c.dv; a += st) { if (Math.abs(a - c.rv) < 3 || a - c.vek < 3 || c.dv - a < 3) continue; const X = x(a); K.line([[X, by + bh], [X, by + bh + 10]], '#b9aa97', 1); K.text(a, X, by + bh + 16, 15, { a: 'm', c: XMUTE }); }
       [[0, c.vek, 'Dnes'], [xr, c.rv, 'Začiatok renty'], [W, c.dv, '']].forEach(([X, a, t]) => { K.line([[X, by - 8], [X, by + bh + 12]], XINK, 2); K.text(a + ' ' + xRok(a), X, by + bh + 18, 18, { a: 'm' }); if (t) K.text(t, X, by + bh + 44, 15, { a: 'm', c: XMUTE }); }); } },
-  byt: { n: 'Byt vs ETF', d: 'Tie isté peniaze, dve cesty', ic: '<path d="M3 11l5-4.500 5 4.500v9H3z"/><path d="M16 20v-5M19 20V10M22 20V6"/>',
-    f: [['suma', 'Suma, ktorú máš', '€', 150000, 1000, 1e8], ['najom', 'Čistý nájom po nákladoch', '€ mesačne', 307, 0, 1e5], ['rn', 'Rast čistého nájmu', '% ročne', 3.5, -10, 20], ['rast', 'Rast ceny bytu', '% ročne', 4.5, -10, 20], ['etf', 'Výnos ETF', '% ročne', 7, -10, 30], ['roky', 'Obdobie', 'rokov', 20, 1, 50], ['inv', 'Nájom priebežne investuješ do ETF', 'chk', 1]],
-    calc(p) { const i = Math.pow(1 + p.etf / 100, 1 / 12) - 1, val = p.suma * Math.pow(1 + p.rast / 100, p.roky); let pot = 0; for (let m = 0; m < p.roky * 12; m++) { const d = p.najom * Math.pow(1 + p.rn / 100, Math.floor(m / 12)); pot = p.inv ? pot * (1 + i) + d : pot + d; }
-      const B = p.suma * Math.pow(1 + p.etf / 100, p.roky); return { val, pot, A: val + pot, B, diff: Math.round(B) - Math.round(val + pot) }; },
-    sum(p, c) { return [['Byt: hodnota a nájmy', xEur(c.A)], ['ETF', xEur(c.B)], [c.diff >= 0 ? 'ETF je vpredu o' : 'Byt je vpredu o', xEur(Math.abs(c.diff))]]; },
-    draw(p, c, K) { const o = ' o ' + p.roky + ' ' + xRok(p.roky); fbDuel(K, { head: 'Byt, alebo ETF?', title: xEur(p.suma) + o, a: { n: 'Byt na prenájom', v: c.A, l: ['Hodnota bytu ' + xEur(c.val), (p.inv ? 'Investované nájmy ' : 'Vybrané nájmy ') + xEur(c.pot)] }, b: { n: 'ETF', v: c.B, l: ['Celá suma v ETF od začiatku', 'Výnos ' + xPct(p.etf) + ' ročne'] },
-      dl: 'Rozdiel' + o, dv: xEur(Math.abs(c.diff)) + (c.diff >= 0 ? ' pre ETF' : ' pre byt'), foot: 'Čistý nájom ' + xEur(p.najom) + ' mesačne, rastie o ' + xPct(p.rn) + ' ročne. Cena bytu rastie o ' + xPct(p.rast) + ' ročne.\nBez dane pri predaji a bez poplatkov.' }); } },
+  byt: { n: 'Byt vs ETF', d: 'Tie isté peniaze, dve alebo tri cesty', ic: '<path d="M3 11l5-4.500 5 4.500v9H3z"/><path d="M16 20v-5M19 20V10M22 20V6"/>',
+    f: [['suma', 'Suma, ktorú máš', '€', 150000, 1000, 1e8], ['najom', 'Čistý nájom po nákladoch', '€ mesačne', 307, 0, 1e5], ['rn', 'Rast čistého nájmu', '% ročne', 3.5, -10, 20], ['rast', 'Rast ceny bytu', '% ročne', 4.5, -10, 20], ['etf', 'Výnos ETF', '% ročne', 7, -10, 30], ['roky', 'Obdobie', 'rokov', 20, 1, 50], ['inv', 'Nájom priebežne investuješ do ETF', 'chk', 1],
+      ['hyp', 'Tretia cesta: byt na hypotéku + ETF', 'chk', 1], ['vl', 'Vlastné zdroje na byt', '%', 20, 0, 100, 'hyp'], ['urok', 'Úrok hypotéky', '% ročne', 3.8, 0, 25, 'hyp'], ['spl', 'Splatnosť hypotéky', 'rokov', 30, 1, 40, 'hyp']],
+    calc(p) { const i = Math.pow(1 + p.etf / 100, 1 / 12) - 1, val = p.suma * Math.pow(1 + p.rast / 100, p.roky), N = p.roky * 12, rent = m => p.najom * Math.pow(1 + p.rn / 100, Math.floor(m / 12)); let pot = 0; for (let m = 0; m < N; m++) pot = p.inv ? pot * (1 + i) + rent(m) : pot + rent(m);
+      const B = p.suma * Math.pow(1 + p.etf / 100, p.roky), own = p.suma * p.vl / 100, P = p.suma - own, r = p.urok / 1200, n = p.spl * 12, M = P <= 0 ? 0 : r ? P * r / (1 - Math.pow(1 + r, -n)) : P / n; let e3 = p.suma - own, debt = P;   // tretia cesta: nájom ide na splátku, rozdiel sa berie z ETF alebo doň pribúda
+      for (let m = 0; m < N; m++) { const pay = m < n ? M : 0; e3 = e3 * (1 + i) + rent(m) - pay; if (m < n) debt = Math.max(0, debt * (1 + r) - M); }
+      return { val, pot, A: val + pot, B, diff: Math.round(B) - Math.round(val + pot), own, P, M, e3, debt, eq: val - debt, C: val - debt + e3 }; },
+    rank(c) { return [['byt za hotovosť', c.A], ['ETF', c.B], ['byt na hypotéku + ETF', c.C]].map(([q, v]) => [q, Math.round(v)]).sort((a, b) => b[1] - a[1]); },
+    sum(p, c) { if (!p.hyp) return [['Byt: hodnota a nájmy', xEur(c.A)], ['ETF', xEur(c.B)], [c.diff >= 0 ? 'ETF je vpredu o' : 'Byt je vpredu o', xEur(Math.abs(c.diff))]];
+      const T = this.rank(c); return [['1. Byt za hotovosť', xEur(c.A)], ['2. Všetko do ETF', xEur(c.B)], ['3. Byt na hypotéku + ETF', xEur(c.C)], ['Najviac vychádza', T[0][0].charAt(0).toUpperCase() + T[0][0].slice(1)]]; },
+    draw(p, c, K) { const o = ' o ' + p.roky + ' ' + xRok(p.roky), h = p.hyp, RENT = p.inv ? [c.pot, XGOLDF, 'gold'] : [c.pot, XSAND, 'sand'], key = [[XINK, 'hodnota bytu'], [XGOLDF, 'ETF', 'gold']].concat(p.inv ? [] : [[XSAND, 'vybrané nájmy', 'sand']]);
+      const a = { n: h ? '1. Byt za hotovosť' : 'Byt na prenájom', s: h ? '1. Byt' : '', v: c.A, parts: [[c.val, XINK], RENT], l: ['Hodnota bytu ' + xEur(c.val), (p.inv ? 'Investované nájmy ' : 'Vybrané nájmy ') + xEur(c.pot)] };
+      const b = { n: h ? '2. Všetko do ETF' : 'ETF', s: h ? '2. ETF' : '', v: c.B, parts: [[c.B, XGOLDF, 'gold']], l: ['Celá suma v ETF od začiatku', 'Výnos ' + xPct(p.etf) + ' ročne'] };
+      const foot = 'Čistý nájom ' + xEur(p.najom) + ' mesačne, rastie o ' + xPct(p.rn) + ' ročne. Cena bytu rastie o ' + xPct(p.rast) + ' ročne.';
+      if (!h) return fbDuel(K, { head: 'Byt, alebo ETF?', title: xEur(p.suma) + o, cols: [a, b], key, dl: 'Rozdiel' + o, dv: xEur(Math.abs(c.diff)) + (c.diff >= 0 ? ' pre ETF' : ' pre byt'), foot: foot + '\nBez dane pri predaji a bez poplatkov.' });
+      const d = { n: '3. Byt na hypotéku, zvyšok do ETF', s: '3. Hypotéka + ETF', v: c.C, parts: [[c.eq, XINK], [c.e3, XGOLDF, 'gold']], l: ['Byt ' + xEur(c.val) + ', dlh ešte ' + xEur(c.debt), 'ETF ' + xEur(c.e3) + ' (na začiatku ' + xEur(p.suma - c.own) + ')', 'Splátka ' + xEur(c.M) + ' mesačne, nájom ide na ňu'] }, T = this.rank(c);
+      fbDuel(K, { head: 'Byt, ETF, alebo oboje?', title: xEur(p.suma) + o, cols: [a, b, d], key, dl: 'Najviac vychádza ' + T[0][0], dv: 'o ' + xEur(T[0][1] - T[1][1]) + ' viac', ds: ['ako ' + T[1][0], 'a o ' + xEur(T[0][1] - T[2][1]) + ' viac ako ' + T[2][0]],
+        foot: foot + '\nHypotéka ' + xEur(c.P) + ' na ' + p.spl + ' ' + xRok(p.spl) + ' s úrokom ' + xPct(p.urok) + '. Rozdiel medzi splátkou a nájmom ide z ETF.\nBez dane pri predaji a bez poplatkov.' }); } },
   popl: { n: 'Poplatky', d: 'Koľko zoberie vyšší poplatok', ic: '<circle cx="12" cy="12" r="8.500"/><path d="M9 15l6-6"/><circle class="f" cx="9.200" cy="9.200" r="1.300"/><circle class="f" cx="14.800" cy="14.800" r="1.300"/>',
     f: [['p0', 'Vklad na začiatku', '€', 10000, 0, 1e8], ['pm', 'Pravidelne mesačne', '€', 300, 0, 1e6], ['r', 'Výnos pred poplatkami', '% ročne', 7, -10, 30], ['fa', 'Vyšší poplatok', '% ročne', 1, 0, 10], ['fb', 'Nižší poplatok', '% ročne', 0.2, 0, 10], ['roky', 'Obdobie', 'rokov', 30, 1, 60]],
     calc(p) { const fv = r => { const i = Math.pow(1 + r / 100, 1 / 12) - 1, g = Math.pow(1 + i, p.roky * 12); return p.p0 * g + (i ? p.pm * (g - 1) / i : p.pm * p.roky * 12); }, A = fv(p.r - p.fa), B = fv(p.r - p.fb); return { A, B, diff: Math.round(B) - Math.round(A), dep: p.p0 + p.pm * 12 * p.roky }; },
@@ -1290,14 +1334,16 @@ const XFB = {
       K.arrow([[0, y], [80 + (nn - 1) * gap + 150, y]], XINK, 2);
       c.M.forEach(([ic, nm, val, yr], j) => { const x = 80 + j * gap; K.icon(ic, x - 62, y - 140, 124); K.dot(x, y, 10, XGOLDF); K.text(nm, x, y + 24, 20, { a: 'm' }); K.text(val, x, y + 54, K.fit(val, 26, gap - 28, 1), { a: 'm', num: 1 }); K.text(yr ? 'o ' + yr + ' ' + xRok(yr) : 'ako prvé', x, y + 92, 15, { a: 'm', c: XMUTE }); }); } }
 };
-const xFbDef = k => { const p = {}; XFB[k].f.forEach(f => { p[f[0]] = f[3]; }); return p; };
+const xFbDef = k => { const p = {}; XFB[k].f.forEach(f => { if (f[2] === 'h') return; p[f[0]] = f[3]; if (f[2] === 'np') p[f[0] + 'n'] = f[1]; }); return p; };
 function fbEls(k, p) { const D = XFB[k], K = fbKit(); D.draw(p, D.calc(p), K); const r = K.done(), gid = 'g' + uid(); r.els.forEach(e => { e.groupIds = [gid]; }); r.first.customData = Object.assign({}, r.first.customData, { fb: { k, p: Object.assign({}, p) } }); r.els.need = r.need; return r.els; }
 function xFinSum() { const r = $('xfr'); if (!r || !xFb) return; const D = XFB[xFb.k]; r.innerHTML = D.sum(xFb.p, D.calc(xFb.p)).map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join(''); }
 function xFinDraw() {
   const f = $('xfin'), xb = $('xb'); if (!f) return; if (xFin && xIco) { xIco = false; xIcoDraw(); } f.hidden = !xFin; if (xb) xb.classList.toggle('fo', xFin || xIco); if (!xFin) { f.innerHTML = ''; return; } const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   if (!xFb) { f.innerHTML = `<div class="fh"><b>Finančné bloky</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody fl"><div class="fseg"><button data-a="x-rough" data-k="1" class="${xRough ? 'on' : ''}">Ceruzka</button><button data-a="x-rough" data-k="0" class="${xRough ? '' : 'on'}">Čistý štýl</button></div><p>Zadáš čísla a blok sa nakreslí. Čísla vieš kedykoľvek zmeniť.</p>${Object.keys(XFB).map(k => `<button data-a="x-fb" data-k="${k}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${XFB[k].ic}</svg></span><div><b>${XFB[k].n}</b><small>${XFB[k].d}</small></div></button>`).join('')}</div>`; return; }
   const D = XFB[xFb.k], p = xFb.p;
-  f.innerHTML = `<div class="fh"><button data-a="x-fbk" aria-label="Späť na zoznam blokov">${xi('back')}</button><b>${D.n}</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody ff${p.show === 0 ? ' off' : ''}" id="xff">${D.f.map(([k, n, u, d, mn, mx, dep]) => u === 'chk' ? `<label class="fc"><input type="checkbox" data-p="${k}" ${p[k] ? 'checked' : ''}>${n}</label>` : `<label class="fi${dep ? ' dep' : ''}"><span>${n}</span><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${xNumFmt(p[k])}"><i>${u}</i></div></label>`).join('')}<div class="fr" id="xfr"></div><button class="go" data-a="x-fgo">${xFb.edit ? 'Prepočítať blok' : 'Vložiť na tabuľu'}</button></div>`; xFinSum();
+  f.innerHTML = `<div class="fh"><button data-a="x-fbk" aria-label="Späť na zoznam blokov">${xi('back')}</button><b>${D.n}</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody ff" id="xff">${D.f.map(([k, n, u, d, mn, mx, dep]) => u === 'chk' ? `<label class="fc"><input type="checkbox" data-p="${k}" ${p[k] ? 'checked' : ''}>${n}</label>` : u === 'h' ? `<p class="fp">${n}</p>`
+    : u === 'np' ? `<div class="fn"><input data-p="${k}n" data-t="1" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Názov zložky" value="${esc(p[k + 'n'])}"><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Podiel zložky v percentách" value="${xNumFmt(p[k])}"><i>%</i></div></div>`
+    : `<label class="fi"${dep ? ` data-dep="${dep}"${p[dep] ? '' : ' hidden'}` : ''}><span>${n}</span><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${xNumFmt(p[k])}"><i>${u}</i></div></label>`).join('')}<div class="ft"><div class="fr" id="xfr"></div><button class="go" data-a="x-fgo">${xFb.edit ? 'Prepočítať blok' : 'Vložiť na tabuľu'}</button></div></div>`; xFinSum();
 }
 async function xFinGo() {
   if (!xApi || !xFb) return; const L = window.ExcalidrawLib, ref = xFb, board = xBoard, k = xFb.k, p = xFb.p; let els;
@@ -1336,6 +1382,52 @@ async function xClientCanvas() {
 async function xClientPng() {
   let r; try { r = await xClientCanvas(); } catch (e) { return toast('Obrázok sa nepodarilo pripraviť'); } if (!r) return toast('Tabuľa je zatiaľ prázdna');
   r.out.toBlob(bl => { if (!bl) return toast('Obrázok sa nepodarilo pripraviť'); const url = URL.createObjectURL(bl), l = document.createElement('a'); l.href = url; l.download = (r.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'tabula') + ' (JS Mentor).png'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); toast('Obrázok pre klienta stiahnutý'); }, 'image/png');
+}
+
+/* ---- PDF pre klienta: každý krok (rám alebo finančný blok) je jedna strana A4 na šírku; bez krokov jedna strana s celou tabuľou ---- */
+function xPdfGroups() {
+  const all = xApi.getSceneElements().filter(e => e.type !== 'frame'), S = xSteps(); if (S.length < 2) return all.length ? [all] : [];
+  const G = S.map(s => Array.isArray(s.t) ? s.t.filter(e => e.type !== 'frame') : all.filter(e => e.frameId === s.t.id)).filter(g => g.length), used = new Set(); G.forEach(g => g.forEach(e => used.add(e.id)));
+  if (all.some(e => !used.has(e.id))) G.push(all);   // voľné poznámky mimo krokov: na konci strana s celou tabuľou, nech sa nič nestratí
+  return G;
+}
+async function xPdfPage(els, k, n, G) {
+  const L = window.ExcalidrawLib, W = 2339, H = 1654, m = 124, head = 214, foot = 104, out = document.createElement('canvas'); out.width = W; out.height = H; const c = out.getContext('2d');
+  c.fillStyle = G.bg; c.fillRect(0, 0, W, H); c.textBaseline = 'alphabetic';
+  const b = L.getCommonBounds(els), pad = 30, aw = W - 2 * m, ah = H - head - foot - 56, sc = Math.max(.02, Math.min(3, aw / (b[2] - b[0] + 2 * pad), ah / (b[3] - b[1] + 2 * pad)));
+  const cv = await L.exportToCanvas({ elements: els.map(e => e.frameId ? Object.assign({}, e, { frameId: null }) : e), files: G.files, appState: { exportBackground: true, viewBackgroundColor: G.bg }, exportPadding: pad, getDimensions: (w, h) => ({ width: Math.round(w * sc), height: Math.round(h * sc), scale: sc }) });
+  const lh = 84, lw = G.logo ? lh * G.logo.width / G.logo.height : 0; let fs = 58; c.fillStyle = XINK; c.font = `700 ${fs}px Calvino, Georgia, serif`; while (fs > 30 && c.measureText(G.name).width > W - 2 * m - lw - 60) { fs -= 2; c.font = `700 ${fs}px Calvino, Georgia, serif`; }
+  c.fillText(G.name, m, 124); c.fillStyle = XMUTE; c.font = '500 27px Matter, system-ui, sans-serif'; c.fillText(G.date, m, 168); if (G.logo) c.drawImage(G.logo, W - m - lw, 70, lw, lh);
+  c.fillStyle = 'rgba(63,46,36,.16)'; c.fillRect(m, head, W - 2 * m, 2); c.fillRect(m, H - foot, W - 2 * m, 2);
+  c.drawImage(cv, Math.round((W - cv.width) / 2), Math.round(head + 28 + (ah - cv.height) / 2));
+  c.fillStyle = XMUTE; c.fillText('jsmentor.sk', m, H - foot + 58); if (n > 1) { const t = k + ' / ' + n; c.fillText(t, W - m - c.measureText(t).width, H - foot + 58); }
+  const bl = await new Promise(ok => out.toBlob(ok, 'image/jpeg', .9)); if (!bl) throw new Error('jpeg'); return { jpg: new Uint8Array(await bl.arrayBuffer()), w: W, h: H };
+}
+function xPdfBuild(pages, title) {   // malé PDF napísané ručne: na každej strane jeden JPEG cez celú plochu A4 na šírku
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0; const put = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const obj = (i, body, stream) => { off[i] = len; put(i + ' 0 obj\n' + body + '\n'); if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); } put('endobj\n'); };
+  const n = pages.length, info = 3 + 3 * n, PW = 841.89, PH = 595.28, hex = 'FEFF' + Array.from(title).map(ch => ch.charCodeAt(0).toString(16).padStart(4, '0')).join('').toUpperCase(), d = new Date(), z = v => String(v).padStart(2, '0');
+  put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n'); obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, `<< /Type /Pages /Count ${n} /Kids [${pages.map((p, i) => (3 + 3 * i) + ' 0 R').join(' ')}] >>`);
+  pages.forEach((p, i) => { const a = 3 + 3 * i, cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(a, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${a + 2} 0 R >> >> /Contents ${a + 1} 0 R >>`); obj(a + 1, `<< /Length ${cs.length} >>`, cs);
+    obj(a + 2, `<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>`, p.jpg); });
+  obj(info, `<< /Title <${hex}> /Producer (JS Mentor) /CreationDate (D:${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}) >>`);
+  const xr = len; put('xref\n0 ' + (info + 1) + '\n0000000000 65535 f \n'); for (let i = 1; i <= info; i++) put(String(off[i]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${info + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF\n`); return new Blob(parts, { type: 'application/pdf' });
+}
+async function xClientPdfBlob() {
+  const groups = xPdfGroups(); if (!groups.length) return null; const d = new Date(), st = xApi.getAppState();
+  const logo = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = '/assets/images/js-mentor-logo-hneda-v2.png'; });
+  try { await Promise.all([document.fonts.load('700 58px Calvino'), document.fonts.load('500 27px Matter')]); } catch (e) {}
+  const G = { bg: st.viewBackgroundColor || XPAPER, files: xApi.getFiles(), logo, name: (((xIdx || []).find(x => x.id === xBoard) || {}).name || 'Tabuľa').trim(), date: d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear() }, pages = [];
+  for (let k = 0; k < groups.length; k++) pages.push(await xPdfPage(groups[k], k + 1, groups.length, G));
+  return { blob: xPdfBuild(pages, G.name), name: G.name, n: pages.length };
+}
+async function xClientPdf() {
+  if (!xApi) return; if (!xApi.getSceneElements().length) return toast('Tabuľa je zatiaľ prázdna'); toast('Pripravujem PDF…');
+  let r; try { r = await xClientPdfBlob(); } catch (e) { return toast('PDF sa nepodarilo pripraviť'); } if (!r) return toast('Tabuľa je zatiaľ prázdna');
+  const url = URL.createObjectURL(r.blob), l = document.createElement('a'); l.href = url; l.download = (r.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'tabula') + ' (JS Mentor).pdf'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('PDF pre klienta stiahnuté: ' + r.n + ' ' + (r.n === 1 ? 'strana' : r.n < 5 ? 'strany' : 'strán'));
 }
 
 /* ---- stavebnica: karty, šípky, rámy (šablóny a import) ---- */
