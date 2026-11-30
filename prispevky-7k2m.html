@@ -275,6 +275,8 @@ body .excalidraw, body .excalidraw.theme--dark { --color-primary: #3f2e24; --col
 .x-fin .fl p.fg { font: 600 12.5px "Matter", system-ui, sans-serif; color: #8a7968; margin: 8px 4px 2px; } .x-fin .fl p.fg:first-of-type { margin-top: 2px; }
 .x-fin .fs { display: grid; gap: 5px; padding: 4px 4px 3px; font: 500 13.5px/1.3 "Matter", system-ui, sans-serif; color: #5a4a3d; } .x-fin .fs .fseg { margin: 0; }
 .x-fin .fi.tx input { text-align: left; font-weight: 500; font-size: 14px; }
+.x-fin .fi select { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; font: 600 14px "Matter", system-ui, sans-serif; color: #3f2e24; outline: none; height: 36px; cursor: pointer; }
+.x-fin label.fc.sh { font-weight: 500; color: #6b5a4c; padding: 8px 4px 2px; }
 .x-fin .ft { position: sticky; bottom: 0; z-index: 1; display: grid; background: #fffdf9; box-shadow: 0 16px 0 0 #fffdf9; }   /* dlhý formulár: výsledok a tlačidlo ostávajú dole na očiach, polia sa posúvajú pod nimi */
 @media (max-height: 700px) { .x-fin .ft .fr div:nth-child(n+3) { display: none; } }   /* nízke okno: v pripnutom výsledku len dva hlavné riadky, nech ostane miesto na polia */
 .x-fin .ft::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; background: linear-gradient(rgba(255,253,249,0), #fffdf9); pointer-events: none; }
@@ -802,7 +804,7 @@ function xBind() {
     const sx = (e.clientX - r.left - xMiniT.ox) / xMiniT.k, sy = (e.clientY - r.top - xMiniT.oy) / xMiniT.k; xApi.updateScene({ appState: { scrollX: st.width / z / 2 - sx, scrollY: st.height / z / 2 - sy } }); };
   mc.addEventListener('pointerdown', e => { try { mc.setPointerCapture(e.pointerId); } catch (x) {} nav(e); }); mc.addEventListener('pointermove', nav);
   const fin = $('xfin'), fld = (k, v) => { const f = XFB[xFb.k].f.find(x => x[0] === k); let x = xClamp(xNum(v), f[4], f[5]); if (f[2] === 'rokov' || f[2] === 'mesiacov') x = Math.round(x); return x; };
-  fin.addEventListener('input', e => { const el = e.target, k = el.dataset && el.dataset.p; if (!k || !xFb) return; if (el.type === 'checkbox') { xFb.p[k] = el.checked ? 1 : 0; fin.querySelectorAll('[data-dep="' + k + '"]').forEach(x => { x.hidden = !el.checked; }); } else if (el.dataset.t) xFb.p[k] = el.value.slice(0, 30); else xFb.p[k] = fld(k, el.value); xFinSum(); });
+  fin.addEventListener('input', e => { const el = e.target, k = el.dataset && el.dataset.p; if (el.id === 'xsh') { xShare = el.checked; try { localStorage.setItem('pp-xshare', xShare ? '1' : '0'); } catch (x) {} return; } if (!k || !xFb) return; if (el.type === 'checkbox') { xFb.p[k] = el.checked ? 1 : 0; fin.querySelectorAll('[data-dep="' + k + '"]').forEach(x => { x.hidden = !el.checked; }); } else if (el.dataset.t) xFb.p[k] = el.value.slice(0, 30); else xFb.p[k] = fld(k, el.value); xFinSum(); });
   fin.addEventListener('change', e => { const el = e.target, k = el.dataset && el.dataset.p; if (k && xFb && el.type !== 'checkbox' && !el.dataset.t) el.value = xNumFmt(xFb.p[k]); });
   fin.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.p && e.target.select && e.target.type !== 'checkbox') setTimeout(() => { try { e.target.select(); } catch (x) {} }, 0); });
   fin.addEventListener('keydown', e => { e.stopPropagation(); const el = e.target; if (e.key === 'Enter' && el.dataset && el.dataset.p && el.type !== 'checkbox') { e.preventDefault(); if (!el.dataset.t) { xFb.p[el.dataset.p] = fld(el.dataset.p, el.value); el.value = xNumFmt(xFb.p[el.dataset.p]); } xFinSum(); xFinGo(); } });
@@ -933,7 +935,7 @@ function xAct(a, b, e) {
   if (a === 'x-back') { location.hash = '#tabula'; return; }
   if (!xApi) return;
   if (a === 'x-fin') { xClose(); xFin = !xFin; xFb = null; return xFinDraw(); }
-  if (a === 'x-fb') { if (!XFB[k]) return; xFb = { k, p: Object.assign(xFbDef(k), xFbMem[k] || {}), edit: null }; return xFinDraw(); }
+  if (a === 'x-fb') { if (!XFB[k]) return; xFb = { k, p: xShFromBoard(k, Object.assign(xFbDef(k), xFbMem[k] || {})), edit: null }; return xFinDraw(); }
   if (a === 'x-fbk') { xFb = null; return xFinDraw(); }
   if (a === 'x-fseg') { if (!xFb) return; xFb.p[b.dataset.p] = k; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); return xFinSum(); }
   if (a === 'x-fgo') return xFinGo();
@@ -1149,6 +1151,10 @@ const XIKK = [['Ľudia', 'muz:Muž|zena:Žena|par:Pár|rodina:Rodina|dieta:Dieť
   ['Bežné výdavky', 'jedlo:Jedlo|tankovanie:Tankovanie|energie:Energie|oblecenie:Oblečenie|telefon:Telefón a internet|zabava:Zábava|kava:Káva a reštaurácie|zdravie:Zdravie|doprava:Doprava'],
   ['Peniaze', 'vyplata:Výplata|banka:Banka|investicie:Investície|dlh:Dlh|hypoteka:Hypotéka|poistenie:Poistenie|dane:Dane a papiere|uspory:Úspory|zlato:Zlato'],
   ['Znaky', 'usmev:Úsmev|smutok:Smútok|prekvapenie:Prekvapenie|palec-hore:Palec hore|palec-dole:Palec dole|srdce:Srdce|otaznik:Otáznik|vykricnik:Výkričník|fajka:Fajka|krizik:Krížik'],
+  ['Cesta', 'semienko:Semienko|stromcek:Stromček|strom:Strom|strom-kos:Strom s úrodou|strom-lezadlo:Strom a oddych|penazenka:Peňaženka|trezor:Trezor|smerovnik:Smerovník|cesta:Cesta'],
+  ['Svet', 'usa:USA|europa:Európa|japonsko:Japonsko|cina:Čína|india:India|taiwan:Taiwan|britania:Veľká Británia|brazilia:Brazília|svet:Celý svet'],
+  ['Fondy', 'buffett:Warren Buffett|velke-firmy:Veľké firmy|stredne-firmy:Stredné firmy|male-firmy:Malé firmy|dividendy:Dividendy|dlhopisy:Dlhopisy|technologie:Technológie|hotovost:Hotovosť|byk:Akciový trh'],
+  ['Firmy', 'apple:Apple|microsoft:Microsoft|nvidia:Nvidia|amazon:Amazon|google:Google|meta:Meta|tesla:Tesla|coca-cola:Coca-Cola|amex:American Express|tsmc:TSMC|samsung:Samsung|tencent:Tencent|toyota:Toyota|nestle:Nestlé|asml:ASML|novo:Novo Nordisk|sap:SAP|lvmh:LVMH'],
   ['Ďalšie', 'terc:Cieľ|cas:Čas|kalendar:Kalendár|rast:Rast|pokles:Pokles|raketa:Raketa|praca:Práca|podnikanie:Podnikanie']
 ].map(([c, l]) => [c, l.split('|').map(x => x.split(':'))]);
 function xIcoDraw() {
@@ -1225,7 +1231,41 @@ const xR100 = v => Math.floor(v / 100 + .5) * 100, xR10 = v => Math.round(v / 10
 const xPct2 = n => String(Math.round(n * 100) / 100).replace('.', ',') + ' %', xEurC = n => Math.abs(n - Math.round(n)) < .005 ? xEur(n) : n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
 const xFvM = (v, r, y, c) => { const i = r / 1200, m = Math.round(y * 12), g = Math.pow(1 + i, m); return v * g + (i ? c * (g - 1) / i : c * m); };
 const xInvP = (p, y) => { const ng = Math.max(0, p.roky - 5); return y <= ng ? xFvM(p.p0 || 0, p.r, y, p.im) : xFvM(xFvM(p.p0 || 0, p.r, ng, p.im), p.r2, y - ng, p.im); };
-const XFBG = [['Plán klienta krok za krokom', ['dnes', 'ciele', 'ucty', 'spor', 'port', 'r2030', 'popl3', 'vstup', 'cesta']], ['Ďalšie bloky', ['hyp', 'rast', 'renta', 'tok', 'rebrik', 'os', 'byt', 'popl', 'infl', 'najom', 'vyd']]];
+const XFBG = [['Plán klienta krok za krokom', ['dnes', 'ciele', 'ucty', 'spor', 'port', 'fond', 'r2030', 'popl3', 'vstup', 'cesta']], ['Ďalšie bloky', ['hyp', 'rast', 'renta', 'tok', 'rebrik', 'os', 'byt', 'popl', 'infl', 'najom', 'vyd']]];
+/* ---- fondy, ktoré dávame najčastejšie: obrázok, krajiny a známe firmy (bez váh, tie sa menia) ---- */
+const XFND = [['sp500', 'S&P 500', 'usa', /s&p ?500|americk/, '500 najväčších amerických firiem. Základ portfólia.', ['usa'], ['apple', 'microsoft', 'nvidia', 'amazon', 'google', 'meta']],
+  ['sp400', 'S&P 400', 'stredne-firmy', /s&p ?400|stredn/, '400 stredných amerických firiem s priestorom rásť.', ['usa'], []],
+  ['r2000', 'Russell 2000', 'male-firmy', /russell|mal[eé] firm/, '2 000 malých amerických firiem. Viac kolíšu, preto menší kúsok.', ['usa'], []],
+  ['brk', 'Berkshire Hathaway', 'buffett', /berkshire|buffett/, 'Holding Warrena Buffetta: poisťovne, železnice, energie a podiely vo veľkých firmách.', ['usa'], ['apple', 'coca-cola', 'amex']],
+  ['wxus', 'Svet mimo USA', 'europa', /mimo usa|bez usa|ex usa|eur[oó]p/, 'Vyspelé krajiny mimo Ameriky, aby si nemal všetko na jednom mieste.', ['europa', 'japonsko', 'britania'], ['asml', 'nestle', 'toyota', 'sap', 'novo', 'lvmh']],
+  ['em', 'Rastúce krajiny', 'cina', /rast[uú]ce|rozv[ií]j|emerging/, 'Krajiny, ktoré rastú rýchlejšie a majú veľký potenciál.', ['cina', 'india', 'taiwan', 'brazilia'], ['tsmc', 'samsung', 'tencent']],
+  ['world', 'Svetový index', 'svet', /svetov|world|cel[yý] svet/, 'Firmy z vyspelých krajín celého sveta v jednom fonde.', ['usa', 'europa', 'japonsko'], ['apple', 'nvidia', 'microsoft', 'amazon']],
+  ['tech', 'Technológie', 'technologie', /technol|nasdaq/, 'Firmy, ktoré stavajú čipy, softvér a umelú inteligenciu.', ['usa', 'taiwan'], ['nvidia', 'apple', 'microsoft', 'tsmc']],
+  ['div', 'Dividendové akcie', 'dividendy', /dividend/, 'Firmy, ktoré pravidelne vyplácajú časť zisku.', [], ['coca-cola', 'nestle']],
+  ['bond', 'Dlhopisy', 'dlhopisy', /dlhopis|bond/, 'Požičiavaš štátom a firmám. Pokojnejšia časť portfólia.', [], []],
+  ['gold', 'Zlato', 'zlato', /zlat/, 'Poistka na horšie časy.', [], []], ['cash', 'Hotovosť', 'hotovost', /hotovos|sporiac|overnight|depozit/, 'Peniaze pripravené na príležitosti.', [], []]];
+const xFnd = n => { const t = String(n || '').toLowerCase(); return XFND.find(f => f[3].test(t)) || null; };
+const XIKN = {}; XIKK.forEach(g => g[1].forEach(([k, n]) => { XIKN[k] = n; }));
+/* ---- spoločné čísla klienta: to isté číslo má v každom bloku plánu svoj kľúč ---- */
+const XS5 = { ucty: 0, r2030: 0, popl3: 0, vstup: 0, cesta: 0 }, xS5 = k => { const o = {}; Object.keys(XS5).forEach(b => { o[b] = k; }); return o; };
+const XSHARE = { prijem: { dnes: 'prijem', ucty: 'prijem' }, vydaj: { dnes: 'vydaj', ucty: 'ziv' }, ucty: { dnes: 'ucty', cesta: 'ucty' }, s0: { ucty: 's0', spor: 's0', cesta: 's0' }, spm: { ucty: 'spm', spor: 'spm', cesta: 'spm' }, su: { ucty: 'su', spor: 'su', cesta: 'su' }, sr: { ucty: 'sr', spor: 'sr', cesta: 'cr' },
+  im: Object.assign(xS5('im'), { port: 'suma' }), r: xS5('r'), r2: xS5('r2'), roky: xS5('roky'), vek: { r2030: 'vek', cesta: 'vek' }, wr: { r2030: 'wr', cesta: 'wr' } };
+let xShare = (() => { try { return localStorage.getItem('pp-xshare') !== '0'; } catch (e) { return true; } })();
+const xShKey = (s, k, p) => { const key = XSHARE[s][k]; return key && (k !== 'port' || p.mes) ? key : null; }, xShHas = k => Object.keys(XSHARE).some(s => XSHARE[s][k]);
+function xShFromBoard(k, p) {   // nový blok si vezme čísla klienta z blokov, ktoré už na tabuli sú
+  if (!xApi || !xShare) return p; const A = xApi.getSceneElements().filter(e => e.customData && e.customData.fb && XFB[e.customData.fb.k]);
+  Object.keys(XSHARE).forEach(s => { const key = XSHARE[s][k]; if (!key || k === 'port') return; for (const a of A) { const fb = a.customData.fb, ok = xShKey(s, fb.k, fb.p); if (ok && fb.k !== k && typeof fb.p[ok] === 'number') { const f = XFB[k].f.find(x => x[0] === key); p[key] = f ? xClamp(fb.p[ok], f[4], f[5]) : fb.p[ok]; break; } } }); return p;
+}
+async function xShareEls(k, p, editGid) {   // zmenené číslo klienta prepíše aj ostatné bloky; každý sa prekreslí na svojom mieste
+  const L = window.ExcalidrawLib, out = { dead: new Set(), add: [], n: 0 }, live = xApi.getSceneElements(), me = live.find(e => e.customData && e.customData.fb && e.groupIds && e.groupIds[0] === editGid), prev = me && me.customData.fb.p, ch = {}; if (!prev) return out;
+  Object.keys(XSHARE).forEach(s => { const key = xShKey(s, k, p); if (key && p[key] !== prev[key]) ch[s] = p[key]; }); if (!Object.keys(ch).length) return out;
+  for (const a of live.filter(e => e.customData && e.customData.fb && e.groupIds && e.groupIds.length && e.groupIds[0] !== editGid && XFB[e.customData.fb.k])) { const fk = a.customData.fb.k, np = Object.assign({}, a.customData.fb.p); let hit = false;
+    Object.keys(ch).forEach(s => { const key = xShKey(s, fk, np); if (!key) return; const f = XFB[fk].f.find(x => x[0] === key), v = f ? xClamp(ch[s], f[4], f[5]) : ch[s]; if (np[key] !== v) { np[key] = v; hit = true; } }); if (!hit) continue;
+    let els; try { els = fbEls(fk, Object.assign(xFbDef(fk), np)); } catch (e) { continue; } for (const nm of els.need || []) await xIkFile('k/' + nm);
+    const old = live.filter(e => e.groupIds.includes(a.groupIds[0])), ob = L.getCommonBounds(old), nb = L.getCommonBounds(els), outer = a.groupIds.slice(1);
+    els.forEach(e => { e.x += ob[0] - nb[0]; e.y += ob[1] - nb[1]; if (outer.length) e.groupIds = e.groupIds.concat(outer); if (a.frameId) e.frameId = a.frameId; out.add.push(e); }); old.forEach(e => out.dead.add(e.id)); out.n++; }
+  return out;
+}
 const XFB = {
   hyp: { n: 'Financovanie bývania', d: 'Hypotéka, vlastné zdroje, splátka, vývoj', ic: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M4 15.5h16"/>',
     f: [['cena', 'Cena nehnuteľnosti', '€', 200000, 1000, 1e8], ['vl', 'Vlastné zdroje', '%', 10, 0, 100], ['urok', 'Úrok hypotéky', '% ročne', 4, 0, 25], ['roky', 'Splatnosť', 'rokov', 30, 1, 50], ['show', 'Ukázať vývoj v čase', 'chk', 1], ['rast', 'Rast ceny nehnuteľnosti', '% ročne', 6, -20, 30, 'show'], ['po', 'Pozrieť sa o', 'rokov', 10, 1, 60, 'show']],
@@ -1266,14 +1306,14 @@ const XFB = {
       K.arrow([[x2 + w + 16, mid], [x3 - 16, mid]], XINK, 2); K.text(xPct(p.wr) + ' ročne', x2 + w + g / 2, mid - 36, 15, { a: 'm', c: XMUTE });
       K.rect(x3, 0, w, h, XGOLDF); K.text('Renta', x3 + 26, 24, 16, { c: '#5a4628' }); K.text(t3, x3 + 26, 50, K.fit(t3, 34, w - 52, 1), { num: 1 }); K.text(xEur(p.renta * 12) + ' ročne.', x3 + 26, 106, 15, { c: '#5a4628' }); } },
   port: { n: 'Rozloženie portfólia', d: 'Koláč: z čoho sa portfólio skladá', ic: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500V12l6.200 5.800M12 12h8.500"/>',
-    f: [['suma', 'Hodnota portfólia', '€', 100000, 0, 1e9], ['mes', 'Suma je mesačný vklad', 'chk', 0], ['', 'Zložky a ich podiel. Názov vieš prepísať, nulu koláč vynechá.', 'h'], ['a', 'Americké akcie (S&P 500)', 'np', 45, 0, 100], ['b', 'Svet bez USA', 'np', 30, 0, 100], ['c', 'Rozvíjajúce sa krajiny', 'np', 15, 0, 100], ['d', 'Dividendové akcie', 'np', 10, 0, 100], ['e', 'Dlhopisy', 'np', 0, 0, 100], ['f', 'Zlato', 'np', 0, 0, 100]],
+    f: [['suma', 'Hodnota portfólia', '€', 100000, 0, 1e9], ['mes', 'Suma je mesačný vklad', 'chk', 0], ['obr', 'Obrázky pri známych fondoch', 'chk', 1], ['', 'Zložky a ich podiel. Názov vieš prepísať, nulu koláč vynechá.', 'h'], ['a', 'Americké akcie (S&P 500)', 'np', 45, 0, 100], ['b', 'Svet bez USA', 'np', 30, 0, 100], ['c', 'Rozvíjajúce sa krajiny', 'np', 15, 0, 100], ['d', 'Dividendové akcie', 'np', 10, 0, 100], ['e', 'Dlhopisy', 'np', 0, 0, 100], ['f', 'Zlato', 'np', 0, 0, 100]],
     calc(p) { const R = 'abcdef'.split('').map((k, i) => ({ i, n: String(p[k + 'n'] || '').trim() || 'Zložka ' + (i + 1), v: Math.max(0, +p[k] || 0) })).filter(q => q.v > 0), tot = Math.round(R.reduce((s, q) => s + q.v, 0) * 100) / 100, den = Math.max(tot, 100); R.forEach(q => { q.s = q.v / den; });
       if (tot > 0 && tot < 100) R.push({ i: 6, n: 'Nerozdelené', v: 100 - tot, s: (100 - tot) / 100 }); return { R, tot }; },
     sum(p, c) { const L = [['Podiely spolu', xPct(c.tot)]]; if (c.tot > 0 && c.tot < 100) L.push(['Nerozdelené', xPct(100 - c.tot)]); if (c.tot > 100) L.push(['Nad 100 % je', xPct(c.tot - 100)], ['Koláč', 'prepočítaný na 100 %']); if (!c.tot) L.push(['Koláč', 'zadaj aspoň jeden podiel']); return L; },
     draw(p, c, K) { const R = c.R, cx = 196, cy = 306, r = 150, X = 448, rh = R.length > 5 ? 56 : 62; K.text('Rozloženie portfólia', 0, 0, 16, { c: XMUTE }); K.text(p.suma > 0 ? xEur(p.suma) + (p.mes ? ' mesačne' : '') : 'Portfólio', 0, 24, 46, { num: 1 });
       let a = -Math.PI / 2; const A = []; if (!R.length) K.sector(cx, cy, r, 0, 2 * Math.PI, 6);
       R.forEach(q => { const a1 = a + q.s * 2 * Math.PI, m = (a + a1) / 2; A.push(a); K.sector(cx, cy, r, a, a1, q.i); if (q.s >= .035) K.text(xPct(q.s * 100), cx + Math.cos(m) * (r + 36), cy + Math.sin(m) * (r + 28) - 11, 17, { a: 'm', c: XMUTE }); a = a1; }); K.ring(cx, cy, r, A);
-      let y = cy - R.length * rh / 2 + 6; R.forEach(q => { const pc = xPct(q.s * 100); K.swatch(q.i, X, y + 1, 28); K.text(q.n, X + 44, y - 2, K.fit(q.n, 20, 300)); if (p.suma > 0) K.text(xEur(p.suma * q.s), X + 44, y + 25, 16, { c: XMUTE }); K.text(pc, X + 440, y + (p.suma > 0 ? 4 : -5), 28, { a: 'e', num: 1 }); y += rh; });
+      const pics = p.obr && R.some(q => q.i < 6 && xFnd(q.n)); let y = cy - R.length * rh / 2 + 6; R.forEach(q => { const pc = xPct(q.s * 100); const fn = p.obr && q.i < 6 ? xFnd(q.n) : null, tx = X + (pics ? 104 : 44); K.swatch(q.i, X, y + 1, 28); if (fn) K.icon(fn[2], X + 40, y - 12, 54); K.text(q.n, tx, y - 2, K.fit(q.n, 20, 300)); if (p.suma > 0) K.text(xEur(p.suma * q.s), tx, y + 25, 16, { c: XMUTE }); K.text(pc, tx + 396, y + (p.suma > 0 ? 4 : -5), 28, { a: 'e', num: 1 }); y += rh; });
       if (c.tot > 100) K.text('Podiely dávali spolu ' + xPct(c.tot) + ', koláč je prepočítaný na 100 %.', 0, cy + r + 62, 16, { c: XMUTE }); } },
   dnes: { n: 'Kde si dnes', d: 'Koľko ostáva, účty a rezerva v mesiacoch', ic: '<path d="M12 21s-6-5.400-6-10.400a6 6 0 0 1 12 0C18 15.600 12 21 12 21z"/><circle cx="12" cy="10.400" r="2"/>',
     f: [['prijem', 'Čistý príjem', '€ mesačne', 1500, 0, 1e6], ['vydaj', 'Výdavky na život', '€ mesačne', 700, 0, 1e6], ['ucty', 'Na účtoch', '€', 25000, 0, 1e9], ['inv', 'V investíciách', '€', 600, 0, 1e9]],
@@ -1308,6 +1348,14 @@ const XFB = {
       if (p.byt) { const y = 300, t = xAsi(Math.abs(c.ost)), t1 = 'Na byt dáš ' + xEur(c.own); K.line([[0, y - 18], [W, y - 18]], '#cbb9a4', 1); K.icon('byt', 0, y, 124); K.text(t1, 148, y + 14, K.fit(t1, 28, 350, 1), { num: 1 }); K.text(xPct(p.vl) + ' z ceny ' + xEur(p.cena) + '.\nZvyšok ' + xEur(c.hyp) + ' požičia banka.', 148, y + 58, 16, { c: XMUTE });
         K.rect(W - 296, y + 8, 296, 108, XINK, { pk: 'card' }); K.text(c.ost >= 0 ? 'Na sporiacom účte ti ostane' : 'Do vlastných zdrojov chýba', W - 272, y + 28, 15, { c: '#cbb9a4' }); K.text(t, W - 272, y + 52, K.fit(t, 36, 250, 1), { num: 1, c: XGOLDL }); }
       K.text('Úrok ' + xPct2(p.su) + ' ročne, pripisuje sa mesačne. Modelový výpočet.', 0, p.byt ? 446 : 274, 15, { c: XMUTE }); } },
+  fond: { n: 'Čo je vo fonde', d: 'Krajiny a známe firmy v jednom fonde', ic: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.400 2.600 14.600 0 17M12 3.500c-2.600 2.400-2.600 14.600 0 17"/>',
+    f: [['f', 'Fond', 'sel', 'sp500', XFND.map(q => [q[0], q[1]])], ['pct', 'Podiel v portfóliu (0 = skryť)', '%', 30, 0, 100], ['mes', 'Mesačne do neho ide (0 = skryť)', '€', 90, 0, 1e6]],
+    calc(p) { return { F: XFND.find(q => q[0] === p.f) || XFND[0] }; },
+    sum(p, c) { return [['Fond', c.F[1]], ['Krajiny', c.F[5].length ? c.F[5].map(k => XIKN[k]).join(', ') : 'bez krajín'], ['Firmy', c.F[6].length ? c.F[6].length + ' známych mien' : 'bez príkladov']]; },
+    draw(p, c, K) { const F = c.F, X = 250, W = 880, t = [p.pct ? xPct(p.pct) + ' portfólia' : '', p.mes ? xEur(p.mes) + ' mesačne' : ''].filter(Boolean).join(', '), row = (ks, y, s, lab) => { K.text(lab, X, y, 16, { c: XMUTE }); ks.forEach((k, j) => { const x = X + j * (s + 34); K.icon(k, x, y + 28, s); K.text(XIKN[k] || k, x + s / 2, y + 34 + s, K.fit(XIKN[k] || k, 15, s + 28), { a: 'm' }); }); return y + 34 + s + 44; };
+      K.text('Čo je vo fonde', 0, 0, 16, { c: XMUTE }); K.icon(F[2], 0, 40, 200); K.text(F[1], X, 36, K.fit(F[1], 50, W, 1), { num: 1 }); if (t) K.text(t, X, 104, 20, { c: '#8a6a1f' }); K.text(F[4], X, t ? 138 : 108, K.fit(F[4], 19, W));
+      let y = t ? 196 : 166; if (F[5].length) y = row(F[5], y, 112, 'Kde tie firmy sídlia'); if (F[6].length) y = row(F[6], y, 96, 'Napríklad tieto firmy');
+      K.text('Zloženie fondu sa v čase mení, firmy sú len príklady.', 0, Math.max(y, 270), 15, { c: XMUTE }); } },
   r2030: { n: 'Renta o 20 a o 30 rokov', d: 'Čo spraví desať rokov navyše', ic: '<rect x="3" y="8" width="7.500" height="12" rx="1.500"/><rect x="13.500" y="4" width="7.500" height="16" rx="1.500"/>',
     f: [['im', 'Investuješ mesačne', '€', 300, 0, 1e6], ['p0', 'Už máš investované', '€', 0, 0, 1e9], ['r', 'Výnos', '% ročne', 9, -10, 30], ['r2', 'Výnos posledných 5 rokov', '% ročne', 6, -10, 30], ['a', 'Prvý pohľad o', 'rokov', 20, 1, 59], ['roky', 'Druhý pohľad o', 'rokov', 30, 2, 60], ['wr', 'Ročný výber z účtu', '%', 4, .5, 15], ['vek', 'Vek dnes (0 = skryť)', 'rokov', 28, 0, 100], ['inf', 'Inflácia', '% ročne', 2.5, 0, 20]],
     calc(p) { const a = Math.max(1, Math.min(p.a, p.roky - 1)), at = y => { const v = xInvP(p, y); return { y, v: xZk(v), ren: xR10(v * p.wr / 1200), dep: (p.p0 || 0) + p.im * 12 * y }; }, A = at(a), B = at(p.roky); return { A, B, real: xR10(B.ren / Math.pow(1 + p.inf / 100, p.roky)) }; },
@@ -1355,7 +1403,7 @@ const XFB = {
       return { g, Y, N, sav, inv, tot: y => xZk(cur) + xZk(sav(y)) + xZk(inv(y)), ren: y => xR10(inv(y) * p.wr / 1200) }; },
     sum(p, c) { return [['O ' + c.N + ' ' + xRok(c.N), xAsi(c.tot(c.N))], ['Renta', xAsi(c.ren(c.N)) + ' mesačne'], ['Dnes', xEur(c.tot(0))]]; },
     draw(p, c, K) { const yr = new Date().getFullYear(), gap = 262, x0 = 124, LY = 236, mids = c.Y.filter(y => !(c.g && y === p.cr)), last = mids.length > 1 ? mids[mids.length - 1] : -1;
-      const M = [{ y: 0, ic: ['muz', 'zena', 'par', 'rodina'].includes(p.kto) ? p.kto : 'muz', note: 'na účtoch' }].concat(c.Y.map(y => c.g && y === p.cr ? { y, ic: ['byt', 'byvanie', 'auto', 'studium'].includes(p.cp) ? p.cp : 'byt', note: (String(p.cn || '').trim() || 'Cieľ') + ',\nz úspor ' + xEur(p.cs) } : y === last ? { y, ic: 'uspory', note: 'renta by bola\n' + xEur(c.ren(y)) + ' mesačne' } : { y, ic: 'investicie', note: 'z toho investície\n' + xAsi(xZk(c.inv(y))) }), [{ y: c.N, ic: 'renta', end: 1 }]);
+      const M = [{ y: 0, ic: ['muz', 'zena', 'par', 'rodina'].includes(p.kto) ? p.kto : 'muz', note: 'na účtoch' }].concat(c.Y.map(y => c.g && y === p.cr ? { y, ic: ['byt', 'byvanie', 'auto', 'studium'].includes(p.cp) ? p.cp : 'byt', note: (String(p.cn || '').trim() || 'Cieľ') + ',\nz úspor ' + xEur(p.cs) } : y === last ? { y, ic: 'strom', note: 'renta by bola\n' + xEur(c.ren(y)) + ' mesačne' } : { y, ic: 'stromcek', note: 'z toho investície\n' + xAsi(xZk(c.inv(y))) }), [{ y: c.N, ic: 'strom-lezadlo', end: 1 }]);
       K.text('Celá cesta na jednej strane', 0, 0, 16, { c: XMUTE }); K.line([[0, LY], [x0 + (M.length - 1) * gap + 150, LY]], XMUTE, 2, { strokeStyle: 'dotted' });
       M.forEach((m, j) => { const x = x0 + j * gap, t = (m.y ? XAS : '') + xEur(c.tot(m.y)); K.icon(m.ic, x - 80, 44, 160); K.dot(x, LY, m.end ? 13 : 9, m.end ? XGOLDF : XINK);
         K.text(m.y ? 'o ' + m.y + ' ' + xRok(m.y) : 'dnes', x, LY + 26, 20, { a: 'm' }); K.text((yr + m.y) + (p.vek ? ', vek ' + (p.vek + m.y) : ''), x, LY + 54, 15, { a: 'm', c: XMUTE });
@@ -1450,15 +1498,17 @@ function xFinDraw() {
   const D = XFB[xFb.k], p = xFb.p;
   f.innerHTML = `<div class="fh"><button data-a="x-fbk" aria-label="Späť na zoznam blokov">${xi('back')}</button><b>${D.n}</b><button data-a="x-fin" aria-label="Zavrieť finančné bloky">${X}</button></div><div class="fbody ff" id="xff">${D.f.map(([k, n, u, d, mn, mx, dep]) => { const da = dep ? ` data-dep="${dep}"${p[dep] ? '' : ' hidden'}` : '';
     if (u === 'chk') return `<label class="fc"${da}><input type="checkbox" data-p="${k}" ${p[k] ? 'checked' : ''}>${n}</label>`; if (u === 'h') return `<p class="fp">${n}</p>`; if (u === 'hd') return `<p class="fhd">${n}</p>`;
-    if (u === 'np') return `<div class="fn"><input data-p="${k}n" data-t="1" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Názov zložky" value="${esc(p[k + 'n'])}"><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Podiel zložky v percentách" value="${xNumFmt(p[k])}"><i>%</i></div></div>`;
+    if (u === 'np') return `<div class="fn"><input data-p="${k}n" data-t="1" maxlength="30" list="xfnd" autocomplete="off" spellcheck="false" aria-label="Názov zložky" value="${esc(p[k + 'n'])}"><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Podiel zložky v percentách" value="${xNumFmt(p[k])}"><i>%</i></div></div>`;
     if (u === 'seg') return `<div class="fs"${da}><span>${n}</span><div class="fseg" style="grid-template-columns:repeat(${mn.length},1fr)">${mn.map(([v, t]) => `<button data-a="x-fseg" data-p="${k}" data-k="${v}" class="${p[k] === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+    if (u === 'sel') return `<label class="fi tx"${da}><span>${n}</span><div><select data-p="${k}" data-t="1">${mn.map(([v, t]) => `<option value="${v}"${p[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div></label>`;
     if (u === 'txt') return `<label class="fi tx"${da}><span>${n}</span><div><input data-p="${k}" data-t="1" maxlength="24" autocomplete="off" spellcheck="false" value="${esc(p[k])}"></div></label>`;
-    return `<label class="fi"${da}><span>${n}</span><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${xNumFmt(p[k])}"><i>${u}</i></div></label>`; }).join('')}<div class="ft"><div class="fr" id="xfr"></div><button class="go" data-a="x-fgo">${xFb.edit ? 'Prepočítať blok' : 'Vložiť na tabuľu'}</button></div></div>`; xFinSum();
+    return `<label class="fi"${da}><span>${n}</span><div><input data-p="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${xNumFmt(p[k])}"><i>${u}</i></div></label>`; }).join('')}${xFb.k === 'port' ? `<datalist id="xfnd">${XFND.map(q => `<option value="${q[1]}">`).join('')}</datalist>` : ''}${xShHas(xFb.k) ? `<label class="fc sh"><input type="checkbox" id="xsh" ${xShare ? 'checked' : ''}>To isté číslo prepísať aj v ostatných blokoch</label>` : ''}<div class="ft"><div class="fr" id="xfr"></div><button class="go" data-a="x-fgo">${xFb.edit ? 'Prepočítať blok' : 'Vložiť na tabuľu'}</button></div></div>`; xFinSum();
 }
 async function xFinGo() {
   if (!xApi || !xFb) return; const L = window.ExcalidrawLib, ref = xFb, board = xBoard, k = xFb.k, p = xFb.p; let els;
   try { els = fbEls(k, p); } catch (e) { return toast('Blok sa nepodarilo nakresliť'); }
   if (els.need && els.need.length) { const ok = await Promise.all(els.need.map(nm => xIkFile('k/' + nm))); if (!xApi || xFb !== ref || xBoard !== board) return; if (ok.includes(false)) toast('Niektoré obrázky sa nepodarilo načítať, skontroluj internet'); }
+  let sh = null; if (xShare && xFb.edit) { try { sh = await xShareEls(k, p, xFb.edit); } catch (e) { sh = null; } if (!xApi || xFb !== ref || xBoard !== board) return; }
   const st = xApi.getAppState(), all = xApi.getSceneElementsIncludingDeleted(), live = all.filter(e => !e.isDeleted), z = st.zoom.value;
   const b = L.getCommonBounds(els), w = b[2] - b[0], h = b[3] - b[1], gid = els[0].groupIds[0], old = xFb.edit ? live.filter(e => e.groupIds && e.groupIds.includes(xFb.edit)) : []; let ox, oy, outer = [], far = false;
   const fin = $('xfin'), left = fin && !fin.hidden && !$('xb').classList.contains('mob') ? fin.offsetLeft + fin.offsetWidth : 0;
@@ -1466,10 +1516,10 @@ async function xFinGo() {
   else { const c = L.viewportCoordsToSceneCoords({ clientX: st.offsetLeft + (left + st.width) / 2, clientY: st.offsetTop + st.height / 2 }, st);
     ox = c.x - w / 2; oy = c.y - h / 2; if (live.some(e => e.x < ox + w && e.x + e.width > ox && e.y < oy + h && e.y + e.height > oy)) { ox = L.getCommonBounds(live)[2] + 160; far = true; } }
   const dx = ox - b[0], dy = oy - b[1], dead = new Set(old.map(e => e.id)), sel = {}; els.forEach(e => { e.x += dx; e.y += dy; if (outer.length) e.groupIds = e.groupIds.concat(outer); sel[e.id] = true; });
-  xApi.updateScene({ elements: all.map(e => dead.has(e.id) ? L.newElementWith(e, { isDeleted: true }) : e).concat(els), appState: { selectedElementIds: sel, selectedGroupIds: { [gid]: true }, editingGroupId: null }, commitToHistory: true });
+  xApi.updateScene({ elements: all.map(e => dead.has(e.id) || (sh && sh.dead.has(e.id)) ? L.newElementWith(e, { isDeleted: true }) : e).concat(els, sh ? sh.add : []), appState: { selectedElementIds: sel, selectedGroupIds: { [gid]: true }, editingGroupId: null }, commitToHistory: true });
   xFbMem[k] = Object.assign({}, p); try { localStorage.setItem('pp-xfb', JSON.stringify(xFbMem)); } catch (e) {}
   if (far || (!old.length && (w * z > st.width - left - 80 || h * z > st.height - 160))) { const z2 = Math.max(.1, Math.min(z, (st.width - left - 90) / w, (st.height - 170) / h)); xApi.updateScene({ appState: { zoom: { value: z2 }, scrollX: (left + (st.width - left) / 2) / z2 - (ox + w / 2), scrollY: st.height / 2 / z2 - (oy + h / 2) } }); }
-  xFb.edit = gid; const go = document.querySelector('#xfin .go'); if (go) go.textContent = 'Prepočítať blok';
+  xFb.edit = gid; const go = document.querySelector('#xfin .go'); if (go) go.textContent = 'Prepočítať blok'; if (sh && sh.n) toast('Číslo prepísané aj v ' + sh.n + (sh.n === 1 ? ' ďalšom bloku' : ' ďalších blokoch'));
 }
 
 /* ---- obrázok pre klienta: kresba na krémovom papieri, hore názov a dátum, vpravo logo ---- */
