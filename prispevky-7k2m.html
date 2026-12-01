@@ -1216,9 +1216,10 @@ function fbKit() {
       return K.line(pts, st.strokeColor, st.strokeWidth, st); },
     ring: (cx, cy, r, A) => { if (!pen || A.length < 2) return; add({ type: 'ellipse', x: cx - r, y: cy - r, width: 2 * r, height: 2 * r, backgroundColor: 'transparent', strokeColor: XINK, strokeWidth: 1.5, roughness: 1.2 }); A.forEach(a => K.line([[cx, cy], [cx + Math.cos(a) * r, cy + Math.sin(a) * r]], XINK, 1.5)); },   // obrys koláča ceruzkou: kruh a jedna čiara na každej hranici
     swatch: (i, x, y, s) => add(Object.assign({ type: 'rectangle', x, y, width: s, height: s, roundness: null }, K.pie(i, i === 6 ? 1 : 2))),
-    icon: (name, x, y, w) => { if (!need.includes(name)) need.push(name); return add({ type: 'image', fileId: 'ik2-k-' + name, x, y, width: w, height: w, status: 'saved', customData: { k: 'ikona', n: 'k/' + name } }); },
+    icon: (name, x, y, w, h) => { if (!need.includes(name)) need.push(name); return add({ type: 'image', fileId: 'ik2-k-' + name, x, y, width: w, height: h || w, status: 'saved', customData: { k: 'ikona', n: 'k/' + name } }); },
     card: (x, y, w, h, hero) => K.rect(x, y, w, h, XIVORY, { pk: hero ? 'hero' : 'paper', strokeColor: hero ? XINK : '#d9cbb8', strokeWidth: hero ? 3 : 1.5 }),
     pill: (t, cx, y, w) => K.rect(cx - w / 2, y, w, 40, XGOLDF, { pk: 'gold', label: K.lab(t, K.fit(t, 16, w - 22)) }),
+    logo: (name, cx, cy, mw, mh) => { const r = XLOGO[name] || 1, w = Math.min(mw, mh / r); return K.icon(name, cx - w / 2, cy - w * r / 2, w, w * r); },   // logo alebo snímka v správnom pomere, vycentrované do bunky
     lab: (t, fs, c) => ({ text: t, fontSize: fs, fontFamily: 2, textAlign: 'center', verticalAlign: 'middle', strokeColor: c || XINK }),
     fit: (t, fs, maxW, num) => { while (fs > 14 && xMeasure(t, fs, num) > maxW) fs -= 1; return fs; },
     done: () => { const els = xConv(sk, { regenerateIds: false }), by = {}; els.forEach(e => { by[e.id] = e; }); al.forEach(([id, a, x]) => { const e = by[id]; if (e) e.x = a === 'm' ? x - e.width / 2 : x - e.width; }); return { els, first: by[pre + '0'] || els[0], need }; }
@@ -1267,6 +1268,7 @@ async function xShareEls(k, p, editGid) {   // zmenené číslo klienta prepíš
     els.forEach(e => { e.x += ob[0] - nb[0]; e.y += ob[1] - nb[1]; if (outer.length) e.groupIds = e.groupIds.concat(outer); if (a.frameId) e.frameId = a.frameId; out.add.push(e); }); old.forEach(e => out.dead.add(e.id)); out.n++; }
   return out;
 }
+const XLOGO = {"app-iad": 0.7011, "logo-eic": 0.2288, "logo-iad": 0.4173, "p-allianz": 0.3936, "p-amundi": 0.3846, "p-bnp": 0.2047, "p-franklin": 0.1962, "p-goldman": 0.3827, "p-ishares": 0.3377, "p-jpm": 0.1423, "p-pimco": 0.1154, "p-schroders": 0.1769, "p-ubs": 0.3835, "p-vanguard": 0.2769, "p-xtrackers": 0.4};   // výška / šírka skutočných log a snímky appky
 const XFB = {
   hyp: { n: 'Financovanie bývania', d: 'Hypotéka, vlastné zdroje, splátka, vývoj', ic: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M4 15.5h16"/>',
     f: [['cena', 'Cena nehnuteľnosti', '€', 200000, 1000, 1e8], ['vl', 'Vlastné zdroje', '%', 10, 0, 100], ['urok', 'Úrok hypotéky', '% ročne', 4, 0, 25], ['roky', 'Splatnosť', 'rokov', 30, 1, 50], ['show', 'Ukázať vývoj v čase', 'chk', 1], ['rast', 'Rast ceny nehnuteľnosti', '% ročne', 6, -20, 30, 'show'], ['po', 'Pozrieť sa o', 'rokov', 10, 1, 60, 'show']],
@@ -1358,12 +1360,13 @@ const XFB = {
       let y = t ? 196 : 166; if (F[5].length) y = row(F[5], y, 112, 'Kde tie firmy sídlia'); if (F[6].length) y = row(F[6], y, 96, 'Napríklad tieto firmy');
       K.text('Zloženie fondu sa v čase mení, firmy sú len príklady.', 0, Math.max(y, 270), 15, { c: XMUTE }); } },
   iad: { n: 'IAD depozitné konto', d: 'Sporiaci účet: úrok, dostupnosť, riziko', ic: '<path d="M3.500 9.500L12 4l8.500 5.500z"/><path d="M5.500 10v7.500M9.800 10v7.500M14.200 10v7.500M18.500 10v7.500M3.500 20h17"/>',
-    f: [['su', 'Výnos v čistom', '% ročne', 2.35, 0, 20], ['dni', 'Peniaze späť na účte do', 'dní', 3, 0, 60], ['riz', 'Riziko (1 až 7)', 'zo 7', 1, 1, 7], ['s0', 'Dnes vložíš', '€', 20000, 0, 1e9], ['spm', 'Trvalý príkaz mesačne', '€', 300, 0, 1e6], ['sr', 'Pozrieť sa o', 'rokov', 3, 1, 40]],
+    f: [['su', 'Výnos v čistom', '% ročne', 2.35, 0, 20], ['dni', 'Peniaze späť na účte do', 'dní', 3, 0, 60], ['riz', 'Riziko (1 až 7)', 'zo 7', 1, 1, 7], ['s0', 'Dnes vložíš', '€', 20000, 0, 1e9], ['spm', 'Trvalý príkaz mesačne', '€', 300, 0, 1e6], ['sr', 'Pozrieť sa o', 'rokov', 3, 1, 40], ['app', 'Ukázať moju appku', 'chk', 1]],
     calc(p) { return { sav: xR100(xFvM(p.s0, p.su, p.sr, p.spm)) }; },
     sum(p, c) { return [['Výnos', xPct2(p.su) + ' ročne'], ['Na účte o ' + p.sr + ' ' + xRok(p.sr), xAsi(c.sav)]]; },
     draw(p, c, K) { const W = 870, tw = 274, g = 24, big = xPct2(p.su), fb = 88, t = xAsi(c.sav), d = Math.round(p.dni), rz = Math.round(p.riz);
       const T = [['cas', 'do ' + d + ' ' + (d === 1 ? 'dňa' : 'dní'), 'peniaze späť na účte'], ['kalendar', 'trvalý príkaz', p.spm ? xEur(p.spm) + ' samé každý mesiac' : 'sporí za teba sám'], ['poistenie', 'riziko ' + rz + ' zo 7', rz === 1 ? 'najnižšie možné' : rz <= 3 ? 'nízke' : 'vyššie']];
-      K.text('Sporiaci účet', 0, 0, 16, { c: XMUTE }); K.text('IAD depozitné konto', 0, 24, 40, { num: 1 }); K.text(big, 0, 92, fb, { num: 1 }); K.text('ročne v čistom', xMeasure(big, fb, 1) + 22, 152, 24, { c: XMUTE });
+      K.text('Sporiaci účet', 0, 0, 16, { c: XMUTE }); K.text('IAD depozitné konto', 0, 24, 40, { num: 1 }); K.logo('logo-iad', W - 90, 124, 180, 84);
+      if (p.app) { const ax = W + 56, aw = 600, ah = aw * XLOGO['app-iad']; K.card(ax - 12, 78, aw + 24, ah + 24); K.logo('app-iad', ax + aw / 2, 90 + ah / 2, aw, ah); K.text('Takto to vyzerá, môj účet', ax + aw / 2, 90 + ah + 28, 18, { a: 'm', c: XMUTE }); } K.text(big, 0, 92, fb, { num: 1 }); K.text('ročne v čistom', xMeasure(big, fb, 1) + 22, 152, 24, { c: XMUTE });
       T.forEach(([ic, a, b], j) => { const x = j * (tw + g), y = 226; K.card(x, y, tw, 156); K.icon(ic, x + 18, y + 14, 58); K.text(a, x + 22, y + 80, K.fit(a, 26, tw - 40, 1), { num: 1 }); K.text(b, x + 22, y + 116, K.fit(b, 16, tw - 40), { c: XMUTE }); });
       K.rect(0, 406, W, 116, XINK, { pk: 'card' }); K.text('Na sporiacom účte o ' + p.sr + ' ' + xRok(p.sr), 28, 430, 18, { c: '#cbb9a4' }); K.text(xEur(p.s0) + ' dnes a ' + xEur(p.spm) + ' mesačne', 28, 462, 18, { c: XLIGHT }); K.text(t, W - 28, 432, K.fit(t, 50, 360, 1), { a: 'e', num: 1, c: XGOLDL });
       K.text('Deklarovaný výnos ' + xPct2(p.su) + ' ročne, ohlasuje sa mesiac vopred a môže sa meniť. Modelový výpočet.', 0, 546, 15, { c: XMUTE }); } },
@@ -1371,12 +1374,12 @@ const XFB = {
     f: [['maj', 'Majetok v správe', 'txt', '1,75 mld. €'], ['kl', 'Počet klientov', 'txt', '200 000'], ['fo', 'Fondov na výber', 'txt', 'tisíce'], ['us', 'Poplatok za úschovu', '% ročne', .06, 0, 5], ['k', 'Údaje k dátumu', 'txt', 'november 2026']],
     calc(p) { return {}; },
     sum(p, c) { return [['Majetok v správe', String(p.maj || '')], ['Úschova', xPct2(p.us) + ' ročne']]; },
-    draw(p, c, K) { const W = 1110, tw = 259, g = 24, X = 690, RW = W - X, S = ['iShares', 'Vanguard', 'PIMCO', 'J.P. Morgan', 'Amundi', 'Franklin Templeton', 'Xtrackers', 'Schroders', 'UBS', 'Allianz', 'Goldman Sachs', 'BNP Paribas'];
+    draw(p, c, K) { const W = 1110, tw = 259, g = 24, X = 690, RW = W - X, S = ['ishares', 'vanguard', 'pimco', 'jpm', 'amundi', 'franklin', 'xtrackers', 'schroders', 'ubs', 'allianz', 'goldman', 'bnp'];
       const T = [[String(p.maj || ''), 'majetku v správe'], [String(p.kl || ''), 'klientov'], [String(p.fo || ''), 'fondov na výber'], [xPct2(p.us), 'ročne za úschovu']], R = [['investicie', 'Portfólio meníme bez poplatku', 'Zmení sa tvoj život alebo trh? Upravíme to a nestojí ťa to nič.'], ['renta', 'Rentový účet', 'Keď príde čas, renta ti chodí na účet každý mesiac.'], ['poistenie', 'Fondy vedené na teba', 'Oddelene od majetku firmy. Dohľad NBS a Garančný fond investícií.']];
-      K.text('Investičný účet', 0, 0, 16, { c: XMUTE }); K.text('EIC', 0, 24, 46, { num: 1 }); K.text('European Investment Centre', 112, 46, 22, { c: XMUTE }); K.text('Slovenská platforma pod dohľadom NBS, cez ktorú kupuješ svetové fondy.', 0, 94, 20);
+      K.text('Investičný účet', 0, 0, 16, { c: XMUTE }); K.text('EIC', 0, 24, 46, { num: 1 }); K.text('European Investment Centre', 112, 46, 22, { c: XMUTE }); K.logo('logo-eic', W - 160, 44, 320, 76); K.text('Slovenská platforma pod dohľadom NBS, cez ktorú kupuješ svetové fondy.', 0, 94, 20);
       T.forEach(([a, b], j) => { const x = j * (tw + g), y = 140; K.card(x, y, tw, 118); K.text(a, x + 22, y + 18, K.fit(a, 36, tw - 40, 1), { num: 1 }); K.text(b, x + 22, y + 74, 17, { c: XMUTE }); });
       R.forEach(([ic, a, b], j) => { const y = 286 + j * 112; K.icon(ic, 0, y + 4, 72); K.text(a, 94, y + 8, K.fit(a, 26, X - 130, 1), { num: 1 }); K.text(b, 94, y + 46, K.fit(b, 16, X - 124), { c: XMUTE }); if (j < 2) K.line([[0, y + 98], [X - 36, y + 98]], '#cbb9a4', 1); });
-      K.card(X, 286, RW, 322); K.text('Zastrešujú svetových správcov', X + 26, 308, 17, { c: XMUTE }); S.forEach((n, j) => K.text(n, X + 26 + (j % 2) * 196, 350 + Math.floor(j / 2) * 41, K.fit(n, 21, 180)));
+      K.card(X, 286, RW, 322); K.text('Zastrešujú svetových správcov', X + 26, 308, 17, { c: XMUTE }); S.forEach((n, j) => K.logo('p-' + n, X + 26 + (j % 3) * 126 + 58, 366 + Math.floor(j / 3) * 62 + 24, 108, 44));
       K.text('Údaje o EIC: ' + String(p.k || '') + '. Ukážka partnerov podľa eic.eu.', 0, 632, 15, { c: XMUTE }); } },
   r2030: { n: 'Renta o 20 a o 30 rokov', d: 'Čo spraví desať rokov navyše', ic: '<rect x="3" y="8" width="7.500" height="12" rx="1.500"/><rect x="13.500" y="4" width="7.500" height="16" rx="1.500"/>',
     f: [['im', 'Investuješ mesačne', '€', 300, 0, 1e6], ['p0', 'Už máš investované', '€', 0, 0, 1e9], ['r', 'Výnos', '% ročne', 9, -10, 30], ['r2', 'Výnos posledných 5 rokov', '% ročne', 6, -10, 30], ['a', 'Prvý pohľad o', 'rokov', 20, 1, 59], ['roky', 'Druhý pohľad o', 'rokov', 30, 2, 60], ['wr', 'Ročný výber z účtu', '%', 4, .5, 15], ['vek', 'Vek dnes (0 = skryť)', 'rokov', 28, 0, 100], ['inf', 'Inflácia', '% ročne', 2.5, 0, 20]],
