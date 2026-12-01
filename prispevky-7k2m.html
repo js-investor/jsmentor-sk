@@ -1166,9 +1166,9 @@ function xIcoDraw() {
 }
 async function xIkData(key) {   // obrázok z webu ako súbor pre tabuľu; key = 'dom' alebo 'k/renta'
   if (!/^(k\/)?[a-z0-9-]+$/.test(key || '')) return null;
-  try { const r = await fetch('/assets/prispevky-7k2m/ikonky/' + key + '.webp?v=2'); if (!r.ok) throw 0; const bl = await r.blob(), url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); }); return { id: 'ik2-' + key.replace('/', '-'), dataURL: url, mimeType: 'image/webp', created: Math.max(Date.now(), XIKV) }; } catch (e) { return null; }
+  try { const r = await fetch('/assets/prispevky-7k2m/ikonky/' + key + '.webp?v=3'); if (!r.ok) throw 0; const bl = await r.blob(), url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(bl); }); return { id: 'ik2-' + key.replace('/', '-'), dataURL: url, mimeType: 'image/webp', created: Math.max(Date.now(), XIKV) }; } catch (e) { return null; }
 }
-const XIKV = Date.UTC(2026, 11, 2), XIKL = /^(usa|europa|japonsko|cina|india|taiwan|britania|brazilia)$/;   // kresby uložené v tabuľkách pred týmto časom majú staré malé rozlíšenie
+const XIKV = Date.UTC(2026, 11, 2, 0, 1), XIKL = /^(usa|europa|japonsko|cina|india|taiwan|britania|brazilia)$/;   // kresby uložené v tabuľkách pred týmto časom majú staré malé rozlíšenie
 async function xIkFresh(id) {   // po otvorení tabule vymení staré rozmazané kresby za ostré (rovnaký výrez, nič sa neposunie)
   const api = xApi, F = api && xBoard === id ? api.getFiles() : null; if (!F) return; const old = Object.keys(F).filter(k => { const m = /^ik(2?)-k-(.+)$/.exec(k); return m && !/^(p|logo|app)-/.test(m[2]) && (m[1] || !XIKL.test(m[2])) && !(F[k].created >= XIKV); }); if (!old.length) return;
   const nu = (await Promise.all(old.map(async k => { const f = await xIkData('k/' + k.replace(/^ik2?-k-/, '')); return f && f.dataURL !== F[k].dataURL ? Object.assign(f, { id: k, created: Math.max(Date.now(), XIKV) }) : null; }))).filter(Boolean); if (!nu.length || xApi !== api || xBoard !== id) return;
