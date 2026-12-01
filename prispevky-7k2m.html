@@ -178,6 +178,7 @@ body.xfull { overflow: hidden; } body.xfull .side, body.xfull .tab { display: no
 .xp[hidden], .x-ghost[hidden], .x-hint[hidden], .x-empty[hidden] { display: none !important; }
 .xp button { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: #3f2e24; position: relative; flex: none; }
 .xp button:hover { background: rgba(63,46,36,.07); } .xp button.on { background: #3f2e24; color: #f6ecdf; }
+.xp button.pdf { width: auto; padding: 0 14px 0 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; background: #3f2e24; color: #f6ecdf; } .xp button.pdf:hover { background: #52402f; }
 .xp button:focus-visible { outline: 2px solid #c9992f; outline-offset: 1px; }
 .xp svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .xp svg .f { fill: currentColor; stroke: none; }
@@ -758,7 +759,7 @@ function vBoard() {
     <div class="xp x-fin x-ico" id="xico" hidden></div>
     <div class="xp x-undo"><button data-a="x-undo" data-tip="Späť   ⌘Z" aria-label="Späť">${xi('undo')}</button><button data-a="x-redo" data-tip="Znova   ⇧⌘Z" aria-label="Znova">${xi('redo')}</button></div>
     <div class="xp x-mini" id="xmini" ${xMini ? '' : 'hidden'}><canvas id="xminic" width="200" height="130" aria-label="Mapa tabule"></canvas></div>
-    <div class="xp x-tr t"><span id="xstat">Uložené</span><button data-a="x-client" data-tip="Režim pre klienta   C" aria-label="Režim pre klienta">${xi('screen')}</button><button data-a="x-cpng" data-tip="Obrázok pre klienta" aria-label="Stiahnuť obrázok pre klienta">${xi('down')}</button></div>
+    <div class="xp x-tr t"><span id="xstat">Uložené</span><button data-a="x-client" data-tip="Režim pre klienta   C" aria-label="Režim pre klienta">${xi('screen')}</button><button class="pdf" data-a="x-bpdf" data-tip="Stiahnuť tabuľu ako PDF" aria-label="Stiahnuť tabuľu ako PDF">${xi('down')}PDF</button></div>
     <div class="xp x-zoom"><button data-a="x-mini" data-tip="Mapa tabule" aria-label="Mapa tabule" class="${xMini ? 'on' : ''}">${xi('map')}</button><button data-a="x-fit" data-tip="Zobraziť všetko" aria-label="Zobraziť všetko">${xi('fit')}</button><i class="sep"></i><button data-a="x-zout" data-tip="Oddialiť" aria-label="Oddialiť">${xi('minus')}</button><button class="pct" id="xpct" data-a="x-z100" data-tip="Nastaviť 100 %" aria-label="Nastaviť priblíženie na 100 %">100 %</button><button data-a="x-zin" data-tip="Priblížiť" aria-label="Priblížiť">${xi('plus')}</button><i class="sep"></i><button data-a="x-help" data-tip="Klávesové skratky" aria-label="Klávesové skratky">${xi('help')}</button></div>
     <div class="xp x-client" id="xclient" hidden></div><div class="x-glow" id="xglow" hidden></div>
     <div class="x-hint" id="xhint" hidden></div><div class="x-ghost" id="xghost" hidden></div>
@@ -924,7 +925,7 @@ function xMiniDraw() {
 }
 function xMenu() {
   const m = $('xmenu'); if (!m.hidden) { m.hidden = true; return; } xClose(); const g = xApi && xApi.getAppState().gridSize;
-  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-ico">${xi('smile')}Obrázky</button><button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-cpdf">${xi('file')}PDF pre klienta (krok = strana)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Štýl: ${xRough ? 'ceruzka' : 'čistý'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
+  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-ico">${xi('smile')}Obrázky</button><button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-bpdf">${xi('file')}PDF celej tabule</button><button data-a="x-cpdf">${xi('file')}PDF po stranách (krok = strana)</button><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Štýl: ${xRough ? 'ceruzka' : 'čistý'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
 }
 function xAct(a, b, e) {
   if (b.blur && b.closest && b.closest('.xb')) b.blur();
@@ -945,6 +946,7 @@ function xAct(a, b, e) {
   if (a === 'x-pw') { xPen.w = +k; xPen.hl = false; xPenSave(); xPenApply(); return xStyleUpd(true); }
   if (a === 'x-hl') { xPen.hl = !xPen.hl; xPenSave(); xPenApply(); return xStyleUpd(true); }
   if (a === 'x-cpng') { xClose(); return void xClientPng(); }
+  if (a === 'x-bpdf') { xClose(); return void xBoardPdf(); }
   if (a === 'x-cpdf') { xClose(); return void xClientPdf(); }
   if (a === 'x-write') return xWrite(true);
   if (a === 'x-client') return xClient();
@@ -1608,11 +1610,104 @@ async function xClientPdfBlob() {
   for (let k = 0; k < groups.length; k++) pages.push(await xPdfPage(groups[k], k + 1, groups.length, G));
   return { blob: xPdfBuild(pages, G.name), name: G.name, n: pages.length };
 }
+const xPdfSave = r => { const url = URL.createObjectURL(r.blob), l = document.createElement('a'); l.href = url; l.download = (r.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'tabula') + ' (JS Mentor).pdf'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); };
 async function xClientPdf() {
   if (!xApi) return; if (!xApi.getSceneElements().length) return toast('Tabuľa je zatiaľ prázdna'); toast('Pripravujem PDF…');
   let r; try { r = await xClientPdfBlob(); } catch (e) { return toast('PDF sa nepodarilo pripraviť'); } if (!r) return toast('Tabuľa je zatiaľ prázdna');
-  const url = URL.createObjectURL(r.blob), l = document.createElement('a'); l.href = url; l.download = (r.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'tabula') + ' (JS Mentor).pdf'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  xPdfSave(r);
   toast('PDF pre klienta stiahnuté: ' + r.n + ' ' + (r.n === 1 ? 'strana' : r.n < 5 ? 'strany' : 'strán'));
+}
+
+/* ---- PDF celej tabule: jedna strana presne podľa kresby (bez hlavičky a delenia). Čiary aj písmo sú vektor, pri priblížení ostáva všetko ostré ---- */
+const xPdfN = v => { const r = Math.round(v * 100) / 100; return Object.is(r, -0) ? '0' : String(r); };
+const xPdfCol = (() => { let c; const m = new Map(); return s => { if (!s || s === 'none' || s === 'transparent') return null; if (m.has(s)) return m.get(s); c = c || document.createElement('canvas').getContext('2d'); c.fillStyle = '#000'; c.fillStyle = s; const t = c.fillStyle; let r;
+  if (t[0] === '#') r = [parseInt(t.slice(1, 3), 16) / 255, parseInt(t.slice(3, 5), 16) / 255, parseInt(t.slice(5, 7), 16) / 255, 1]; else { const q = t.match(/[\d.]+/g).map(Number); r = [q[0] / 255, q[1] / 255, q[2] / 255, q[3] === undefined ? 1 : q[3]]; } if (!r[3]) r = null; m.set(s, r); return r; }; })();
+const xDeflate = async u => { if (!window.CompressionStream) return null; return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); };
+function xPathOps(d) {   // dráha zo SVG na PDF (M L H V C S Q T Z, veľké aj malé)
+  const tk = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [], o = []; let i = 0, c = '', x = 0, y = 0, sx = 0, sy = 0, px = 0, py = 0, pc = ''; const n = () => +tk[i++];
+  while (i < tk.length) { if (/[a-zA-Z]/.test(tk[i])) c = tk[i++]; const C = c.toUpperCase(), r = c !== C, bx = r ? x : 0, by = r ? y : 0;
+    if (C === 'Z') { o.push('h'); x = sx; y = sy; if (i < tk.length && !/[a-zA-Z]/.test(tk[i])) return o.join(' '); }
+    else if (C === 'M') { x = bx + n(); y = by + n(); sx = x; sy = y; o.push(xPdfN(x) + ' ' + xPdfN(y) + ' m'); c = r ? 'l' : 'L'; }
+    else if (C === 'L' || C === 'H' || C === 'V') { if (C !== 'V') x = bx + n(); if (C !== 'H') y = by + n(); o.push(xPdfN(x) + ' ' + xPdfN(y) + ' l'); }
+    else if (C === 'C' || C === 'S') { let a, b; if (C === 'C') { a = bx + n(); b = by + n(); } else { const k = pc === 'C' || pc === 'S'; a = k ? 2 * x - px : x; b = k ? 2 * y - py : y; } px = bx + n(); py = by + n(); x = bx + n(); y = by + n(); o.push([a, b, px, py, x, y].map(xPdfN).join(' ') + ' c'); }
+    else if (C === 'Q' || C === 'T') { let a, b; if (C === 'Q') { a = bx + n(); b = by + n(); } else { const k = pc === 'Q' || pc === 'T'; a = k ? 2 * x - px : x; b = k ? 2 * y - py : y; } const ex = bx + n(), ey = by + n(); o.push([x + 2 / 3 * (a - x), y + 2 / 3 * (b - y), ex + 2 / 3 * (a - ex), ey + 2 / 3 * (b - ey), ex, ey].map(xPdfN).join(' ') + ' c'); px = a; py = b; x = ex; y = ey; }
+    else return o.join(' ');
+    pc = C; } return o.join(' ');
+}
+function xTrace(A, W, H, f, eps) {   // obrys znaku z vyhladeného obrázka: uzavreté slučky bodov (vnútro vpravo), zjednodušené
+  const nx = new Map(), P = id => { const v = id >> 1, x = v % W, y = (v - x) / W, a = A[y * W + x] - 127.5; if (id & 1) { const b = A[(y + 1) * W + x] - 127.5; return [x, y + a / (a - b)]; } const b = A[y * W + x + 1] - 127.5; return [x + a / (a - b), y]; };
+  for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) { const p = y * W + x, k = (A[p] > 127 ? 8 : 0) | (A[p + 1] > 127 ? 4 : 0) | (A[p + W + 1] > 127 ? 2 : 0) | (A[p + W] > 127 ? 1 : 0); if (!k || k === 15) continue;
+    const T = 2 * p, B = 2 * (p + W), Le = 2 * p + 1, R = 2 * (p + 1) + 1, s = { 1: [Le, B], 2: [B, R], 3: [Le, R], 4: [R, T], 5: [Le, B, R, T], 6: [B, T], 7: [Le, T], 8: [T, Le], 9: [T, B], 10: [T, Le, B, R], 11: [T, R], 12: [R, Le], 13: [R, B], 14: [B, Le] }[k]; nx.set(s[0], s[1]); if (s.length > 2) nx.set(s[2], s[3]); }
+  const loops = []; while (nx.size) { const st = nx.keys().next().value, L = []; let e = st; while (nx.has(e)) { L.push(P(e)); const t = nx.get(e); nx.delete(e); e = t; } if (L.length > 6) loops.push(L); }
+  return loops.map(L => { let far = 0, fd = -1; L.forEach((q, i) => { const t = (q[0] - L[0][0]) ** 2 + (q[1] - L[0][1]) ** 2; if (t > fd) { fd = t; far = i; } }); const Q = L.concat([L[0]]), keep = new Uint8Array(Q.length); keep[0] = keep[far] = keep[Q.length - 1] = 1; const S = [[0, far], [far, Q.length - 1]];
+    while (S.length) { const [a, b] = S.pop(); let m = -1, md = eps; const dx = Q[b][0] - Q[a][0], dy = Q[b][1] - Q[a][1], len = Math.hypot(dx, dy) || 1; for (let i = a + 1; i < b; i++) { const t = Math.abs((Q[i][0] - Q[a][0]) * dy - (Q[i][1] - Q[a][1]) * dx) / len; if (t > md) { md = t; m = i; } } if (m > 0) { keep[m] = 1; S.push([a, m], [m, b]); } }
+    return Q.filter((q, i) => keep[i] && i < Q.length - 1).map(f); });
+}
+async function xVecPdf() {
+  const L = window.ExcalidrawLib, els = xApi.getSceneElements(); if (!els.length) return null;
+  const st = xApi.getAppState(), bg = st.viewBackgroundColor || XPAPER, files = xApi.getFiles(), b = L.getCommonBounds(els), big = Math.max(b[2] - b[0], b[3] - b[1]), pad = Math.round(Math.max(48, Math.min(160, big * .03)));
+  try { await Promise.all(['Virgil', 'Helvetica', 'Cascadia'].map(f => document.fonts.load('40px ' + f))); } catch (e) {}
+  const svg = await L.exportToSvg({ elements: els, files, appState: { exportBackground: false, viewBackgroundColor: bg }, exportPadding: pad }), vb = svg.getAttribute('viewBox').split(/[\s,]+/).map(Number), VW = vb[2], VH = vb[3], u = Math.min(.75, 14000 / Math.max(VW, VH)), PW = VW * u, PH = VH * u;
+  const txt = els.filter(e => e.type === 'text'), objs = [null, null, null, null], gs = new Map(), xo = new Map(), glyphs = new Map(), o = []; let ti = 0;   // 1 katalóg, 2 strany, 3 strana
+  const add = (dict, data) => { objs.push({ dict, data }); return objs.length - 1; }, stream = async (dict, u8) => { const z = await xDeflate(u8); return add(dict + (z ? ' /Filter /FlateDecode' : ''), z || u8); };
+  const GS = (f, s) => { f = Math.round(f * 1000) / 1000; s = Math.round(s * 1000) / 1000; const k = f + '_' + s; if (!gs.has(k)) gs.set(k, ['E' + gs.size, f, s]); return gs.get(k)[0]; };
+  const rgb = (c, op) => c.slice(0, 3).map(v => xPdfN(v)).join(' ') + ' ' + op, mat = m => m.map((v, i) => i < 4 ? String(Math.round(v * 1e6) / 1e6) : xPdfN(v)).join(' ') + ' cm';
+  const tr = s => { let m = [1, 0, 0, 1, 0, 0]; const mul = (p, q) => [p[0] * q[0] + p[2] * q[1], p[1] * q[0] + p[3] * q[1], p[0] * q[2] + p[2] * q[3], p[1] * q[2] + p[3] * q[3], p[0] * q[4] + p[2] * q[5] + p[4], p[1] * q[4] + p[3] * q[5] + p[5]];
+    (s || '').replace(/(\w+)\(([^)]*)\)/g, (_, k, v) => { const a = v.trim().split(/[\s,]+/).map(Number); let q = null; if (k === 'translate') q = [1, 0, 0, 1, a[0], a[1] || 0]; else if (k === 'scale') q = [a[0], 0, 0, a.length > 1 ? a[1] : a[0], 0, 0]; else if (k === 'matrix') q = a; else if (k === 'rotate') { const t = a[0] * Math.PI / 180, c = Math.cos(t), n = Math.sin(t), x = a[1] || 0, y = a[2] || 0; q = [c, n, -n, c, x - c * x + n * y, y - n * x - c * y]; } if (q) m = mul(m, q); }); return m; };
+  const cnv = document.createElement('canvas'), cx = cnv.getContext('2d', { willReadFrequently: true }), fam = { 1: 'Virgil', 2: 'Helvetica', 3: 'Cascadia' }, EM = 420;
+  const seg = t => window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter('sk', { granularity: 'grapheme' }).segment(t), q => q.segment) : Array.from(t);
+  const face = f => f + ', Segoe UI Emoji';
+  const imgObj = async (cv2, w, h) => { const px = cv2.getContext('2d').getImageData(0, 0, w, h).data, al = new Uint8Array(w * h); let tra = false; for (let i = 0; i < al.length; i++) { al[i] = px[4 * i + 3]; if (al[i] < 255) tra = true; }
+    let mk = 0; if (tra) mk = await stream(`/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceGray /BitsPerComponent 8`, al);
+    const fl = document.createElement('canvas'); fl.width = w; fl.height = h; const c = fl.getContext('2d'); const base = xPdfCol(bg) || [1, 1, 1], id = c.createImageData(w, h), D = id.data; for (let i = 0; i < al.length; i++) { const t = al[i] < 10; for (let k = 0; k < 3; k++) D[4 * i + k] = t ? base[k] * 255 : px[4 * i + k]; D[4 * i + 3] = 255; } c.putImageData(id, 0, 0); const bl = await new Promise(ok => fl.toBlob(ok, 'image/jpeg', .94)); if (!bl) throw new Error('jpeg');
+    return add(`/Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode${mk ? ` /SMask ${mk} 0 R` : ''}`, new Uint8Array(await bl.arrayBuffer())); };
+  const image = async href => { const k = 'i:' + href; if (xo.has(k)) return xo.get(k)[0]; const im = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = href; }); if (!im || !im.width) { xo.set(k, [null, 0]); return null; }
+    const vec = /^data:image\/svg/.test(href), s = vec ? 1600 / Math.max(im.width, im.height) : Math.min(1, 2600 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * s)), h = Math.max(1, Math.round(im.height * s)), c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 0, w, h);
+    const id = await imgObj(c, w, h), nm = 'I' + xo.size; xo.set(k, [nm, id]); return nm; };
+  const glyph = async (f, ch, col) => { const emo = /\p{Extended_Pictographic}/u.test(ch), k = f + '|' + ch + (emo ? '|' + col : ''); if (glyphs.has(k)) return glyphs.get(k); let r = null; cx.font = EM + 'px ' + face(f); const m = cx.measureText(ch), l = Math.ceil(m.actualBoundingBoxLeft || 0) + 6, rt = Math.ceil(m.actualBoundingBoxRight || 0) + 6, up = Math.ceil(m.actualBoundingBoxAscent || 0) + 6, dn = Math.ceil(m.actualBoundingBoxDescent || 0) + 6, w = l + rt, h = up + dn;
+    if (ch.trim() && w > 12 && h > 12) { cnv.width = w; cnv.height = h; cx.font = EM + 'px ' + face(f); cx.fillStyle = emo ? col : '#000'; cx.textBaseline = 'alphabetic'; cx.fillText(ch, l, up); const px = cx.getImageData(0, 0, w, h).data;
+      if (emo) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cnv, 0, 0); const id = await imgObj(c, w, h), nm = 'I' + xo.size; xo.set('g:' + k, [nm, id]); r = { im: nm, l: l / EM, up: up / EM, w: w / EM, h: h / EM }; }
+      else { const A = new Uint8Array(w * h); for (let i = 0; i < A.length; i++) A[i] = px[4 * i + 3]; const z = 1000 / EM, lp = xTrace(A, w, h, q => [(q[0] + .5 - l) * z, (q[1] + .5 - up) * z], .22);
+        if (lp.length) { const d1 = v => String(Math.round(v * 10) / 10), s = lp.map(q => q.map((p, i) => d1(p[0]) + ' ' + d1(p[1]) + (i ? ' l' : ' m')).join('\n') + '\nh').join('\n') + '\nf*'; const id = await stream(`/Type /XObject /Subtype /Form /BBox [${Math.floor(-l * z)} ${Math.floor(-up * z)} ${Math.ceil(rt * z)} ${Math.ceil(dn * z)}] /Resources << >>`, new TextEncoder().encode(s)); const nm = 'G' + xo.size; xo.set('g:' + k, [nm, id]); r = { fm: nm }; } } }
+    glyphs.set(k, r); return r; };
+  const line = async (t, f, fs, x, y, col) => { const EMS = 100, font = EMS + 'px ' + face(f); let pre = ''; for (const ch of seg(t)) { cx.font = font; const ax = cx.measureText(pre + ch).width - cx.measureText(ch).width; pre += ch; const g = await glyph(f, ch, col); if (!g) continue; const X = x + ax * fs / EMS;
+      if (g.im) o.push(`q ${xPdfN(g.w * fs)} 0 0 ${xPdfN(-g.h * fs)} ${xPdfN(X - g.l * fs)} ${xPdfN(y - g.up * fs + g.h * fs)} cm /${g.im} Do Q`); else o.push(`q ${Math.round(fs / 1000 * 1e5) / 1e5} 0 0 ${Math.round(fs / 1000 * 1e5) / 1e5} ${xPdfN(X)} ${xPdfN(y)} cm /${g.fm} Do Q`); } };
+  const width = (t, f, fs) => { cx.font = '100px ' + face(f); return cx.measureText(t).width * fs / 100; };
+  const rr = (x, y, w, h, r) => { if (!r) return `${xPdfN(x)} ${xPdfN(y)} ${xPdfN(w)} ${xPdfN(h)} re`; r = Math.min(r, w / 2, h / 2); const k = r * .4477; return xPathOps(`M${x + r} ${y} L${x + w - r} ${y} C${x + w - k} ${y} ${x + w} ${y + k} ${x + w} ${y + r} L${x + w} ${y + h - r} C${x + w} ${y + h - k} ${x + w - k} ${y + h} ${x + w - r} ${y + h} L${x + r} ${y + h} C${x + k} ${y + h} ${x} ${y + h - k} ${x} ${y + h - r} L${x} ${y + r} C${x} ${y + k} ${x + k} ${y} ${x + r} ${y} Z`); };
+  const ref = s => { const m = /url\(["']?#([^"')]+)/.exec(s || ''); return m ? svg.querySelector('[id="' + m[1].replace(/"/g, '') + '"]') : null; }, num = (n, a, d) => { const v = parseFloat(n.getAttribute(a)); return isNaN(v) ? d || 0 : v; };
+  const walk = async (n, S) => { const tag = n.tagName && n.tagName.toLowerCase(); if (!tag || /^(defs|symbol|mask|clippath|style|metadata|title|desc|foreignobject)$/.test(tag)) return; S = Object.assign({}, S); const at = k => n.getAttribute(k);
+    for (const k of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset', 'fill-rule', 'fill-opacity', 'stroke-opacity']) if (at(k) !== null) S[k] = at(k); if (at('opacity') !== null) S.op *= parseFloat(at('opacity'));
+    const svgRoot = n === svg; o.push('q'); if (at('transform')) o.push(mat(tr(at('transform'))));
+    const cp = ref(at('clip-path')); if (cp) { for (const r of cp.children) { if (r.tagName.toLowerCase() === 'rect') { const m = tr(r.getAttribute('transform')), w = num(r, 'width'), h = num(r, 'height'), x = num(r, 'x'), y = num(r, 'y'); if (Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6) o.push(rr(x * m[0] + m[4], y * m[3] + m[5], w * m[0], h * m[3], num(r, 'rx')) + ' W n'); } } }
+    const mk = ref(at('mask')); if (mk) for (const r of mk.children) { const f = (r.getAttribute('fill') || '').toLowerCase(); if (r.tagName.toLowerCase() === 'rect' && (f === '#000' || f === 'black' || f === '#000000')) o.push(`-100000 -100000 200000 200000 re ${rr(num(r, 'x'), num(r, 'y'), num(r, 'width'), num(r, 'height'))} W* n`); }
+    if (tag === 'path' || tag === 'rect' || tag === 'line' || tag === 'circle' || tag === 'ellipse') { let d = ''; if (tag === 'path') d = xPathOps(at('d') || ''); else if (tag === 'rect') d = rr(num(n, 'x'), num(n, 'y'), num(n, 'width'), num(n, 'height'), num(n, 'rx')); else if (tag === 'line') d = `${xPdfN(num(n, 'x1'))} ${xPdfN(num(n, 'y1'))} m ${xPdfN(num(n, 'x2'))} ${xPdfN(num(n, 'y2'))} l`; else { const x = num(n, 'cx'), y = num(n, 'cy'), rx = num(n, 'rx', num(n, 'r')), ry = num(n, 'ry', num(n, 'r')), k = .5523; d = xPathOps(`M${x + rx} ${y} C${x + rx} ${y + k * ry} ${x + k * rx} ${y + ry} ${x} ${y + ry} C${x - k * rx} ${y + ry} ${x - rx} ${y + k * ry} ${x - rx} ${y} C${x - rx} ${y - k * ry} ${x - k * rx} ${y - ry} ${x} ${y - ry} C${x + k * rx} ${y - ry} ${x + rx} ${y - k * ry} ${x + rx} ${y} Z`); }
+      const f = xPdfCol(S.fill === undefined ? '#000' : S.fill), s = xPdfCol(S.stroke), sw = S['stroke-width'] === undefined ? 1 : parseFloat(S['stroke-width']), eo = S['fill-rule'] === 'evenodd';
+      if (d && (f || (s && sw))) { o.push(`/${GS((f ? f[3] : 1) * S.op * (S['fill-opacity'] === undefined ? 1 : +S['fill-opacity']), (s ? s[3] : 1) * S.op * (S['stroke-opacity'] === undefined ? 1 : +S['stroke-opacity']))} gs`); if (f) o.push(rgb(f, 'rg')); const ss = s && sw; if (ss) { o.push(rgb(s, 'RG') + ' ' + xPdfN(sw) + ' w'); const da = (S['stroke-dasharray'] || '').match(/[\d.]+/g); o.push(da && da.some(v => +v > 0) ? `[${da.join(' ')}] ${xPdfN(parseFloat(S['stroke-dashoffset']) || 0)} d` : '[] 0 d'); }
+        o.push(d, f && ss ? (eo ? 'B*' : 'B') : f ? (eo ? 'f*' : 'f') : 'S'); } }
+    else if (tag === 'use' || tag === 'image') { const id = at('href') || at('xlink:href') || '', sy = tag === 'use' ? svg.querySelector('[id="' + id.slice(1).replace(/"/g, '') + '"] image') : n, hr = sy && (sy.getAttribute('href') || sy.getAttribute('xlink:href')); const nm = hr ? await image(hr) : null;
+      if (nm) { const w = num(n, 'width'), h = num(n, 'height'); o.push(`/${GS(S.op, S.op)} gs`, `${xPdfN(w)} 0 0 ${xPdfN(-h)} ${xPdfN(num(n, 'x'))} ${xPdfN(num(n, 'y') + h)} cm /${nm} Do`); } }
+    else if (tag === 'g' && n.firstElementChild && n.firstElementChild.tagName.toLowerCase() === 'text') { const T = Array.from(n.children), full = T.map(q => q.textContent).join('\n'), e = txt[ti] && txt[ti].text.replace(/\r\n?/g, '\n') === full ? txt[ti++] : null, q0 = T[0], col = q0.getAttribute('fill') || XINK, c = xPdfCol(col);
+      if (c) { const tz = q0.getAttribute('opacity'), op = S.op * (tz === null ? 1 : +tz) * (S['fill-opacity'] === undefined ? 1 : +S['fill-opacity']); o.push(`/${GS(c[3] * op, c[3] * op)} gs`, rgb(c, 'rg'));
+        for (let i = 0; i < T.length; i++) { const t = T[i].textContent, fs = e ? e.fontSize : parseFloat(T[i].getAttribute('font-size')), f = e ? fam[e.fontFamily] || 'Helvetica' : (T[i].getAttribute('font-family') || 'Helvetica').split(',')[0].replace(/["']/g, '').trim(), an = e ? { center: 'middle', right: 'end' }[e.textAlign] || 'start' : T[i].getAttribute('text-anchor') || 'start'; let x = e ? (an === 'middle' ? e.width / 2 : an === 'end' ? e.width : 0) : num(T[i], 'x'), y; if (!t) continue;
+          if (e) y = (i + 1) * e.fontSize * e.lineHeight - (e.height - e.baseline); else { cx.font = fs + 'px ' + face(f); y = num(T[i], 'y') + (cx.measureText(t).fontBoundingBoxAscent || fs * .85); }
+          const w = width(t, f, fs); x -= an === 'middle' ? w / 2 : an === 'end' ? w : 0; await line(t, f, fs, x, y, col); } } }
+    else for (const k of Array.from(n.children)) await walk(k, S);
+    o.push('Q'); };
+  const c = xPdfCol(bg) || [1, 1, 1, 1]; o.push(rgb(c, 'rg'), `0 0 ${xPdfN(PW)} ${xPdfN(PH)} re f`, `${u} 0 0 ${-u} 0 ${xPdfN(PH)} cm`, '1 J 1 j'); if (vb[0] || vb[1]) o.push(`1 0 0 1 ${xPdfN(-vb[0])} ${xPdfN(-vb[1])} cm`);
+  for (const k of Array.from(svg.children)) await walk(k, { op: 1 });
+  const cs = await stream('', new TextEncoder().encode(o.join('\n'))), name = (((xIdx || []).find(x => x.id === xBoard) || {}).name || 'Tabuľa').trim(), d = new Date(), z = v => String(v).padStart(2, '0'), hex = 'FEFF' + Array.from({ length: name.length }, (_, i) => name.charCodeAt(i).toString(16).padStart(4, '0')).join('').toUpperCase();
+  const info = add(`/Title <${hex}> /Producer (JS Mentor) /CreationDate (D:${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())})`);
+  objs[1] = { dict: '/Type /Catalog /Pages 2 0 R /ViewerPreferences << /FitWindow true /DisplayDocTitle true >> /OpenAction [3 0 R /Fit]' }; objs[2] = { dict: '/Type /Pages /Count 1 /Kids [3 0 R]' };
+  objs[3] = { dict: `/Type /Page /Parent 2 0 R /MediaBox [0 0 ${xPdfN(PW)} ${xPdfN(PH)}] /Contents ${cs} 0 R /Group << /S /Transparency /CS /DeviceRGB >> /Resources << /ExtGState << ${[...gs.values()].map(q => `/${q[0]} << /Type /ExtGState /ca ${q[1]} /CA ${q[2]} >>`).join(' ')} >> /XObject << ${[...xo.values()].filter(q => q[1]).map(q => `/${q[0]} ${q[1]} 0 R`).join(' ')} >> >>` };
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0; const put = v => { const q = typeof v === 'string' ? enc.encode(v) : v; parts.push(q); len += q.length; }; parts.push(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 53, 10, 37, 226, 227, 207, 211, 10])); len += 15;
+  for (let i = 1; i < objs.length; i++) { off[i] = len; const q = objs[i]; put(i + ' 0 obj\n<< ' + q.dict + (q.data ? ' /Length ' + q.data.length : '') + ' >>\n'); if (q.data) { put('stream\n'); put(q.data); put('\nendstream\n'); } put('endobj\n'); }
+  const xr = len; put('xref\n0 ' + objs.length + '\n0000000000 65535 f \n'); for (let i = 1; i < objs.length; i++) put(String(off[i]).padStart(10, '0') + ' 00000 n \n'); put(`trailer\n<< /Size ${objs.length} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return { blob: new Blob(parts, { type: 'application/pdf' }), name, w: VW, h: VH };
+}
+async function xBoardPdf() {
+  if (!xApi) return; if (!xApi.getSceneElements().length) return toast('Tabuľa je zatiaľ prázdna'); toast('Pripravujem PDF…');
+  let r; try { r = await xVecPdf(); } catch (e) { console.error(e); return toast('PDF sa nepodarilo pripraviť'); } if (!r) return toast('Tabuľa je zatiaľ prázdna');
+  xPdfSave(r); toast('PDF tabule stiahnuté');
 }
 
 /* ---- stavebnica: karty, šípky, rámy (šablóny a import) ---- */
