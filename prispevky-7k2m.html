@@ -325,6 +325,20 @@ body .excalidraw, body .excalidraw.theme--dark { --color-primary: #3f2e24; --col
 .xsafe { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 15px 18px; border-radius: 14px; border: 1px solid var(--bd); background: var(--sf2); } .xsafe[hidden] { display: none; }
 .xsafe b { font-size: 14px; font-weight: 700; width: 100%; } .xsafe p { flex: 1 1 320px; font-size: 13.5px; line-height: 1.5; color: var(--mu); margin: 0; } .xsafe em { font-style: normal; width: 100%; font-size: 13.5px; font-weight: 600; color: #e8a08f; padding-bottom: 4px; } .xsafe.ok b { color: #a9c9a4; } .xsafe.warn { border-color: rgba(232,194,113,.45); } .xsafe .btn:disabled { opacity: .5; }
 
+/* sekcie: obrys vybranej sekcie, úchyt na veľkosť, náhľad kreslenia, kurzor nad nadpisom, vlastná farba */
+.x-secsel { position: absolute; z-index: 4; border: 2px solid #c9992f; border-radius: 20px; pointer-events: none; box-shadow: 0 0 0 5px rgba(201,153,47,.13); }
+.x-sech { position: absolute; z-index: 6; width: 18px; height: 18px; margin: -9px 0 0 -9px; background: #fffdf9; border: 2px solid #c9992f; border-radius: 6px; cursor: nwse-resize; touch-action: none; box-shadow: 0 1px 4px rgba(40,28,20,.18); }
+.x-sech:hover { background: #f6ecdf; }
+.x-secg { position: absolute; z-index: 4; border: 2px dashed #c9992f; border-radius: 18px; background: rgba(217,177,92,.07); pointer-events: none; }
+.xb.secgrab .excalidraw canvas { cursor: grab !important; } .xb.secdrag, .xb.secdrag .excalidraw canvas { cursor: grabbing !important; }
+.xb.mob .x-secsel, .xb.mob .x-sech, .xb.mob .x-secg, .xb.cl .x-sech, .xb.cl .x-secsel { display: none !important; }
+.x-style u.c { border-radius: 6px; background: #fffdf9; box-shadow: inset 0 0 0 1.5px rgba(63,46,36,.42); position: relative; }
+.x-style u.c::before, .x-style u.c::after { content: ''; position: absolute; left: 50%; top: 50%; background: #3f2e24; border-radius: 1px; transform: translate(-50%, -50%); }
+.x-style u.c::before { width: 10px; height: 1.8px; } .x-style u.c::after { width: 1.8px; height: 10px; }
+.x-style b.sn { min-width: 24px; text-align: center; font: 600 14.5px "Matter", system-ui, sans-serif; color: #3f2e24; padding-top: 1px; }
+.x-style.low { top: 70px; }
+.x-style button:disabled { opacity: .3; pointer-events: none; }
+
 .tab { display: none; }
 @media (max-width: 1100px) { .ch4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two, .igw, .det { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 820px) {
@@ -675,9 +689,9 @@ const XI = { select: '<path d="M5 3l14 7.5-6.2 1.9-2.3 6.1z"/>', hand: '<path d=
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 1.8M12 17h.01"/>', grid: '<path d="M4 9h16M4 15h16M9 4v16M15 4v16"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
   euro: '<path d="M18 6.6A7 7 0 1 0 18 17.4"/><path d="M4 10.4h9M4 13.6h8"/>', laser: '<path d="M4 20l6.5-6.5"/><circle cx="14" cy="10" r="2.6"/><path d="M14 3.5v1.8M14 14.7v1.8M7.5 10h1.8M18.7 10h1.8M9.4 5.4l1.3 1.3M17.3 13.3l1.3 1.3M18.6 5.4l-1.3 1.3"/>',
-  marker: '<path d="M8.5 13.5l7-8.5 3.5 3.5-8.5 7z"/><path d="M8.5 13.5L6 17l1.5 1.5h3l1-1"/><path d="M4 21h16"/>', logo: '<path d="M12 3l8.5 6.2-3.2 10H6.700l-3.2-10z"/>', hand2: '<path d="M4 17c3-6 5-9 7-9s1 6 3 6 2-4 6-7"/>', screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14a4 4 0 0 0 7 0"/><path d="M9 10h.010M15 10h.010"/>', fwd: '<path d="M9 5l7 7-7 7"/>', magic: '<path d="M4.500 19.500L15 9"/><path d="M13.500 7.500l3 3"/><path d="M19 3.500v3M17.500 5h3M7 4.500v2M6 5.500h2M19.500 14v2M18.500 15h2"/>' };
+  marker: '<path d="M8.5 13.5l7-8.5 3.5 3.5-8.5 7z"/><path d="M8.5 13.5L6 17l1.5 1.5h3l1-1"/><path d="M4 21h16"/>', logo: '<path d="M12 3l8.5 6.2-3.2 10H6.700l-3.2-10z"/>', hand2: '<path d="M4 17c3-6 5-9 7-9s1 6 3 6 2-4 6-7"/>', screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14a4 4 0 0 0 7 0"/><path d="M9 10h.010M15 10h.010"/>', fwd: '<path d="M9 5l7 7-7 7"/>', sek: '<rect x="3.500" y="8.500" width="17" height="12" rx="2.500"/><circle cx="6.200" cy="4.400" r="1.900"/><path d="M10 4.400h9.500"/>', pod: '<rect x="2.500" y="4.500" width="19" height="15" rx="3"/><rect x="6.500" y="8.500" width="5" height="7" rx="1"/><path d="M14.500 10h3M14.500 14h3"/>', route: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7.500 6h5v12h4" stroke-dasharray="2.200 2.600"/>', fitbox: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="8" y="8" width="8" height="8" rx="1.500"/>', hash: '<path d="M10 4L8 20M16 4l-2 16M5 9h15M4 15h15"/>', 'bd-line': '<rect x="4" y="4" width="16" height="16" rx="3.500"/>', 'bd-dash': '<rect x="4" y="4" width="16" height="16" rx="3.500" stroke-dasharray="3 2.600"/>', 'bd-none': '<rect x="4" y="4" width="16" height="16" rx="3.500" class="f" opacity=".3"/>', magic: '<path d="M4.500 19.500L15 9"/><path d="M13.500 7.500l3 3"/><path d="M19 3.500v3M17.500 5h3M7 4.500v2M6 5.500h2M19.500 14v2M18.500 15h2"/>' };
 const xi = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${XI[k]}</svg>`;
-const XT = [['selection', 'select', 'Výber', 'V'], ['hand', 'hand', 'Posúvať plochu', 'H'], 0, ['sticky', 'sticky', 'Lístok', 'N'], ['text', 'text', 'Text', 'T'], ['shapes', 'shapes', 'Tvary', ''], ['arrow', 'arrow', 'Šípka', 'A'], ['freedraw', 'pen', 'Pero', 'P'], ['frame', 'frame', 'Rám', 'F'], ['image', 'image', 'Obrázok', '9'], ['eraser', 'eraser', 'Guma', 'E'], ['laser', 'laser', 'Laser na ukazovanie', 'K']];
+const XT = [['selection', 'select', 'Výber', 'V'], ['hand', 'hand', 'Posúvať plochu', 'H'], 0, ['sticky', 'sticky', 'Lístok', 'N'], ['text', 'text', 'Text', 'T'], ['shapes', 'shapes', 'Tvary', ''], ['arrow', 'arrow', 'Šípka', 'A'], ['freedraw', 'pen', 'Pero', 'P'], ['frame', 'frame', 'Rám', 'F'], ['sek', 'sek', 'Sekcia s číslom a nadpisom', 'S'], ['image', 'image', 'Obrázok', '9'], ['eraser', 'eraser', 'Guma', 'E'], ['laser', 'laser', 'Laser na ukazovanie', 'K']];
 const XSH = [['rectangle', 'rect', 'Obdĺžnik  R'], ['ellipse', 'ellipse', 'Elipsa  O'], ['diamond', 'diamond', 'Kosoštvorec  D'], ['line', 'line', 'Čiara  L']];
 const XTPL = [['blank', 'Prázdna tabuľa', '<rect x="62" y="34" width="36" height="22" rx="4" fill="none" stroke="#c9bba9" stroke-dasharray="4 4"/><path d="M80 40v10M75 45h10" stroke="#c9bba9" stroke-width="1.6" stroke-linecap="round"/>'],
   ['plan', 'Plán pre klienta', '<path d="M22 64h118" stroke="#8a7968" stroke-width="1.8" stroke-dasharray="1 5.500" stroke-linecap="round"/>' + [[30, 10, '#e6d3b3'], [62, 18, '#e6d3b3'], [96, 28, '#d9b15c'], [130, 42, '#3f2e24']].map(([x, h, c], j) => `<rect x="${x - 9}" y="${52 - h}" width="18" height="${h}" rx="2" fill="${c}"/><circle cx="${x}" cy="64" r="${j === 3 ? 5.500 : 3.500}" fill="${j === 3 ? '#d9b15c' : '#3f2e24'}" stroke="#3f2e24" stroke-width="${j === 3 ? 1.400 : 0}"/>`).join('')],
@@ -690,7 +704,7 @@ const XTPL = [['blank', 'Prázdna tabuľa', '<rect x="62" y="34" width="36" heig
 let xLoad = null, xRoot = null, xApi = null, xBoard = null, xIdx = null, xSaveT = null, xLast = '', xPend = null, xMode = null, xCol = XCOLS[0][0], xTool = 'selection', xMiniT = null, xRaf = 0, xSaved = null, xThumbAt = 0, xThumbDirty = false, xZoomTxt = '', xView = null, xLive = false, xInk = XINK, xFin = false, xFb = null, xFixId = '', xPrev = null, xBuf = null, xDrawId = null, xDrawMouse = false, xPt = null, xWr = 0, xWrBack = false, xCl = false, xIco = false, xStep = -1, xFr = null, xViewRun = 0;
 let xIkSet = (() => { try { return localStorage.getItem('pp-xikset') === '3d' ? '3d' : 'k'; } catch (e) { return 'k'; } })();
 let xAssist = (() => { try { return localStorage.getItem('pp-xassist') !== '0'; } catch (e) { return true; } })();
-let xPen = (() => { try { const p = JSON.parse(localStorage.getItem('pp-xpen')); if (p && XINKS.some(i => i[0] === p.c) && [1, 2, 4].includes(p.w)) return { c: p.c, w: p.w, hl: false }; } catch (e) {} return { c: XINK, w: 2, hl: false }; })();
+let xPen = (() => { try { const p = JSON.parse(localStorage.getItem('pp-xpen')); if (p && /^#[0-9a-f]{6}$/i.test(p.c || '') && [1, 2, 4].includes(p.w)) return { c: p.c, w: p.w, hl: false }; } catch (e) {} return { c: XINK, w: 2, hl: false }; })();
 let xRough = (() => { try { return localStorage.getItem('pp-xrough') !== '0'; } catch (e) { return true; } })();   // true = ceruzka (šrafy, rukopis), false = čistý štýl
 const xFbMem = (() => { try { const m = JSON.parse(localStorage.getItem('pp-xfb')); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } })();
 let xMini = (() => { try { return localStorage.getItem('pp-xmini') !== '0'; } catch (e) { return true; } })();
@@ -806,7 +820,7 @@ function vBoard() {
   const tb = `<button class="fin" data-a="x-fin" data-tip="Finančné bloky   B" aria-label="Finančné bloky">${xi('euro')}</button><button data-a="x-ico" data-tip="Obrázky   I" aria-label="Obrázky">${xi('smile')}</button><i class="sep"></i>` + XT.map(t => t ? `<button data-a="x-tool" data-k="${t[0]}" data-tip="${t[2]}${t[3] ? '   ' + t[3] : ''}" aria-label="${t[2]}">${xi(t[1])}</button>` : '<i class="sep"></i>').join('');
   return `<div class="xb" id="xb">
     <div id="bw"><div id="board"><div class="ld">Načítavam tabuľu…</div></div></div>
-    <div class="x-empty" id="xempty" hidden><div><b>Čistá tabuľa</b><p><kbd>P</kbd> pero v tvojich farbách &nbsp; <kbd>N</kbd> lístok &nbsp; <kbd>T</kbd> text &nbsp; <kbd>R</kbd> tvar<br><kbd>B</kbd> finančné bloky: hypotéka, rast majetku, renta z čísel.<br>Vyber tvar a stlač <kbd>Tab</kbd>: pridá sa prepojená bublina. <kbd>C</kbd> zapne režim pre klienta.</p></div></div>
+    <div class="x-empty" id="xempty" hidden><div><b>Čistá tabuľa</b><p><kbd>P</kbd> pero v tvojich farbách &nbsp; <kbd>N</kbd> lístok &nbsp; <kbd>T</kbd> text &nbsp; <kbd>R</kbd> tvar &nbsp; <kbd>S</kbd> sekcia<br><kbd>B</kbd> finančné bloky: hypotéka, rast majetku, renta z čísel.<br>Vyber tvar a stlač <kbd>Tab</kbd>: pridá sa prepojená bublina. <kbd>C</kbd> zapne režim pre klienta.</p></div></div>
     <div class="xp x-tl t"><button data-a="x-back" data-tip="Späť na tabule" aria-label="Späť na tabule">${xi('back')}</button><i class="sep"></i><input id="xname" data-i="x-name" maxlength="80" aria-label="Názov tabule" placeholder="Názov tabule" spellcheck="false" autocomplete="off"><button class="mo" data-a="x-stick">+ Lístok</button><button data-a="x-menu" data-tip="Viac" aria-label="Viac možností">${xi('dots')}</button></div>
     <div class="xp x-menu" id="xmenu" hidden></div>
     <div class="xp x-tools v" id="xtools">${tb}</div>
@@ -819,7 +833,7 @@ function vBoard() {
     <div class="xp x-tr t"><span id="xstat">Uložené</span><button data-a="x-client" data-tip="Režim pre klienta   C" aria-label="Režim pre klienta">${xi('screen')}</button><button class="pdf" data-a="x-bpdf" data-tip="Stiahnuť tabuľu ako PDF" aria-label="Stiahnuť tabuľu ako PDF">${xi('down')}PDF</button></div>
     <div class="xp x-zoom"><button data-a="x-mini" data-tip="Mapa tabule" aria-label="Mapa tabule" class="${xMini ? 'on' : ''}">${xi('map')}</button><button data-a="x-fit" data-tip="Zobraziť všetko" aria-label="Zobraziť všetko">${xi('fit')}</button><i class="sep"></i><button data-a="x-zout" data-tip="Oddialiť" aria-label="Oddialiť">${xi('minus')}</button><button class="pct" id="xpct" data-a="x-z100" data-tip="Nastaviť 100 %" aria-label="Nastaviť priblíženie na 100 %">100 %</button><button data-a="x-zin" data-tip="Priblížiť" aria-label="Priblížiť">${xi('plus')}</button><i class="sep"></i><button data-a="x-help" data-tip="Klávesové skratky" aria-label="Klávesové skratky">${xi('help')}</button></div>
     <div class="xp x-client" id="xclient" hidden></div><div class="x-glow" id="xglow" hidden></div>
-    <div class="x-hint" id="xhint" hidden></div><div class="x-ghost" id="xghost" hidden></div>
+    <div class="x-hint" id="xhint" hidden></div><div class="x-ghost" id="xghost" hidden></div><div class="x-secg" id="xsecg" hidden></div><div class="x-secsel" id="xsecsel" hidden></div><div class="x-sech" id="xsech" data-tip="Zmeniť veľkosť sekcie" hidden></div>
   </div>`;
 }
 const xMob = () => { const b = $('xb'); if (b) b.classList.toggle('mob', innerWidth < 730 || (innerHeight < 500 && innerWidth < 1000)); };
@@ -834,7 +848,7 @@ async function mountBoard() {
   const data = await idb.get('b:' + want).catch(() => null); if (data && data.elements) { const fp = xIkFill(data.elements, data.files), got = await Promise.race([fp, new Promise(ok => setTimeout(() => ok(null), 6000))]); data.files = got || data.files || {}; if (!got) fp.then(F => { if (xApi && xBoard === want) { const H = xApi.getFiles(), add = Object.values(F).filter(f => !H[f.id]); if (add.length) xApi.addFiles(add); } }).catch(() => {}); }
   if ($('board') !== el || R.v !== 'tabula' || R.a !== want || xRoot) return;
   const has = !!(data && data.elements && data.elements.length), v = data && !data.fit && data.view;
-  xBoard = want; xLast = ''; xPend = null; xMode = null; xApi = null; xTool = 'selection'; xZoomTxt = ''; xView = v || null; xLive = has; xInk = XINK; xFin = false; xFb = null; xFixId = ''; xPrev = null; xDrawId = null; xWr = 0; xWrBack = false; xBuf = null; xCl = false; xIco = false; xStep = -1; xFr = null;
+  xBoard = want; xLast = ''; xPend = null; xMode = null; xApi = null; xTool = 'selection'; xZoomTxt = ''; xView = v || null; xLive = has; xInk = XINK; xFin = false; xFb = null; xFixId = ''; xPrev = null; xDrawId = null; xWr = 0; xWrBack = false; xBuf = null; xCl = false; xIco = false; xStep = -1; xFr = null; xSec = null; xSecDrag = null; xSecRz = null; xSecBand = null; xSecRt = ''; xSecC = { sig: null, L: [] };
   xSaved = has ? { id: want, elements: data.elements, files: data.files || {}, bg: data.bg } : null; xThumbDirty = has && !b.thumb;
   void xSafeInit(); $('xname').value = b.name || ''; xNameFit(); $('xempty').hidden = has; el.innerHTML = '';
   xRoot = ReactDOM.createRoot(el);
@@ -848,14 +862,17 @@ async function mountBoard() {
 }
 function xBind() {
   const bw = $('bw'), nm = $('xname'), mc = $('xminic');
-  bw.addEventListener('pointerdown', e => { if (!xMode || !xApi || e.button !== 0 || e.target.closest('.layer-ui__wrapper, .excalidraw-contextMenuContainer, .excalidraw-textEditorContainer')) return;
+  bw.addEventListener('pointerdown', e => { if (xSecDown(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  bw.addEventListener('dblclick', e => { if (xSecDbl(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  xSecRzBind();
+  bw.addEventListener('pointerdown', e => { if (!xMode || xMode === 'sek' || !xApi || e.button !== 0 || e.target.closest('.layer-ui__wrapper, .excalidraw-contextMenuContainer, .excalidraw-textEditorContainer')) return;
     e.preventDefault(); e.stopPropagation(); const p = window.ExcalidrawLib.viewportCoordsToSceneCoords({ clientX: e.clientX, clientY: e.clientY }, xApi.getAppState());
     xPlace(p.x, p.y, !e.shiftKey); if (!e.shiftKey) { xMode = null; xGhost(false); xToolbar(); xHintUpd(); } }, true);
-  bw.addEventListener('pointermove', e => { xPt = { x: e.clientX, y: e.clientY }; if (xMode) xGhost(true, e); if (xCl) { const g = $('xglow'); if (g) { g.hidden = false; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; } } }, true);
+  bw.addEventListener('pointermove', e => { xPt = { x: e.clientX, y: e.clientY }; if (xMode === 'sek') xSecGhost(); else if (xMode) xGhost(true, e); xSecHover(e); if (xCl) { const g = $('xglow'); if (g) { g.hidden = false; g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; } } }, true);
   bw.addEventListener('pointerdown', e => { if (!xCl || !e.isTrusted || e.button !== 0 || xTool === 'freedraw' || xTool === 'eraser' || !e.target.closest || !e.target.closest('canvas')) return; const r = document.createElement('i'); r.className = 'x-ring'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; $('xb').appendChild(r); setTimeout(() => r.remove(), 620); }, true);
   bw.addEventListener('pointerdown', e => { if (!e.isTrusted) return; xDrawMouse = false; if (!xApi || xMode || xTool !== 'freedraw' || e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest || !e.target.closest('canvas')) return;
     e.stopPropagation(); xDrawMouse = true; e.target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, pointerId: e.pointerId, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, pressure: .501, width: 1, height: 1, view: window, shiftKey: e.shiftKey, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey })); }, true);
-  bw.addEventListener('pointerleave', () => { xGhost(false); const g = $('xglow'); if (g) g.hidden = true; });
+  bw.addEventListener('pointerleave', () => { xGhost(false); const sg = $('xsecg'); if (sg && !xSecBand) sg.hidden = true; $('xb').classList.remove('secgrab'); const g = $('xglow'); if (g) g.hidden = true; });
   nm.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') nm.blur(); });
   nm.addEventListener('blur', () => { if (!nm.value.trim()) { const b = xIdx && xIdx.find(x => x.id === xBoard); nm.value = 'Bez názvu'; if (b) { b.name = nm.value; xPutIdx().catch(() => {}); } xNameFit(); } });
   const nav = e => { if (!xApi || !xMiniT || !(e.buttons & 1)) return; e.preventDefault(); const r = mc.getBoundingClientRect(), st = xApi.getAppState(), z = st.zoom.value;
@@ -868,13 +885,13 @@ function xBind() {
   fin.addEventListener('keydown', e => { e.stopPropagation(); const el = e.target; if (e.key === 'Enter' && el.dataset && el.dataset.p && el.type !== 'checkbox') { e.preventDefault(); if (!el.dataset.t) { xFb.p[el.dataset.p] = fld(el.dataset.p, el.value); el.value = xNumFmt(xFb.p[el.dataset.p]); } xFinSum(); xFinGo(); } });
 }
 function xChange(id, els, st, files) {
-  const t = st.activeTool && st.activeTool.type; if (t !== xTool) { const was = xTool; xTool = t; if (t !== 'selection' && xMode) { xMode = null; xGhost(false); } xToolbar(); if (t === 'freedraw') { xPrev = { w: st.currentItemStrokeWidth, o: st.currentItemOpacity, bg: st.currentItemBackgroundColor }; Promise.resolve().then(xPenApply); } else if (was === 'freedraw') Promise.resolve().then(xPenOff); if (xWr === 1 && was === 'text' && t !== 'text' && !st.editingElement) { xWr = 0; xBuf = null; Promise.resolve().then(xWriteEnd); } }
+  const t = st.activeTool && st.activeTool.type; if (t !== xTool) { const was = xTool; xTool = t; if (t !== 'selection' && xMode) { xMode = null; xGhost(false); xSecGhost(); } if (t !== 'selection' && xSec) xSec = null; xToolbar(); if (t === 'freedraw') { xPrev = { w: st.currentItemStrokeWidth, o: st.currentItemOpacity, bg: st.currentItemBackgroundColor }; Promise.resolve().then(xPenApply); } else if (was === 'freedraw') Promise.resolve().then(xPenOff); if (xWr === 1 && was === 'text' && t !== 'text' && !st.editingElement) { xWr = 0; xBuf = null; Promise.resolve().then(xWriteEnd); } }
   xTextFix(st, els);
   const dg = st.draggingElement; if (dg && dg.type === 'freedraw') xDrawId = dg.id; else if (xDrawId) { const did = xDrawId; xDrawId = null; if (xDrawMouse) Promise.resolve().then(() => xStrokeDone(did)); }
   if (xWr) { if (st.editingElement) xWr = 2; else if (xWr === 2) { xWr = 0; setTimeout(xWriteEnd, 90); } }
   const z = Math.round(st.zoom.value * 100) + ' %'; if (z !== xZoomTxt) { xZoomTxt = z; const p = $('xpct'); if (p) p.textContent = z; }
   xView = { x: st.scrollX, y: st.scrollY, z: st.zoom.value };
-  if (!xRaf) xRaf = requestAnimationFrame(() => { xRaf = 0; xMiniDraw(); xHintUpd(); xStyleUpd(); xClientBar(); });
+  if (!xRaf) xRaf = requestAnimationFrame(() => { xRaf = 0; xSecWatch(); xMiniDraw(); xHintUpd(); xStyleUpd(); xClientBar(); xSecUi(); });
   const sig = els.length + ':' + els.reduce((a, e) => a + e.version, 0) + ':' + Object.keys(files || {}).length + ':' + st.viewBackgroundColor + ':' + (st.gridSize || 0);
   if (sig === xLast) return; const first = !xLast; xLast = sig;
   const live = els.some(e => !e.isDeleted); if (live !== xLive || first) { xLive = live; const em = $('xempty'); if (em) em.hidden = live; }
@@ -908,10 +925,10 @@ async function xThumbsMissing() {
 }
 window.addEventListener('pagehide', () => xFlush(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) xFlush(true); });
-window.addEventListener('resize', xMob);
+window.addEventListener('resize', () => { xMob(); xStyleFit(); xSecUi(); });
 
 /* ---- nástroje ---- */
-function xToolbar() { const tb = $('xtools'); if (!tb) return; const cur = xMode ? 'sticky' : ['rectangle', 'ellipse', 'diamond', 'line'].includes(xTool) ? 'shapes' : xTool; tb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === cur)); }
+function xToolbar() { const tb = $('xtools'); if (!tb) return; const cur = xMode === 'sek' ? 'sek' : xMode ? 'sticky' : ['rectangle', 'ellipse', 'diamond', 'line'].includes(xTool) ? 'shapes' : xTool; tb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === cur)); }
 function xFly(kind) {
   const f = $('xfly'), tb = $('xtools'), btn = tb.querySelector(`[data-k="${kind}"]`); f.dataset.k = kind; f.style.top = (tb.offsetTop + btn.offsetTop - 5) + 'px';
   f.innerHTML = kind === 'sticky' ? XCOLS.map(([c, n]) => `<button data-a="x-col" data-k="${c}" class="${c === xCol ? 'on' : ''}" data-tip="${n} lístok" aria-label="${n} lístok"><u style="background:${c}"></u></button>`).join('')
@@ -921,6 +938,7 @@ function xFly(kind) {
 function xPick(k) {
   if (!xApi) return; const f = $('xfly');
   if (k === 'shapes') { if (f.hidden || f.dataset.k !== 'shapes') xFly('shapes'); else f.hidden = true; return; }
+  if (k === 'sek') { xClose(); return xSekKey(); }
   xClose();
   if (k === 'sticky') { xMode = 'sticky'; xApi.setActiveTool({ type: 'selection' }); if (!$('xb').classList.contains('mob')) xFly('sticky'); }
   else { xMode = null; xGhost(false); xApi.setActiveTool({ type: k }); }
@@ -945,7 +963,7 @@ function xChild() {
   const st = xApi.getAppState(); if (st.editingElement || st.draggingElement) return false;
   const all = xApi.getSceneElements(), ids = Object.keys(st.selectedElementIds || {}).filter(k => st.selectedElementIds[k]); if (ids.length !== 1) return false;
   let p = all.find(e => e.id === ids[0]); if (p && p.type === 'text' && p.containerId) p = all.find(e => e.id === p.containerId);
-  if (!p || !['rectangle', 'ellipse', 'diamond'].includes(p.type)) return false;
+  if (!p || !['rectangle', 'ellipse', 'diamond'].includes(p.type) || xSR(p)) return false;
   const kids = all.filter(e => e.type === 'arrow' && e.startBinding && e.startBinding.elementId === p.id && e.endBinding).map(a => all.find(e => e.id === a.endBinding.elementId)).filter(k => k && k.x >= p.x + p.width);
   const w = Math.min(Math.max(p.width, 150), 280), h = Math.min(Math.max(p.height, 60), 220);
   const x = kids.length ? Math.min.apply(null, kids.map(k => k.x)) : p.x + p.width + 110, y = kids.length ? Math.max.apply(null, kids.map(k => k.y + k.height)) + 26 : p.y + p.height / 2 - h / 2;
@@ -960,11 +978,13 @@ function xChild() {
 function xHintUpd() {
   const h = $('xhint'); if (!h) return; let t = '';
   if (xMode === 'sticky') t = 'Klikni na plochu, kam chceš lístok. <kbd>Shift</kbd> pridáva ďalšie, <kbd>Esc</kbd> ruší.';
+  else if (xMode === 'sek') t = 'Ťahaj na ploche, kde má byť sekcia, alebo klikni. Ak najprv označíš bloky, <kbd>S</kbd> ich obalí sekciou. <kbd>Esc</kbd> ruší.';
+  else if (xSec && xApi && !xApi.getAppState().editingElement) t = 'Ťahaj za nadpis: ide celá sekcia aj s obsahom. Dvojklik na nadpis ho prepíše, roh vpravo dole mení veľkosť.';
   else if (xTool === 'freedraw') t = 'Farby pera: <kbd>1</kbd> hnedá <kbd>2</kbd> zlatá <kbd>3</kbd> červená <kbd>4</kbd> zelená. <kbd>Enter</kbd> píše klávesnicou pri kurzore.';
   else if (xWr) t = 'Píš klávesnicou. <kbd>Esc</kbd> ukončí písanie' + (xWrBack ? ' a vráti pero.' : '.');
   else if (xTool === 'laser') t = 'Laser: ťahaj po ploche, stopa sama zmizne. <kbd>V</kbd> vráti výber.';
   else if (xApi) { const st = xApi.getAppState(), ids = Object.keys(st.selectedElementIds || {}).filter(k => st.selectedElementIds[k]);
-    if (ids.length === 1 && !st.editingElement && !st.draggingElement) { const e = xApi.getSceneElements().find(x => x.id === ids[0]); if (e && ['rectangle', 'ellipse', 'diamond'].includes(e.type)) t = '<kbd>Tab</kbd> pridá prepojenú bublinu, <kbd>Enter</kbd> píše do tvaru'; } }
+    if (ids.length === 1 && !st.editingElement && !st.draggingElement) { const e = xApi.getSceneElements().find(x => x.id === ids[0]); if (e && xSR(e) === 'card') t = 'Podklad leží pod obsahom. Farbu a okraj zmeníš hore, „Pridať nadpis“ z neho spraví sekciu.'; else if (e && ['rectangle', 'ellipse', 'diamond'].includes(e.type)) t = '<kbd>Tab</kbd> pridá prepojenú bublinu, <kbd>Enter</kbd> píše do tvaru'; } }
   if (h.dataset.t !== t) { h.dataset.t = t; h.innerHTML = t; h.hidden = !t; }
 }
 function xMiniDraw() {
@@ -974,7 +994,7 @@ function xMiniDraw() {
   const W = 200, H = 130, dpr = Math.min(2, devicePixelRatio || 1), pad = 8, k = Math.min((W - 2 * pad) / (b[2] - b[0]), (H - 2 * pad) / (b[3] - b[1]));
   const ox = (W - (b[2] - b[0]) * k) / 2 - b[0] * k, oy = (H - (b[3] - b[1]) * k) / 2 - b[1] * k; xMiniT = { k, ox, oy };
   if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; } const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  for (const e of els) { if (e.type === 'text' && e.containerId) continue; const x = e.x * k + ox, y = e.y * k + oy, w = Math.max(1.5, e.width * k), h = Math.max(1.5, e.height * k), bg = e.backgroundColor && e.backgroundColor !== 'transparent' ? e.backgroundColor : '';
+  for (const e of els) { if ((e.type === 'text' && e.containerId) || xSR(e) === 'route') continue; const x = e.x * k + ox, y = e.y * k + oy, w = Math.max(1.5, e.width * k), h = Math.max(1.5, e.height * k), bg = e.backgroundColor && e.backgroundColor !== 'transparent' ? e.backgroundColor : '';
     if (e.type === 'arrow' || e.type === 'line' || e.type === 'freedraw') { const q = e.points && e.points[e.points.length - 1]; if (!q) continue; c.strokeStyle = 'rgba(63,46,36,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + q[0] * k, y + q[1] * k); c.stroke(); }
     else if (e.type === 'frame') { c.strokeStyle = 'rgba(63,46,36,.3)'; c.lineWidth = 1; c.strokeRect(x, y, w, h); }
     else { c.fillStyle = bg || (e.type === 'text' || e.type === 'image' ? 'rgba(63,46,36,.35)' : 'rgba(63,46,36,.12)'); c.fillRect(x, y, w, h); } }
@@ -982,7 +1002,7 @@ function xMiniDraw() {
 }
 function xMenu() {
   const m = $('xmenu'); if (!m.hidden) { m.hidden = true; return; } xClose(); const g = xApi && xApi.getAppState().gridSize;
-  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-ico">${xi('smile')}Obrázky</button><button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-bpdf">${xi('file')}PDF celej tabule</button><button data-a="x-cpdf">${xi('file')}PDF po stranách (krok = strana)</button><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Štýl: ${xRough ? 'ceruzka' : 'čistý'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
+  m.innerHTML = `<button data-a="x-fin">${xi('euro')}Finančné bloky</button>${xSelFb() ? `<button data-a="x-fedit">${xi('pen')}Upraviť čísla bloku</button>` : ''}<button data-a="x-ico">${xi('smile')}Obrázky</button><button data-a="x-sek">${xi('sek')}Sekcia s číslom a nadpisom</button><button data-a="x-client">${xi('screen')}Režim pre klienta</button><i class="sep"></i><button data-a="x-bpdf">${xi('file')}PDF celej tabule</button><button data-a="x-cpdf">${xi('file')}PDF po stranách (krok = strana)</button><button data-a="x-cpng">${xi('down')}Obrázok pre klienta (s logom)</button><button data-a="x-png">${xi('image')}Obrázok s nastaveniami</button><button data-a="x-json">${xi('file')}Stiahnuť zálohu tabule</button><button data-a="x-dup">${xi('copy')}Duplikovať tabuľu</button><i class="sep"></i><button data-a="x-grid">${xi('grid')}Mriežka: ${g ? 'zapnutá' : 'vypnutá'}</button><button data-a="x-rough">${xi('hand2')}Štýl: ${xRough ? 'ceruzka' : 'čistý'}</button><i class="sep"></i><button class="dng" data-a="x-del">${xi('trash')}Zmazať tabuľu</button>`; m.hidden = false;
 }
 function xAct(a, b, e) {
   if (b.blur && b.closest && b.closest('.xb')) b.blur();
@@ -1002,6 +1022,18 @@ function xAct(a, b, e) {
   if (a === 'x-fgo') return xFinGo();
   if (a === 'x-fedit') { xClose(); const f = xSelFb(); if (!f) return; xFin = true; xFb = { k: f.k, p: Object.assign(xFbDef(f.k), f.k === 'byt' && f.p.hyp === undefined ? { hyp: 0 } : {}, f.p), edit: f.gid }; return xFinDraw(); }
   if (a === 'x-ink') return xInkSet(k);
+  if (a === 'x-sek') { xClose(); return xSekKey(); }
+  if (a === 'x-pod') return xSekKey(true);
+  if (a === 'x-cust') return xCustOpen(b, k);
+  if (a.startsWith('x-s') && ['x-sfill', 'x-sbd', 'x-snt', 'x-snum', 'x-sfit', 'x-sroute', 'x-sdel', 'x-spod'].includes(a)) { const s = xSecCur(); if (!s) return;
+    if (a === 'x-sfill') return xSecSet(s.sid, { f: k });
+    if (a === 'x-sbd') { const o = XSBO, i = o.indexOf(xSecBd(s.card)); return xSecSet(s.sid, { b: o[(i + 1) % o.length] }); }
+    if (a === 'x-snt') return xSecSet(s.sid, { nonum: !!s.n });
+    if (a === 'x-snum') return xSecSet(s.sid, { n: (s.n || 1) + (+k) });
+    if (a === 'x-sfit') return xSecSet(s.sid, { fit: 1 });
+    if (a === 'x-sroute') { const on = !xSecList(true).filter(q => q.n && !q.pod).every(q => q.card.customData.route !== false); xSecSet(s.sid, { route: on }); return toast(on ? 'Zlatá cesta spája sekcie podľa čísel' : 'Cesta medzi sekciami vypnutá'); }
+    if (a === 'x-sdel') return xSecSet(s.sid, { del: 1 });
+    if (a === 'x-spod') return xSecSet(s.sid, { head: 1 }); }
   if (a === 'x-fill' || a === 'x-scol') return xFillSet(k, a === 'x-scol');
   if (a === 'x-pw') { xPen.w = +k; xPen.hl = false; xPenSave(); xPenApply(); return xStyleUpd(true); }
   if (a === 'x-hl') { xPen.hl = !xPen.hl; xPenSave(); xPenApply(); return xStyleUpd(true); }
@@ -1039,10 +1071,12 @@ function xAct(a, b, e) {
 }
 window.addEventListener('keydown', e => {
   if (!xApi || R.v !== 'tabula' || !R.a) return; const t = e.target, wr = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-  if (e.key === 'Escape') { if (xMode) { xMode = null; xGhost(false); xToolbar(); xHintUpd(); xStyleUpd(); } xClose(); if (t && t.closest && t.closest('#xfin')) { xFin = false; xFb = null; xFinDraw(); } return; }
+  if (e.key === 'Enter' && !e.shiftKey && t && t.classList && t.classList.contains('excalidraw-wysiwyg') && xSecEditing()) { e.preventDefault(); e.stopPropagation(); t.blur(); return; }
+  if (e.key === 'Escape') { if (xMode) { xMode = null; xGhost(false); xSecGhost(); xToolbar(); xHintUpd(); xStyleUpd(); } if (xSec && !wr) { xSec = null; xSecUi(); xStyleUpd(); xHintUpd(); } xClose(); if (t && t.closest && t.closest('#xfin')) { xFin = false; xFb = null; xFinDraw(); } return; }
   if (xBuf !== null && !e.metaKey && !e.ctrlKey && !e.altKey && e.key && e.key.length === 1) { xBuf += e.key; e.preventDefault(); e.stopPropagation(); return; }
   if (wr || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.excalidraw .Modal')) return;
   const key = (e.key || '').toLowerCase(), eat = () => { e.preventDefault(); e.stopPropagation(); };
+  if ((e.key === 'Delete' || e.key === 'Backspace') && xSec && !Object.values(xApi.getAppState().selectedElementIds || {}).some(Boolean)) { eat(); return xSecSet(xSec, { del: 1 }); }
   if (key === 'n') { eat(); xPick('sticky'); }
   else if (e.key === 'Tab' && !e.shiftKey && xChild()) eat();
   else if (key === 'b') { eat(); xClose(); xFin = !xFin; xFb = null; xFinDraw(); }
@@ -1051,7 +1085,8 @@ window.addEventListener('keydown', e => {
   else if (key === 'c') { eat(); xClient(); }
   else if (key === 'i') { eat(); xClose(); xIco = !xIco; if (xIco) { xFin = false; xFb = null; xFinDraw(); } xIcoDraw(); }
   else if (xCl && ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'].includes(e.key) && !Object.values(xApi.getAppState().selectedElementIds || {}).some(Boolean)) { eat(); xStepGo(e.key === 'ArrowRight' || e.key === 'PageDown' ? 1 : -1); }
-  else if (key === 's' || key === 'g') eat();
+  else if (key === 's') { eat(); xClose(); xSekKey(); }
+  else if (key === 'g') eat();
 }, true);
 document.addEventListener('pointerdown', e => { if ($('xb') && !e.target.closest('#xfly, #xtools, #xmenu, [data-a="x-menu"]')) xClose(); }, true);
 
@@ -1071,28 +1106,33 @@ function xSelFb() {
   if (!xApi) return null; const ids = xApi.getAppState().selectedElementIds || {}, a = xApi.getSceneElements().filter(e => ids[e.id] && e.customData && e.customData.fb && e.groupIds && e.groupIds.length);
   return a.length === 1 && XFB[a[0].customData.fb.k] ? { gid: a[0].groupIds[0], k: a[0].customData.fb.k, p: a[0].customData.fb.p } : null;
 }
-function xInkSet(k) {
+function xInkSet(k, nh) {
   if (!xApi) return; const st = xApi.getAppState(), SH = ['rectangle', 'ellipse', 'diamond'];
   if (st.activeTool.type === 'freedraw') { xPen.c = k; xPenSave(); xPenApply(); return xStyleUpd(true); }
   xInk = k; const ids = st.selectedElementIds || {};
   if (Object.keys(ids).some(i => ids[i])) { const all = xApi.getSceneElementsIncludingDeleted(), by = {}, nw = window.ExcalidrawLib.newElementWith; all.forEach(e => { by[e.id] = e; });
     xApi.updateScene({ elements: all.map(e => { if (e.isDeleted || e.type === 'image' || e.type === 'frame') return e; const c = e.type === 'text' && e.containerId ? by[e.containerId] : null; if (!ids[e.id] && !(c && ids[c.id])) return e;
       if (e.type === 'text') return c && xDark(c.backgroundColor) && xDark(k) ? e : nw(e, { strokeColor: k });
-      return SH.includes(e.type) && e.strokeColor === 'transparent' ? e : nw(e, { strokeColor: k }); }), commitToHistory: true }); }
+      return SH.includes(e.type) && e.strokeColor === 'transparent' ? e : nw(e, { strokeColor: k }); }), commitToHistory: !nh }); }
   xApi.updateScene({ appState: { currentItemStrokeColor: k } }); xStyleUpd(true);
 }
-function xFillSet(k, sticky) {
+function xFillSet(k, sticky, nh) {
   if (!xApi) return; const st = xApi.getAppState(), ids = st.selectedElementIds || {}, SH = ['rectangle', 'ellipse', 'diamond']; if (sticky) xCol = k;
   if (Object.keys(ids).some(i => ids[i])) { const all = xApi.getSceneElementsIncludingDeleted(), by = {}, nw = window.ExcalidrawLib.newElementWith, hit = e => e && ids[e.id] && !e.isDeleted && SH.includes(e.type); all.forEach(e => { by[e.id] = e; });
     xApi.updateScene({ elements: all.map(e => { if (hit(e)) return nw(e, { backgroundColor: k, fillStyle: 'solid' });
       if (!e.isDeleted && e.type === 'text' && e.containerId && hit(by[e.containerId])) { if (xDark(k) && xDark(e.strokeColor)) return nw(e, { strokeColor: XLIGHT }); if (!xDark(k) && xLum(e.strokeColor) > .8) return nw(e, { strokeColor: XINK }); }
-      return e; }), commitToHistory: true }); }
+      return e; }), commitToHistory: !nh }); }
   if (!sticky) xApi.updateScene({ appState: { currentItemBackgroundColor: k, currentItemFillStyle: 'solid' } }); xStyleUpd(true);
 }
+function xStyleFit() {   // lišta štýlu, ktorá sa hore nezmestí medzi názov a tlačidlá vpravo, ide o riadok nižšie
+  const s = $('xstyle'), a = document.querySelector('.xb .x-tl'), b = document.querySelector('.xb .x-tr'); if (!s || !a || !b || s.hidden) return; s.classList.remove('low'); if (innerWidth <= 1000) return;
+  const w = s.offsetWidth, L = (innerWidth - w) / 2; if (L < a.getBoundingClientRect().right + 12 || L + w > b.getBoundingClientRect().left - 12) s.classList.add('low');
+}
 function xStyleUpd(force) {
-  const s = $('xstyle'), xb = $('xb'); if (!s || !xb || !xApi) return; const st = xApi.getAppState(), tool = st.activeTool.type, SH = ['rectangle', 'ellipse', 'diamond']; let mode = '', sel = [], fb = null, ink = null, fill = null, canFill = false;
+  const s = $('xstyle'), xb = $('xb'); if (!s || !xb || !xApi) return; const st = xApi.getAppState(), tool = st.activeTool.type, SH = ['rectangle', 'ellipse', 'diamond']; let mode = '', sel = [], fb = null, ink = null, fill = null, canFill = false, sec = null;
   if (!xb.classList.contains('mob') && !xCl && xMode !== 'sticky') {
     if (tool === 'freedraw') mode = 'pen';
+    else if (!st.editingElement && tool === 'selection' && xMode !== 'sek' && (sec = xSecCur())) mode = sec.pod ? 'pod' : 'sek';
     else if (!st.editingElement) { const ids = st.selectedElementIds || {}; sel = xApi.getSceneElements().filter(e => ids[e.id] && e.type !== 'frame' && e.type !== 'image' && !(e.type === 'text' && e.containerId && ids[e.containerId]));
       if (sel.length) { fb = xSelFb(); mode = fb && sel.length > 1 ? 'fb' : sel.every(e => e.customData && e.customData.k === 'sticky') ? 'sticky' : 'sel'; }
       else if (SH.concat('line', 'arrow', 'text').includes(tool)) mode = 'tool'; } }
@@ -1101,14 +1141,305 @@ function xStyleUpd(force) {
   else if (mode === 'tool') { ink = st.currentItemStrokeColor; canFill = SH.includes(tool); fill = st.currentItemBackgroundColor; }
   else if (mode === 'sticky') fill = uni(sel, e => e.backgroundColor);
   else if (mode === 'pen') ink = xPen.c;
-  const sig = [mode, ink, fill, canFill, fb && fb.gid, xPen.w, xPen.hl, xAssist].join('|'); if (!force && s.dataset.sig === sig) return; s.dataset.sig = sig; s.hidden = !mode; xb.classList.toggle('fbsel', mode === 'fb'); if (!mode) return;
+  const sig = [mode, ink, fill, canFill, fb && fb.gid, xPen.w, xPen.hl, xAssist, xCust.join(','), sec ? [sec.sid, sec.card.backgroundColor, xSecBd(sec.card), sec.n, sec.card.customData.route, xSecCnt()] : ''].join('|'); if (!force && s.dataset.sig === sig) return; s.dataset.sig = sig; s.hidden = !mode; xb.classList.toggle('fbsel', mode === 'fb'); if (!mode) return;
   const sep = '<i class="sep"></i>', edit = `<button class="tx" data-a="x-fedit">${xi('pen')}Upraviť čísla</button>`;
   const inks = keys => XINKS.map(([c, n], i) => `<button data-a="x-ink" data-k="${c}" class="${ink === c ? 'on' : ''}" data-tip="${n}${keys ? '   ' + (i + 1) : ''}" aria-label="Farba čiary: ${n.toLowerCase()}"><u class="r" style="--c:${c}"></u></button>`).join('');
-  s.innerHTML = mode === 'fb' ? edit
-    : mode === 'pen' ? `<em>Pero</em>${inks(1)}${sep}${[[1, 'Tenké', 2], [2, 'Stredné', 4], [4, 'Hrubé', 7]].map(([w, n, h]) => `<button class="w${!xPen.hl && xPen.w === w ? ' on' : ''}" data-a="x-pw" data-k="${w}" data-tip="${n}" aria-label="${n} pero"><i style="--h:${h}px"></i></button>`).join('')}${sep}<button class="${xPen.hl ? 'on' : ''}" data-a="x-hl" data-tip="Zvýrazňovač" aria-label="Zvýrazňovač">${xi('marker')}</button>${sep}<button data-a="x-write" data-tip="Písať klávesnicou   Enter" aria-label="Písať klávesnicou rukopisným písmom"><b class="aa">Aa</b></button><button class="${xAssist ? 'on' : ''}" data-a="x-assist" data-tip="Pomoc pri kreslení: vyhladí ťah, narovná čiary, kruhy a rámiky" aria-label="Pomoc pri kreslení">${xi('magic')}</button>`
-    : mode === 'sticky' ? '<em>Lístok</em>' + XCOLS.map(([c, n]) => `<button data-a="x-scol" data-k="${c}" class="${fill === c ? 'on' : ''}" data-tip="${n}" aria-label="${n} lístok"><u class="f" style="--c:${c}"></u></button>`).join('')
-    : `<em>Čiara</em>${inks()}` + (canFill ? `${sep}<em>Výplň</em>` + XFILLS.map(([c, n]) => `<button data-a="x-fill" data-k="${c}" class="${fill === c ? 'on' : ''}" data-tip="${n}" aria-label="Výplň: ${n.toLowerCase()}"><u class="${c === 'transparent' ? 'n' : 'f'}" style="--c:${c}"></u></button>`).join('') : '') + (fb ? sep + edit : '');
+  const secBtns = sep + `<button data-a="x-sek" data-tip="Sekcia okolo výberu   S" aria-label="Sekcia okolo výberu">${xi('sek')}</button><button data-a="x-pod" data-tip="Farebný podklad za výber" aria-label="Farebný podklad za výber">${xi('pod')}</button>`;
+  const secBar = () => { const c = sec.card, f = c.backgroundColor, bd = xSecBd(c), sw = XSF.map(([v, n]) => `<button data-a="x-sfill" data-k="${v}" class="${f === v ? 'on' : ''}" data-tip="${n}" aria-label="Podklad: ${n.toLowerCase()}"><u class="${v === 'transparent' ? 'n' : 'f'}" style="--c:${v}"></u></button>`).join('') + xCustBtns('sek', f, 0, XSF.map(x => x[0])), bdb = `<button data-a="x-sbd" data-tip="${XSBN[bd]}" aria-label="${XSBN[bd]}">${xi('bd-' + bd)}</button>`;
+    if (mode === 'pod') return `<em>Podklad</em>${sw}${sep}${bdb}${sep}<button class="tx" data-a="x-spod">${xi('sek')}Pridať nadpis</button>`;
+    return `<em>Sekcia</em><button data-a="x-snt" class="${sec.n ? 'on' : ''}" data-tip="Číslo sekcie" aria-label="Číslo sekcie">${xi('hash')}</button>` + (sec.n ? `<button data-a="x-snum" data-k="-1" ${sec.n <= 1 ? 'disabled' : ''} data-tip="Nižšie číslo" aria-label="Nižšie číslo">${xi('minus')}</button><b class="sn">${sec.n}</b><button data-a="x-snum" data-k="1" ${sec.n >= xSecCnt() ? 'disabled' : ''} data-tip="Vyššie číslo" aria-label="Vyššie číslo">${xi('plus')}</button>` : '')
+      + sep + sw + sep + bdb + `<button data-a="x-sfit" data-tip="Prispôsobiť obsahu" aria-label="Prispôsobiť veľkosť obsahu">${xi('fitbox')}</button><button data-a="x-sroute" class="${c.customData.route !== false ? 'on' : ''}" data-tip="Zlatá cesta medzi sekciami" aria-label="Zlatá cesta medzi sekciami">${xi('route')}</button>` + sep + `<button data-a="x-sdel" data-tip="Zmazať sekciu (obsah ostane)" aria-label="Zmazať sekciu, obsah ostane">${xi('trash')}</button>`; };
+  s.innerHTML = mode === 'sek' || mode === 'pod' ? secBar() : mode === 'fb' ? edit + secBtns
+    : mode === 'pen' ? `<em>Pero</em>${inks(1)}${xCustBtns('ink', ink, 1, XINKS.map(x => x[0]))}${sep}${[[1, 'Tenké', 2], [2, 'Stredné', 4], [4, 'Hrubé', 7]].map(([w, n, h]) => `<button class="w${!xPen.hl && xPen.w === w ? ' on' : ''}" data-a="x-pw" data-k="${w}" data-tip="${n}" aria-label="${n} pero"><i style="--h:${h}px"></i></button>`).join('')}${sep}<button class="${xPen.hl ? 'on' : ''}" data-a="x-hl" data-tip="Zvýrazňovač" aria-label="Zvýrazňovač">${xi('marker')}</button>${sep}<button data-a="x-write" data-tip="Písať klávesnicou   Enter" aria-label="Písať klávesnicou rukopisným písmom"><b class="aa">Aa</b></button><button class="${xAssist ? 'on' : ''}" data-a="x-assist" data-tip="Pomoc pri kreslení: vyhladí ťah, narovná čiary, kruhy a rámiky" aria-label="Pomoc pri kreslení">${xi('magic')}</button>`
+    : mode === 'sticky' ? '<em>Lístok</em>' + XCOLS.map(([c, n]) => `<button data-a="x-scol" data-k="${c}" class="${fill === c ? 'on' : ''}" data-tip="${n}" aria-label="${n} lístok"><u class="f" style="--c:${c}"></u></button>`).join('') + xCustBtns('scol', fill, 0, XCOLS.map(x => x[0]))
+    : `<em>Čiara</em>${inks()}${xCustBtns('ink', ink, 1, XINKS.map(x => x[0]))}` + (canFill ? `${sep}<em>Výplň</em>` + XFILLS.map(([c, n]) => `<button data-a="x-fill" data-k="${c}" class="${fill === c ? 'on' : ''}" data-tip="${n}" aria-label="Výplň: ${n.toLowerCase()}"><u class="${c === 'transparent' ? 'n' : 'f'}" style="--c:${c}"></u></button>`).join('') + xCustBtns('fill', fill, 0, XFILLS.map(x => x[0])) : '') + (fb ? sep + edit : '')
+      + (mode === 'sel' ? secBtns : '');
+  xStyleFit();
 }
+
+/* ---- sekcie: farebný podklad s číslom a nadpisom; ťahaním za nadpis ide celá sekcia aj s obsahom; zlatá cesta medzi sekciami; vlastné farby ---- */
+const XSF = [['#fffcf7', 'Biela'], ['#f5ede1', 'Béžová'], ['#efe2cc', 'Piesková'], ['#f6e9c9', 'Svetlá zlatá'], ['#e8cd8e', 'Zlatá'], ['#f5e4d9', 'Tehlová'], [XINK, 'Hnedá'], ['transparent', 'Bez podkladu']];
+const XSBN = { line: 'Okraj: jemná čiara', dash: 'Okraj: prerušovaný', none: 'Bez okraja' }, XSBO = ['line', 'dash', 'none'];
+const XSG = { D: 68, NF: 34, TF: 50, GAP: 20, HG: 30, PAD: 56, W: 1000, H: 620 };   // kruh s číslom, písmo čísla a nadpisu, medzera kruh–nadpis, nadpis–karta, okraj okolo obsahu, základná veľkosť
+let xSec = null, xSecDrag = null, xSecRz = null, xSecBand = null, xSecRt = '', xSecC = { sig: null, L: [] };
+let xCust = (() => { try { const a = JSON.parse(localStorage.getItem('pp-xcust')); return Array.isArray(a) ? a.filter(c => /^#[0-9a-f]{6}$/.test(c)).slice(0, 6) : []; } catch (e) { return []; } })();
+let xSekSt = (() => { try { const s = JSON.parse(localStorage.getItem('pp-xsek')); if (s && typeof s.f === 'string' && XSBO.includes(s.b)) return { f: s.f, b: s.b, n: s.n !== false }; } catch (e) {} return { f: XSF[0][0], b: 'line', n: true }; })();
+const xSR = e => e && !e.isDeleted && e.customData && e.customData.k === 'sek' ? e.customData.role || '' : '';
+const xHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const xMix = (a, b, t) => { if (!xHex(a) || !xHex(b)) return b; const p = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const xSecLine = (f, b) => b === 'none' ? 'transparent' : !xHex(f) ? '#b5a08a' : xDark(f) ? '#2a1f18' : xMix(f, '#7a5a34', .32);
+const xSecBd = c => c.strokeColor === 'transparent' ? 'none' : c.strokeStyle === 'dashed' ? 'dash' : 'line';
+const xBox = e => window.ExcalidrawLib.getCommonBounds([e]);
+const xIn = (b, R) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return cx >= R[0] && cx <= R[2] && cy >= R[1] && cy <= R[3]; };
+const xCardR = c => [c.x, c.y, c.x + c.width, c.y + c.height];
+const xSecPut = o => { xApi.updateScene(o); xSecC.sig = null; };
+const xSekSave = () => { try { localStorage.setItem('pp-xsek', JSON.stringify(xSekSt)); } catch (e) {} };
+function xSecAll(els) {   // sid → { card, badge, num, title, dup }
+  const S = new Map();
+  for (const e of els) { const r = xSR(e); if (!r || r === 'route') continue; const sid = e.customData.sid; let s = S.get(sid); if (!s) S.set(sid, s = { sid }); if (!s[r]) s[r] = e; else (s.dup || (s.dup = [])).push(e); }
+  S.forEach(s => { s.n = s.card ? s.card.customData.n || 0 : 0; s.pod = !!(s.card && s.card.customData.pod); });
+  return S;
+}
+function xSecList(fresh) { if (!xApi) return []; if (!fresh && xSecC.sig === xLast) return xSecC.L; const L = [...xSecAll(xApi.getSceneElements()).values()].filter(s => s.card); xSecC = { sig: xLast, L }; return L; }
+const xSecCnt = () => xSecList().filter(s => s.n && !s.pod && s.badge).length;
+function xSecHeadR(s, m) { const B = [s.badge, s.title, s.num].filter(Boolean).map(xBox); if (!B.length) return null; m = m || 0; return [Math.min(...B.map(b => b[0])) - m, Math.min(...B.map(b => b[1])) - m, Math.max(...B.map(b => b[2])) + m, Math.max(...B.map(b => b[3])) + m]; }
+function xSecPos(s, c) {   // kde má byť hlavička nad kartou: { id: { x, y } }
+  c = c || s.card; const G = XSG, cy = c.y - G.HG - G.D / 2, P = {};
+  if (s.badge) P[s.badge.id] = { x: c.x, y: cy - G.D / 2 };
+  if (s.num) P[s.num.id] = { x: c.x + G.D / 2 - s.num.width / 2, y: cy - s.num.height / 2 + G.NF * .02 };
+  if (s.title) P[s.title.id] = { x: c.x + (s.badge ? G.D + G.GAP : 0), y: cy - s.title.height / 2 };
+  return P;
+}
+function xSecSk(sid, role, o) {   // kostra jedného prvku sekcie
+  const pen = !!o.pen, cd = { k: 'sek', sid, role };
+  if (role === 'badge') return { id: 'x' + sid + '-b' + uid(), type: 'ellipse', x: 0, y: 0, width: XSG.D, height: XSG.D, backgroundColor: XGOLDF, fillStyle: 'solid', strokeColor: pen ? '#8a6a1f' : 'transparent', strokeWidth: pen ? 1.5 : 1, roughness: pen ? 1 : 0, customData: cd };
+  if (role === 'num') return { id: 'x' + sid + '-n' + uid(), type: 'text', x: 0, y: 0, text: String(o.n), fontSize: XSG.NF, fontFamily: pen ? 1 : 3, strokeColor: XINK, textAlign: 'center', customData: cd };
+  return { id: 'x' + sid + '-t' + uid(), type: 'text', x: 0, y: 0, text: o.title || 'Nová sekcia', fontSize: XSG.TF, fontFamily: pen ? 1 : 2, strokeColor: XINK, customData: cd };
+}
+function xSecCardSk(sid, R, o) {
+  const f = o.f, b = o.b, pen = !!o.pen;
+  return { id: 'x' + sid + '-c', type: 'rectangle', x: R[0], y: R[1], width: R[2] - R[0], height: R[3] - R[1], backgroundColor: f, fillStyle: 'solid', strokeColor: xSecLine(f, b), strokeStyle: b === 'dash' ? 'dashed' : 'solid', strokeWidth: 2, roughness: pen ? 1 : 0, roundness: { type: 3 }, customData: { k: 'sek', sid, role: 'card', n: o.n || 0, pod: o.pod ? 1 : 0, route: o.route !== false, pen: pen ? 1 : 0 } };
+}
+function xSecMake(R, o) {   // nová sekcia: karta + kruh s číslom + nadpis (podklad = len karta)
+  const sid = 's' + uid(), sk = [xSecCardSk(sid, R, o)];
+  if (!o.pod) { if (o.n) sk.push(xSecSk(sid, 'badge', o), xSecSk(sid, 'num', o)); sk.push(xSecSk(sid, 'title', o)); }
+  const els = xConv(sk, { regenerateIds: false }), s = { sid }; els.forEach(e => { s[e.customData.role] = e; });
+  s.card.locked = !o.pod; const P = xSecPos(s); els.forEach(e => { if (P[e.id]) Object.assign(e, P[e.id]); });
+  return { sid, els, s };
+}
+const xSecOrder = A => { const C = [], Rt = [], O = []; A.forEach(e => { const r = xSR(e); (r === 'card' ? C : r === 'route' ? Rt : O).push(e); }); C.sort((a, b) => b.width * b.height - a.width * a.height); return C.concat(Rt, O); };   // podklady úplne vzadu (väčší pod menším), potom cesta, potom všetko ostatné
+function xSecNew(R, o) {
+  o = o || {}; const all = xApi.getSceneElementsIncludingDeleted(), L = xSecList(true).filter(s => s.n && !s.pod);
+  const n = o.pod || !xSekSt.n ? 0 : (L.length ? Math.max(...L.map(s => s.n)) : 0) + 1, route = L.length ? L.every(s => s.card.customData.route !== false) : true;
+  const r = xSecMake(R, { n, title: o.title, f: xSekSt.f, b: xSekSt.b, pod: o.pod, pen: xRough, route });
+  xMode = null; xSecGhost(); xToolbar();
+  xSecPut({ elements: xSecOrder(all.concat(r.els)), appState: { selectedElementIds: o.pod ? { [r.s.card.id]: true } : {}, selectedGroupIds: {} }, commitToHistory: true });
+  xSec = o.pod ? null : r.sid; xHintUpd(); xStyleUpd(true); xSecUi();
+  if (!o.pod && o.edit !== false) xSecEdit(r.sid);
+}
+function xSekKey(pod) {   // S: okolo označeného urobí sekciu, inak sa sekcia nakreslí ťahaním
+  if (!xApi) return; const st = xApi.getAppState(), ids = st.selectedElementIds || {}, sel = xApi.getSceneElements().filter(e => ids[e.id] && !e.locked);
+  if (sel.length) { const L = window.ExcalidrawLib, b = L.getCommonBounds(sel), P = XSG.PAD, gs = new Set(sel.map(e => e.groupIds && e.groupIds.length ? e.groupIds[e.groupIds.length - 1] : e.id)), fb = sel.find(e => e.customData && e.customData.fb);
+    return xSecNew([b[0] - P, b[1] - P, b[2] + P, b[3] + P], { pod, title: gs.size === 1 && fb && XFB[fb.customData.fb.k] ? XFB[fb.customData.fb.k].n : '' }); }
+  if (pod) return toast('Najprv označ, čo má byť na podklade');
+  xSec = null; xMode = xMode === 'sek' ? null : 'sek'; xGhost(false); xApi.setActiveTool({ type: 'selection' }); xClose(); xToolbar(); xHintUpd(); xStyleUpd(true); xSecUi(); xSecGhost();
+}
+function xSecEdit(sid, num) {   // prepísať nadpis (alebo číslo) priamo na tabuli
+  const s = xSecAll(xApi.getSceneElements()).get(sid), t = s && (num ? s.num : s.title); if (!t) return;
+  xSec = null; xApi.updateScene({ appState: { selectedElementIds: { [t.id]: true }, selectedGroupIds: {} } }); xSecUi();
+  setTimeout(() => { xEnter(); setTimeout(() => { const ta = document.querySelector('.excalidraw-wysiwyg'); if (ta) { try { ta.select(); } catch (e) {} } }, 60); }, 40);
+}
+function xSecEditing() { if (!xApi) return false; const ed = xApi.getAppState().editingElement; return !!(ed && ed.customData && ed.customData.k === 'sek'); }
+function xSecCur() {   // vybraná sekcia: klik na nadpis, alebo výber len z hlavičky jednej sekcie, alebo jeden podklad
+  if (!xApi) return null; const st = xApi.getAppState(), sel = st.selectedElementIds || {}, ids = Object.keys(sel).filter(k => sel[k]), L = xSecList();
+  if (!ids.length) return xSec ? L.find(s => s.sid === xSec) || null : null;
+  const els = xApi.getSceneElements().filter(e => sel[e.id]); if (!els.length || !els[0].customData) return null; const sid = els[0].customData.sid;
+  return els.every(e => { const r = xSR(e); return e.customData.sid === sid && (r === 'badge' || r === 'num' || r === 'title' || (r === 'card' && e.customData.pod)); }) ? L.find(s => s.sid === sid) || null : null;
+}
+function xSecAt(x, y) {   // hlavička pod kurzorom (najmenšia sekcia, ak sa prekrývajú)
+  let best = null; for (const s of xSecList()) { if (s.pod) continue; const R = xSecHeadR(s, 10); if (R && x >= R[0] && x <= R[2] && y >= R[1] && y <= R[3] && (!best || s.card.width * s.card.height < best.card.width * best.card.height)) best = s; } return best;
+}
+function xSecMembers(sid, els) {   // čo sa hýbe so sekciou: karta, hlavička a všetko, čo má stred na karte (skupiny celé); šípky viazané len jedným koncom sa natiahnu
+  els = els || xApi.getSceneElements(); const s = xSecAll(els).get(sid); if (!s || !s.card) return null;
+  const L = window.ExcalidrawLib, R = xCardR(s.card), area = s.card.width * s.card.height, mv = new Map(), G = new Map(), A = [], take = e => mv.set(e.id, e);
+  [s.card, s.badge, s.num, s.title].forEach(e => { if (e) take(e); });
+  els.forEach(e => { if (mv.has(e.id) || e.type === 'frame') return; const r = xSR(e); if (r === 'route' || (r === 'card' && e.width * e.height >= area)) return; if (e.type === 'text' && e.containerId) return; if (e.type === 'arrow' && (e.startBinding || e.endBinding)) return;
+    const g = e.groupIds && e.groupIds.length ? e.groupIds[e.groupIds.length - 1] : null; if (g) { if (!G.has(g)) G.set(g, []); G.get(g).push(e); } else if (xIn(xBox(e), R)) take(e); });
+  G.forEach(g => { if (xIn(L.getCommonBounds(g), R)) g.forEach(take); });
+  const pin = (e, i) => { const p = e.points[i < 0 ? e.points.length - 1 : i]; const x = e.x + p[0], y = e.y + p[1]; return x >= R[0] && x <= R[2] && y >= R[1] && y <= R[3]; };
+  els.forEach(e => { if (e.type !== 'arrow' || !(e.startBinding || e.endBinding) || mv.has(e.id)) return; const a = e.startBinding ? mv.has(e.startBinding.elementId) : pin(e, 0), b = e.endBinding ? mv.has(e.endBinding.elementId) : pin(e, -1); if (a && b) take(e); else if (a || b) A.push({ e, s: a, t: b }); });
+  els.forEach(e => { if (e.type === 'text' && e.containerId && mv.has(e.containerId)) take(e); });
+  return { mv, A, card: s.card };
+}
+function xSecApply(d, commit) {   // posun sekcie o d.dx, d.dy od pôvodných polôh
+  const M = d.M; if (!M || !xApi) return; const nw = window.ExcalidrawLib.newElementWith, dx = d.dx || 0, dy = d.dy || 0, AI = new Map(M.A.map(a => [a.e.id, a]));
+  const els = xApi.getSceneElementsIncludingDeleted().map(e => { const o = M.mv.get(e.id); if (o) return nw(e, { x: o.x + dx, y: o.y + dy });
+    const a = AI.get(e.id); if (!a) return e; const o2 = a.e, P = o2.points.map(p => [p[0], p[1]]), n = P.length - 1; let x = o2.x, y = o2.y;
+    if (a.s) { x += dx; y += dy; for (let i = 1; i <= n; i++) P[i] = [P[i][0] - dx, P[i][1] - dy]; } if (a.t) P[n] = [P[n][0] + dx, P[n][1] + dy];
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]); return nw(e, { x, y, points: P, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }); });
+  xSecPut(commit ? { elements: els, commitToHistory: true } : { elements: els });
+}
+function xSecDown(e) {   // true = klik patrí sekcii (ťahanie za nadpis alebo kreslenie novej sekcie)
+  if (!xApi || e.button !== 0 || !e.isTrusted) return false;
+  if (e.target.closest && e.target.closest('.layer-ui__wrapper, .excalidraw-contextMenuContainer, .excalidraw-textEditorContainer, .popover, .Island')) return false;
+  const st = xApi.getAppState(); if (st.editingElement) return false; const p = window.ExcalidrawLib.viewportCoordsToSceneCoords({ clientX: e.clientX, clientY: e.clientY }, st);
+  if (xMode === 'sek') { xSecBand = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, p }; xSecGhost(); return true; }
+  const s = !xMode && st.activeTool.type === 'selection' && !e.shiftKey && !e.altKey ? xSecAt(p.x, p.y) : null;
+  if (!s) { if (xSec) { xSec = null; xSecUi(); xStyleUpd(); xHintUpd(); } return false; }
+  xSecDrag = { sid: s.sid, cx: e.clientX, cy: e.clientY, z: st.zoom.value, moved: false, M: null };
+  return true;
+}
+function xSecMove(e) {
+  if (xSecBand) { xSecBand.x = e.clientX; xSecBand.y = e.clientY; return xSecGhost(); }
+  const d = xSecDrag; if (!d || !xApi) return;
+  if (!d.moved) { if (Math.hypot(e.clientX - d.cx, e.clientY - d.cy) < 4) return; d.M = xSecMembers(d.sid); if (!d.M) { xSecDrag = null; return; } d.moved = true; const b = $('xb'); if (b) b.classList.add('secdrag'); }
+  let dx = (e.clientX - d.cx) / d.z, dy = (e.clientY - d.cy) / d.z; const g = xApi.getAppState().gridSize; if (g) { const c = d.M.card; dx = Math.round((c.x + dx) / g) * g - c.x; dy = Math.round((c.y + dy) / g) * g - c.y; }
+  d.dx = dx; d.dy = dy; if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if (xSecDrag === d) xSecApply(d, false); });
+}
+function xSecUp() {
+  if (xSecBand) { const b = xSecBand; xSecBand = null; xSecGhost(); if (!xApi) return; const st = xApi.getAppState(), L = window.ExcalidrawLib, z = st.zoom.value;
+    if (Math.hypot(b.x - b.x0, b.y - b.y0) < 12) { const w = XSG.W, h = XSG.H; return xSecNew([b.p.x - w / 2, b.p.y - h / 2, b.p.x + w / 2, b.p.y + h / 2]); }
+    const q = L.viewportCoordsToSceneCoords({ clientX: b.x, clientY: b.y }, st), x0 = Math.min(b.p.x, q.x), y0 = Math.min(b.p.y, q.y); return xSecNew([x0, y0, Math.max(Math.max(b.p.x, q.x), x0 + 240 / Math.max(z, .2)), Math.max(Math.max(b.p.y, q.y), y0 + 140 / Math.max(z, .2))]); }
+  const d = xSecDrag; if (!d) return; xSecDrag = null; if (d.raf) cancelAnimationFrame(d.raf); const b = $('xb'); if (b) b.classList.remove('secdrag'); if (!xApi) return;
+  if (d.moved) xSecApply(d, true);
+  xSec = d.sid; xApi.updateScene({ appState: { selectedElementIds: {}, selectedGroupIds: {} } }); xSecUi(); xStyleUpd(true); xHintUpd();
+}
+window.addEventListener('pointermove', xSecMove, true); window.addEventListener('pointerup', xSecUp, true); window.addEventListener('pointercancel', xSecUp, true);
+function xSecGhost() {   // obrys novej sekcie pri kreslení
+  const g = $('xsecg'); if (!g) return; if (!xApi || (xMode !== 'sek' && !xSecBand)) { g.hidden = true; return; } const z = xApi.getAppState().zoom.value;
+  if (xSecBand) { const b = xSecBand; g.hidden = false; g.style.cssText = `left:${Math.min(b.x0, b.x)}px;top:${Math.min(b.y0, b.y)}px;width:${Math.abs(b.x - b.x0)}px;height:${Math.abs(b.y - b.y0)}px`; return; }
+  if (!xPt) { g.hidden = true; return; } const w = XSG.W * z, h = XSG.H * z; g.hidden = false; g.style.cssText = `left:${xPt.x - w / 2}px;top:${xPt.y - h / 2}px;width:${w}px;height:${h}px`;
+}
+function xSecUi() {   // zlatý obrys okolo vybranej sekcie a úchyt na zmenu veľkosti
+  const o = $('xsecsel'), h = $('xsech'); if (!o || !h) return; const st = xApi && xApi.getAppState(), s = xApi && !xCl && !st.editingElement ? xSecCur() : null;
+  if (!s || s.pod) { o.hidden = true; h.hidden = true; return; } const L = window.ExcalidrawLib, c = s.card, hb = xSecHeadR(s) || xCardR(c), b = [Math.min(c.x, hb[0]), Math.min(c.y, hb[1]), Math.max(c.x + c.width, hb[2]), Math.max(c.y + c.height, hb[3])];
+  const p0 = L.sceneCoordsToViewportCoords({ sceneX: b[0], sceneY: b[1] }, st), p1 = L.sceneCoordsToViewportCoords({ sceneX: b[2], sceneY: b[3] }, st), q = L.sceneCoordsToViewportCoords({ sceneX: c.x + c.width, sceneY: c.y + c.height }, st);
+  o.hidden = false; o.style.cssText = `left:${p0.x - 9}px;top:${p0.y - 9}px;width:${p1.x - p0.x + 18}px;height:${p1.y - p0.y + 18}px`; h.hidden = false; h.style.left = q.x + 'px'; h.style.top = q.y + 'px';
+}
+function xSecRzBind() {   // úchyt vpravo dole: zmena veľkosti karty
+  const h = $('xsech'); if (!h) return;
+  h.addEventListener('pointerdown', e => { if (e.button !== 0 || !xApi) return; e.preventDefault(); e.stopPropagation(); const s = xSecCur(); if (!s) return; try { h.setPointerCapture(e.pointerId); } catch (x) {} xSecRz = { sid: s.sid, id: s.card.id, cx: e.clientX, cy: e.clientY, z: xApi.getAppState().zoom.value, w0: s.card.width, h0: s.card.height, x0: s.card.x, y0: s.card.y }; });
+  h.addEventListener('pointermove', e => { const r = xSecRz; if (!r || !xApi) return; const g = xApi.getAppState().gridSize; let w = Math.max(240, r.w0 + (e.clientX - r.cx) / r.z), hh = Math.max(140, r.h0 + (e.clientY - r.cy) / r.z);
+    if (g) { w = Math.round((r.x0 + w) / g) * g - r.x0; hh = Math.round((r.y0 + hh) / g) * g - r.y0; } r.w = w; r.h = hh; if (!r.raf) r.raf = requestAnimationFrame(() => { r.raf = 0; if (xSecRz === r) xSecSize(r, false); }); });
+  const up = () => { const r = xSecRz; if (!r) return; xSecRz = null; if (r.raf) cancelAnimationFrame(r.raf); if (r.w) xSecSize(r, true); xSecUi(); };
+  h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+}
+function xSecSize(r, commit) { const nw = window.ExcalidrawLib.newElementWith, els = xApi.getSceneElementsIncludingDeleted().map(e => e.id === r.id ? nw(e, { width: r.w, height: r.h }) : e); xSecPut(commit ? { elements: els, commitToHistory: true } : { elements: els }); }
+function xSecNumEl(s, n, pen, old) {   // nový text čísla (rozmery spočíta knižnica); id ostane
+  const sk = xSecSk(s.sid, 'num', { n, pen }); if (old) { sk.id = old.id; sk.fontFamily = old.fontFamily; sk.fontSize = old.fontSize; } const e = xConv([sk], { regenerateIds: false })[0]; if (old) e.version = old.version + 1; return e;
+}
+function xSecSet(sid, u, nh) {   // u: { f, b, n, route, nonum, fit, del, head }
+  if (!xApi) return; const all = xApi.getSceneElementsIncludingDeleted(), live = all.filter(e => !e.isDeleted), S = xSecAll(live), s = S.get(sid); if (!s || !s.card) return;
+  const nw = window.ExcalidrawLib.newElementWith, ch = new Map(), add = [], c0 = s.card, cd = Object.assign({}, c0.customData), pen = !!cd.pen, get = e => ch.get(e.id) || e, put = (e, x) => ch.set(e.id, nw(get(e), x));
+  if (u.del) { [s.card, s.badge, s.num, s.title].forEach(e => { if (e) put(e, { isDeleted: true }); }); xSecPut({ elements: all.map(e => ch.get(e.id) || e), commitToHistory: true }); xSec = null; xSecUi(); xStyleUpd(true); xHintUpd(); return toast('Sekcia zmazaná, obsah ostal na tabuli'); }
+  let f = 'f' in u ? u.f : c0.backgroundColor, b = 'b' in u ? u.b : xSecBd(c0); if ('f' in u && f === 'transparent' && b === 'none') b = 'dash';
+  if ('f' in u || 'b' in u) { put(c0, { backgroundColor: f, fillStyle: 'solid', strokeColor: xSecLine(f, b), strokeStyle: b === 'dash' ? 'dashed' : 'solid' }); xSekSt = Object.assign({}, xSekSt, { f, b }); xSekSave(); }
+  if ('route' in u) S.forEach(q => { if (q.card && q.n && !q.pod) put(q.card, { customData: Object.assign({}, get(q.card).customData, { route: !!u.route }) }); });
+  if (u.fit) { const M = xSecMembers(sid, live), E = M ? [...M.mv.values()].filter(e => !(xSR(e) && e.customData.sid === sid)) : []; if (!E.length) return toast('Na sekcii zatiaľ nič nie je');
+    const B = window.ExcalidrawLib.getCommonBounds(E), P = XSG.PAD; put(c0, { x: B[0] - P, y: B[1] - P, width: B[2] - B[0] + 2 * P, height: B[3] - B[1] + 2 * P }); }
+  let hs = { sid, card: get(c0), badge: s.badge, num: s.num, title: s.title };
+  if (u.head && cd.pod) { cd.pod = 0; const L = [...S.values()].filter(q => q.n && !q.pod), n = xSekSt.n ? (L.length ? Math.max(...L.map(q => q.n)) : 0) + 1 : 0; cd.n = n; cd.route = L.length ? L.every(q => q.card.customData.route !== false) : true;
+    const sk = (n ? [xSecSk(sid, 'badge', { pen }), xSecSk(sid, 'num', { n, pen })] : []).concat(xSecSk(sid, 'title', { pen })), E = xConv(sk, { regenerateIds: false }); E.forEach(e => { hs[e.customData.role] = e; add.push(e); }); put(c0, { locked: true, customData: cd }); hs.card = get(c0); }
+  if (u.nonum !== undefined) { if (u.nonum) { if (s.badge) put(s.badge, { isDeleted: true }); if (s.num) put(s.num, { isDeleted: true }); hs.badge = hs.num = null; cd.n = 0; xSekSt.n = false; }
+    else { const L = [...S.values()].filter(q => q.n && !q.pod && q.sid !== sid), n = (L.length ? Math.max(...L.map(q => q.n)) : 0) + 1; cd.n = n; xSekSt.n = true; const E = xConv([xSecSk(sid, 'badge', { pen }), xSecSk(sid, 'num', { n, pen })], { regenerateIds: false }); hs.badge = E[0]; hs.num = E[1]; add.push(E[0], E[1]); }
+    xSekSave(); put(c0, { customData: cd }); hs.card = get(c0); }
+  if (u.n !== undefined && s.num) { const n = Math.max(1, Math.min(999, u.n)), o = [...S.values()].find(q => q.sid !== sid && q.n === n && !q.pod);
+    if (o && o.num) { put(o.card, { customData: Object.assign({}, o.card.customData, { n: cd.n }) }); const ne = xSecNumEl(o, cd.n, !!o.card.customData.pen, o.num); const P = xSecPos({ badge: o.badge, num: ne, title: o.title }, get(o.card)); Object.assign(ne, P[ne.id]); ch.set(o.num.id, ne); }
+    cd.n = n; put(c0, { customData: cd }); hs.card = get(c0); const ne = xSecNumEl(s, n, pen, s.num); ch.set(s.num.id, ne); hs.num = ne; }
+  const P = xSecPos(hs, hs.card); [hs.badge, hs.num, hs.title].forEach(e => { if (!e || !P[e.id]) return; if (add.includes(e) || ch.get(e.id) === e) Object.assign(e, P[e.id]); else put(e, P[e.id]); });
+  xSecPut({ elements: xSecOrder(all.map(e => ch.get(e.id) || e).concat(add)), commitToHistory: !nh });
+  xSecRt = '~'; xSecWatch(true);
+  if (u.head) { xSec = sid; xSecEdit(sid); }
+  xStyleUpd(true); xSecUi();
+}
+function xSecPath(A, B) {   // zlatá cesta z hlavičky A do hlavičky B: v rade rovno, do ďalšieho radu spod karty A, inak lomená čiara popri kartách
+  const bx = e => e ? xBox(e) : null, hb = s => { const b = bx(s.badge), t = bx(s.title), u = b || t; return { cy: (u[1] + u[3]) / 2, l: (b || t)[0], r: (t || b)[2], cx: b ? (b[0] + b[2]) / 2 : t[0] + 12, top: Math.min(b ? b[1] : 1e12, t ? t[1] : 1e12) }; };
+  const a = hb(A), b = hb(B), ca = xCardR(A.card), cb = xCardR(B.card), g = 24;
+  if (Math.abs(a.cy - b.cy) < 8 && b.l > a.r + 2 * g) return [[a.r + g, a.cy], [b.l - g, b.cy]];
+  if (b.top > ca[3] + 2 * g) { const x0 = a.cx, yc = (ca[3] + b.top) / 2; return Math.abs(x0 - b.cx) < 2 ? [[x0, ca[3] + g], [x0, b.top - g]] : [[x0, ca[3] + g], [x0, yc], [b.cx, yc], [b.cx, b.top - g]]; }
+  if (cb[0] > ca[2] + 2 * g) { const xm = (ca[2] + cb[0]) / 2; return [[a.r + g, a.cy], [xm, a.cy], [xm, b.cy], [b.l - g, b.cy]]; }
+  if (cb[2] < ca[0] - 2 * g) { const xm = (cb[2] + ca[0]) / 2; return [[a.l - g, a.cy], [xm, a.cy], [xm, b.cy], [b.r + g, b.cy]]; }
+  if (b.l > a.r + 2 * g) { const xm = (a.r + b.l) / 2; return [[a.r + g, a.cy], [xm, a.cy], [xm, b.cy], [b.l - g, b.cy]]; }   // hlavička B je vpravo, karty sa prekrývajú
+  const yt = Math.min(a.top, b.top) - 3 * g; return [[a.cx, a.top - g], [a.cx, yt], [b.cx, yt], [b.cx, b.top - g]];   // inak ponad hlavičky
+}
+function xSecRoute(A, B, OB) {   // pravouhlá zlatá cesta okolo kariet a hlavičiek (A* na mriežke z okrajov kariet), najmenej zákrut a najkratšia
+  const m = 20, g = 24, BEND = 260, ha = xSecHeadR(A), hb = xSecHeadR(B), ca = xCardR(A.card), bA = xBox(A.badge), bB = xBox(B.badge); if (!ha || !hb) return null;
+  const ay = (bA[1] + bA[3]) / 2, ax = (bA[0] + bA[2]) / 2, by = (bB[1] + bB[3]) / 2, bx = (bB[0] + bB[2]) / 2;   // východy z A: za nadpisom, pod kartou, pred kruhom, nad kruhom; vstupy do B: pred kruhom, nad kruhom, za nadpisom
+  const S0 = [{ x: ha[2] + g, y: ay, d: 0, w: 0 }, { x: ax, y: ca[3] + g, d: 1, w: 0 }, { x: ha[0] - g, y: ay, d: 2, w: BEND / 2 }, { x: ax, y: ha[1] - g, d: 3, w: BEND / 2 }], E0 = [{ x: hb[0] - g, y: by, d: 0, w: 0 }, { x: bx, y: hb[1] - g, d: 1, w: 0 }, { x: hb[2] + g, y: by, d: 2, w: 3 * BEND }];
+  const R = OB.map(r => [r[0] - m, r[1] - m, r[2] + m, r[3] + m]), uq = a => [...new Set(a.map(v => Math.round(v)))].sort((p, q) => p - q);
+  const mid = a => { const o = a.slice(); for (let i = 0; i + 1 < a.length; i++) if (a[i + 1] - a[i] > 3 * m) o.push((a[i] + a[i + 1]) / 2); return uq(o); };
+  let X = S0.concat(E0).map(p => p.x), Y = S0.concat(E0).map(p => p.y); R.forEach(r => { X.push(r[0] - 4, r[2] + 4); Y.push(r[1] - 4, r[3] + 4); }); X = mid(uq(X)); Y = mid(uq(Y));
+  const nx = X.length, ny = Y.length, N = nx * ny; if (N > 90000) return null;
+  const inR = (x, y) => R.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]), hit = (x1, y1, x2, y2) => R.some(r => x1 === x2 ? x1 > r[0] && x1 < r[2] && Math.max(y1, y2) > r[1] && Math.min(y1, y2) < r[3] : y1 > r[1] && y1 < r[3] && Math.max(x1, x2) > r[0] && Math.min(x1, x2) < r[2]);
+  const bl = new Uint8Array(N); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) bl[j * nx + i] = inR(X[i], Y[j]) ? 1 : 0;
+  const XI = new Map(X.map((v, i) => [v, i])), YI = new Map(Y.map((v, j) => [v, j])), at = p => { const i = XI.get(Math.round(p.x)), j = YI.get(Math.round(p.y)); return i === undefined || j === undefined || bl[j * nx + i] ? null : { i, j, d: p.d, w: p.w }; };
+  const E = E0.map(at).filter(Boolean), St = S0.map(at).filter(Boolean); if (!E.length || !St.length) return null;
+  const h = (i, j) => Math.min(...E.map(e => Math.abs(X[i] - X[e.i]) + Math.abs(Y[j] - Y[e.j]))), DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+  const dist = new Float64Array(N * 4).fill(Infinity), prev = new Int32Array(N * 4).fill(-1), H = [];
+  const push = (f, s) => { H.push([f, s]); let k = H.length - 1; while (k) { const p = (k - 1) >> 1; if (H[p][0] <= H[k][0]) break; const t = H[p]; H[p] = H[k]; H[k] = t; k = p; } };
+  const pop = () => { const top = H[0], last = H.pop(); if (H.length) { H[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let q = k; if (l < H.length && H[l][0] < H[q][0]) q = l; if (r < H.length && H[r][0] < H[q][0]) q = r; if (q === k) break; const t = H[q]; H[q] = H[k]; H[k] = t; k = q; } } return top; };
+  St.forEach(p => { const s = (p.j * nx + p.i) * 4 + p.d; dist[s] = p.w; push(p.w + h(p.i, p.j), s); });
+  let best = null;
+  while (H.length) { const [f, s] = pop(), nd0 = s >> 2, d = s & 3, i = nd0 % nx, j = (nd0 / nx) | 0, c0 = dist[s]; if (f - h(i, j) > c0 + 1e-6) continue; if (best && f >= best.c) break;
+    E.forEach(e => { if (e.i === i && e.j === j) { const t = c0 + e.w + (e.d === d ? 0 : 2 * BEND); if (!best || t < best.c) best = { c: t, s }; } });
+    for (let k = 0; k < 4; k++) { if (k === (d + 2) % 4) continue; const ni = i + DX[k], nj = j + DY[k]; if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue; const nn = nj * nx + ni; if (bl[nn] || hit(X[i], Y[j], X[ni], Y[nj])) continue;
+      const c = c0 + Math.abs(X[ni] - X[i]) + Math.abs(Y[nj] - Y[j]) + (k === d ? 0 : BEND), ns = nn * 4 + k; if (c < dist[ns]) { dist[ns] = c; prev[ns] = s; push(c + h(ni, nj), ns); } } }
+  if (!best) return null; const P = []; for (let s = best.s; s >= 0; s = prev[s]) { const q = s >> 2; P.push([X[q % nx], Y[(q / nx) | 0]]); } P.reverse();
+  const Q = [P[0]]; for (let k = 1; k < P.length; k++) { const a = Q[Q.length - 1], b = P[k], c = P[k + 1]; if (c && ((a[0] === b[0] && b[0] === c[0]) || (a[1] === b[1] && b[1] === c[1]))) continue; Q.push(b); }
+  return Q.length > 1 ? Q : null;
+}
+function xSecWatch(force) {   // poriadok po každej zmene: kópie hlavičky dostanú vlastnú sekciu, osirelé časti preč, čísla 1, 2, 3 bez dier, karta drží hlavičku, cesta sa prekreslí
+  if (!xApi || xSecDrag || xSecRz || xSecBand) return; const st = xApi.getAppState(); if (st.draggingElement || st.resizingElement || st.editingElement || st.multiElement || st.selectedElementsAreBeingDragged || st.selectionElement) return;
+  const all = xApi.getSceneElementsIncludingDeleted(), live = all.filter(e => !e.isDeleted), S = xSecAll(live); if (!S.size && xSecRt === '' && !live.some(e => xSR(e) === 'route')) return;
+  const nw = window.ExcalidrawLib.newElementWith, ch = new Map(), add = [], get = e => e && (ch.get(e.id) || e), put = (e, x) => ch.set(e.id, nw(get(e), x)), cur = e => e && !get(e).isDeleted ? get(e) : null, W = [];
+  const clone = (o, sid, ox, oy, k) => Object.assign({}, o, { id: 'x' + sid + '-' + k + uid(), x: o.x + ox, y: o.y + oy, customData: Object.assign({}, o.customData, { sid }), seed: (o.seed || 1) + 7, version: 1, versionNonce: 0, groupIds: [], frameId: null, boundElements: null, updated: Date.now() });
+  S.forEach(s => {
+    if (s.dup && s.card) {   // Alt+ťahanie alebo kopírovanie hlavičky: kópia dostane vlastnú kartu a celú hlavičku na svojom mieste (obsah sa nekopíruje)
+      const P0 = xSecPos(s), byOff = new Map();
+      s.dup.forEach(e => { const r = xSR(e), ref = s[r], p = ref && P0[ref.id]; if (!p || r === 'card') { put(e, { isDeleted: true }); return; } const k = Math.round(e.x - p.x) + ',' + Math.round(e.y - p.y); if (!byOff.has(k)) byOff.set(k, []); byOff.get(k).push(e); });
+      byOff.forEach((E, k) => { const [ox, oy] = k.split(',').map(Number), sid = 's' + uid(), have = new Set(E.map(xSR)), c = clone(s.card, sid, ox, oy, 'c'); c.id = 'x' + sid + '-c'; add.push(c);
+        E.forEach(e => put(e, { customData: Object.assign({}, e.customData, { sid }) })); ['badge', 'num', 'title'].forEach(r => { if (!have.has(r) && s[r]) add.push(clone(s[r], sid, ox, oy, r[0])); }); });
+    }
+    if (!s.card) { ['badge', 'num', 'title'].forEach(r => { if (s[r]) put(s[r], { isDeleted: true }); }); return; }
+    const c = s.card, cd = c.customData;
+    if (cd.pod) { if (c.locked) put(c, { locked: false }); return; }
+    if (!s.badge && !s.title) { put(c, { isDeleted: true }); if (s.num) put(s.num, { isDeleted: true }); return; }
+    if (!c.locked) put(c, { locked: true });   // napr. po „Odomknúť všetko“
+    if (!s.badge) { if (s.num) put(s.num, { isDeleted: true }); if (cd.n) put(c, { customData: Object.assign({}, cd, { n: 0 }) }); return; }
+    let n = cd.n || 0, typed = false; if (s.num) { const v = parseInt(String(s.num.text).replace(/\D+/g, ''), 10); if (v > 0 && v < 1000 && v !== n) { n = v; typed = true; } }
+    W.push({ s, n, typed, x: c.x, y: c.y });
+  });
+  // čísla 1, 2, 3 … bez dier a bez dvojíc; napísané číslo presunie sekciu na to miesto, ostatné sa posunú
+  const seq = W.filter(w => !w.typed).sort((p, q) => p.n - q.n || p.y - q.y || p.x - q.x);
+  W.filter(w => w.typed).sort((p, q) => p.n - q.n).forEach(w => seq.splice(Math.max(0, Math.min(seq.length, w.n - 1)), 0, w));
+  seq.forEach((w, i) => { const s = w.s, n = i + 1, c = get(s.card), pen = !!c.customData.pen; if (c.customData.n !== n) put(s.card, { customData: Object.assign({}, c.customData, { n }) });
+    if (!s.num) { const ne = xSecNumEl(s, n, pen); add.push(ne); s.num = ne; } else if (s.num.text !== String(n)) ch.set(s.num.id, xSecNumEl(s, n, pen, s.num)); });
+  // karta ide za hlavičkou (niekto ju posunul), ostatné časti hlavičky sa zarovnajú
+  S.forEach(s => { const c0 = cur(s.card); if (!c0 || c0.customData.pod) return; const hs = { sid: s.sid, badge: cur(s.badge), num: cur(s.num), title: cur(s.title) }, a = hs.badge || hs.title; if (!a) return;
+    const pA = xSecPos(hs, c0)[a.id], dx = a.x - pA.x, dy = a.y - pA.y; if (Math.abs(dx) > .5 || Math.abs(dy) > .5) put(s.card, { x: c0.x + dx, y: c0.y + dy });
+    const P = xSecPos(hs, get(s.card)); [hs.badge, hs.num, hs.title].forEach(e => { if (!e || e === a) return; const q = P[e.id]; if (Math.abs(e.x - q.x) < .5 && Math.abs(e.y - q.y) < .5) return; if (add.includes(e) || ch.get(e.id) === e) Object.assign(e, q); else put(e, q); }); });
+  // cesta: očíslované sekcie podľa poradia
+  const H = [...S.values()].map(s => ({ sid: s.sid, card: cur(s.card), badge: cur(s.badge), num: cur(s.num), title: cur(s.title) })).filter(s => s.card && !s.card.customData.pod && s.card.customData.n && s.badge).sort((p, q) => p.card.customData.n - q.card.customData.n);
+  const on = H.length > 1 && H.every(s => s.card.customData.route !== false), old = live.filter(e => xSR(e) === 'route').sort((p, q) => (p.customData.i || 0) - (q.customData.i || 0)), pen = H.length && H[0].card.customData.pen;
+  const OB = []; S.forEach(s => { const c = cur(s.card); if (!c) return; OB.push(xCardR(c)); const hr = xSecHeadR({ badge: cur(s.badge), num: cur(s.num), title: cur(s.title) }); if (hr) OB.push(hr); });
+  const sig = on ? H.map(s => s.card.customData.n).join(',') + '#' + OB.map(r => r.map(v => Math.round(v)).join(',')).join('|') + (pen ? 'p' : '') : 'off';
+  if (xSecRt === '' && !force && (on ? old.length === H.length - 1 : !old.length)) xSecRt = sig;   // po otvorení tabule: cesta je už nakreslená
+  else if (sig !== xSecRt || (on ? old.length !== H.length - 1 : old.length)) { xSecRt = sig;
+    const NP = on ? H.slice(1).map((s, i) => xSecRoute(H[i], s, OB) || xSecPath(H[i], s)) : [];
+    old.forEach((e, i) => { if (i >= NP.length) put(e, { isDeleted: true }); });
+    NP.forEach((P, i) => { const x = P[0][0], y = P[0][1], pts = P.map(p => [p[0] - x, p[1] - y]), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), o = { x, y, points: pts, width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys), strokeColor: XGOLD, strokeWidth: 4, strokeStyle: 'dashed', roughness: pen ? 1 : 0, roundness: null, opacity: 100, locked: true, isDeleted: false, customData: { k: 'sek', role: 'route', sid: '_', i } };
+      if (old[i]) put(old[i], o); else { const [e] = xConv([Object.assign({ id: 'xr' + uid() + i, type: 'line' }, o)], { regenerateIds: false }); e.locked = true; add.push(e); } }); }
+  old.forEach(e => { if (!e.locked && !(ch.get(e.id) || {}).isDeleted) put(e, { locked: true }); });
+  if (!ch.size && !add.length) return;
+  xSecPut({ elements: xSecOrder(all.map(e => ch.get(e.id) || e).concat(add)) });
+}
+/* vlastné farby: tlačidlo + otvorí výber farby, posledné farby ostanú v lište */
+function xCustBtns(target, cur, ring, have) {   // posledné vlastné farby (bez tých, čo sú už v lište) + tlačidlo „Vlastná farba“
+  const act = { ink: 'x-ink', fill: 'x-fill', scol: 'x-scol', sek: 'x-sfill' }[target], H = new Set((have || []).map(c => c.toLowerCase()));
+  return xCust.filter(c => !H.has(c)).slice(0, 3).map(c => `<button data-a="${act}" data-k="${c}" class="${(cur || '').toLowerCase() === c ? 'on' : ''}" data-tip="Tvoja farba ${c}" aria-label="Tvoja farba ${c}"><u class="${ring ? 'r' : 'f'}" style="--c:${c}"></u></button>`).join('')
+    + `<button data-a="x-cust" data-k="${target}" data-tip="Vlastná farba" aria-label="Vybrať vlastnú farbu"><u class="c"></u></button>`;
+}
+function xCustOpen(b, target) {
+  let inp = $('xcolor'); if (!inp) { inp = document.createElement('input'); inp.type = 'color'; inp.id = 'xcolor'; inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true'); (document.body).appendChild(inp);
+    inp.addEventListener('input', () => xCustApply(inp.value, false)); inp.addEventListener('change', () => xCustApply(inp.value, true)); }
+  const r = b.getBoundingClientRect(), s = xSecCur(), st = xApi.getAppState(), ids = st.selectedElementIds || {}, sel = xApi.getSceneElements().filter(e => ids[e.id]);
+  const cur = target === 'sek' ? s && s.card.backgroundColor : target === 'ink' ? (st.activeTool.type === 'freedraw' ? xPen.c : (sel[0] || {}).strokeColor || st.currentItemStrokeColor) : (sel.find(e => e.backgroundColor && e.backgroundColor !== 'transparent') || {}).backgroundColor || (target === 'scol' ? xCol : st.currentItemBackgroundColor);
+  inp.style.cssText = `position:fixed;left:${Math.round(r.left)}px;top:${Math.round(r.bottom + 6)}px;width:2px;height:2px;opacity:0;pointer-events:none;border:0;padding:0;z-index:60`;
+  inp.dataset.t = target; inp.dataset.sid = s ? s.sid : ''; inp.value = xHex(cur) ? cur.toLowerCase() : '#c9992f';
+  try { inp.showPicker(); } catch (e) { inp.click(); }
+}
+function xCustApply(c, fin) {
+  const inp = $('xcolor'); if (!inp || !xApi || !xHex(c)) return; c = c.toLowerCase(); const t = inp.dataset.t;
+  if (t === 'ink') xInkSet(c, !fin); else if (t === 'fill') xFillSet(c, false, !fin); else if (t === 'scol') xFillSet(c, true, !fin); else if (t === 'sek' && inp.dataset.sid) xSecSet(inp.dataset.sid, { f: c }, !fin);
+  if (fin) { xCust = [c].concat(xCust.filter(x => x !== c)).slice(0, 6); try { localStorage.setItem('pp-xcust', JSON.stringify(xCust)); } catch (e) {} xStyleUpd(true); }
+}
+
+function xSecDbl(e) {   // dvojklik na nadpis ho prepíše, na kruh prepíše číslo
+  if (!xApi) return false; const st = xApi.getAppState(); if (st.editingElement || st.activeTool.type !== 'selection' || xMode) return false;
+  const p = window.ExcalidrawLib.viewportCoordsToSceneCoords({ clientX: e.clientX, clientY: e.clientY }, st), s = xSecAt(p.x, p.y); if (!s) return false;
+  const b = s.badge && xBox(s.badge), onNum = !!(b && p.x >= b[0] - 4 && p.x <= b[2] + 4 && p.y >= b[1] - 4 && p.y <= b[3] + 4); xSecEdit(s.sid, onNum && !!s.num); return true;
+}
+function xSecHover(e) { const b = $('xb'); if (!b || !xApi) return; let on = false; if (!xMode && !xSecDrag && xTool === 'selection' && !e.buttons) { const st = xApi.getAppState(); if (!st.editingElement) { const p = window.ExcalidrawLib.viewportCoordsToSceneCoords({ clientX: e.clientX, clientY: e.clientY }, st); on = !!xSecAt(p.x, p.y); } } if (b.classList.contains('secgrab') !== on) b.classList.toggle('secgrab', on); }
 
 /* ---- ľahšie kreslenie myšou: rovnomerná stopa, vyhladenie, narovnanie čiar, kruhov a rámikov; písanie klávesnicou rukopisným písmom ---- */
 function xResample(P, step) {
@@ -1183,14 +1514,17 @@ function xClientBar() {
 }
 function xSteps() {   // kroky prezentácie: rámy a finančné bloky mimo rámov; poradie podľa čísla v názve rámu, inak po riadkoch zľava
   if (!xApi) return []; const L = window.ExcalidrawLib, els = xApi.getSceneElements(); let S = els.filter(e => e.type === 'frame').map(e => ({ t: e, x: e.x, y: e.y, h: e.height, n: e.name || '' }));
-  S = S.concat(els.filter(e => e.customData && e.customData.fb && e.groupIds && e.groupIds.length && !e.frameId).map(a => { const g = els.filter(e => e.groupIds.includes(a.groupIds[0])), b = L.getCommonBounds(g); return { t: g, x: b[0], y: b[1], h: b[3] - b[1], n: '' }; }));
+  const SC = [...xSecAll(els).values()].filter(s => s.card && !s.pod && (s.badge || s.title)), CR = SC.map(s => xCardR(s.card));
+  SC.forEach(s => { const M = xSecMembers(s.sid, els); if (!M) return; const g = [...M.mv.values()], b = L.getCommonBounds(g); S.push({ t: g, x: b[0], y: b[1], h: b[3] - b[1], n: (s.n ? s.n + ' ' : '') + (s.title ? s.title.text : ''), sek: 1 }); });
+  S = S.concat(els.filter(e => e.customData && e.customData.fb && e.groupIds && e.groupIds.length && !e.frameId && !CR.some(R => xIn(xBox(e), R))).map(a => { const g = els.filter(e => e.groupIds.includes(a.groupIds[0])), b = L.getCommonBounds(g); return { t: g, x: b[0], y: b[1], h: b[3] - b[1], n: '' }; }));
   if (S.length < 2) return S; const num = q => { const m = /^\s*(\d+)/.exec(q.n); return m ? +m[1] : null; };
   if (S.every(q => num(q) !== null)) return S.sort((a, b) => num(a) - num(b));
+  const NS = S.filter(q => q.sek && num(q) !== null).sort((a, b) => num(a) - num(b)); S = S.filter(q => !NS.includes(q)); if (S.length < 2) return NS.concat(S);
   S.sort((a, b) => a.y - b.y); const hh = S.map(q => q.h).sort((a, b) => a - b), tol = (hh[hh.length >> 1] || 1) * .6; let row = 0, y0 = S[0].y; S.forEach(q => { if (q.y - y0 > tol) { row++; y0 = q.y; } q.r = row; });
-  return S.sort((a, b) => a.r - b.r || a.x - b.x);
+  return NS.concat(S.sort((a, b) => a.r - b.r || a.x - b.x));
 }
 function xStepGo(d) {
-  const S = xSteps(); if (!S.length) return toast('Kroky vzniknú z rámov (nástroj Rám, F) alebo z finančných blokov');
+  const S = xSteps(); if (!S.length) return toast('Kroky vzniknú zo sekcií (S), z rámov (F) alebo z finančných blokov');
   const k = Math.max(0, Math.min(S.length - 1, xStep < 0 ? (d > 0 ? 0 : S.length - 1) : xStep + d)); if (k === xStep) return; xStep = k;
   const t = S[k].t, bb = window.ExcalidrawLib.getCommonBounds(Array.isArray(t) ? t : [t]); xViewTo(bb, 84); const c = $('xclient'); if (c) c.dataset.sig = ''; xClientBar();
 }
@@ -1764,7 +2098,7 @@ async function xClientPng() {
 function xPdfGroups() {
   const all = xApi.getSceneElements().filter(e => e.type !== 'frame'), S = xSteps(); if (S.length < 2) return all.length ? [all] : [];
   const G = S.map(s => Array.isArray(s.t) ? s.t.filter(e => e.type !== 'frame') : all.filter(e => e.frameId === s.t.id)).filter(g => g.length), used = new Set(); G.forEach(g => g.forEach(e => used.add(e.id)));
-  const rest = all.filter(e => !used.has(e.id)); if (rest.length) G.push(rest);   // voľné poznámky mimo krokov: na konci jedna strana len s nimi (celá tabuľa by bola nečitateľne malá)
+  const rest = all.filter(e => !used.has(e.id) && xSR(e) !== 'route'); if (rest.length) G.push(rest);   // voľné poznámky mimo krokov: na konci jedna strana len s nimi (celá tabuľa by bola nečitateľne malá)
   return G;
 }
 async function xPdfPage(els, k, n, G) {
