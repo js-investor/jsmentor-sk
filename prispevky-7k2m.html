@@ -41,6 +41,7 @@ h1 { font-family: "Calvino"; font-weight: 700; font-size: 38px; line-height: 1.0
 .btns { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
 .btn { font-weight: 600; font-size: 14px; padding: 11px 16px 9px; border-radius: 11px; border: 1px solid var(--bd); background: var(--sf2); color: var(--tx); white-space: nowrap; display: inline-block; text-align: center; }
 .btn:hover { border-color: rgba(243,233,221,.25); }
+.btn[disabled] { opacity: .6; cursor: progress; }
 .btn.p { background: linear-gradient(180deg, #f1d28c, #d6aa55); border-color: transparent; color: #1a1512; box-shadow: 0 8px 20px rgba(201,154,69,.22); }
 .btn.sm { padding: 7px 12px 5px; font-size: 12.5px; border-radius: 9px; } .btn.ok { background: var(--okbg); border-color: transparent; color: var(--ok); } .btn.dng { color: var(--red); }
 .crumb { font-size: 13px; color: var(--mu); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; } .crumb em { margin-left: auto; font-style: normal; color: var(--ok); font-weight: 500; }
@@ -134,7 +135,8 @@ input[type=date].in { color-scheme: dark; }
 .cpt { border: 1px solid var(--bd); background: var(--sf2); border-radius: 14px; padding: 13px 14px; }
 .cpt h6 { display: flex; align-items: center; margin: 0 0 6px; color: var(--gold); font-weight: 700; } .cpt h6 button { margin-left: auto; font: 600 12.5px "Matter"; letter-spacing: 0; text-transform: none; color: #1a1512; background: var(--gold); padding: 5px 11px 3px; border-radius: 8px; }
 .cpt textarea { width: 100%; background: none; border: 0; outline: 0; resize: none; overflow: hidden; font-size: 15px; line-height: 1.45; min-height: 66px; display: block; } .cpt textarea::placeholder { color: var(--fa); }
-.fld { display: grid; gap: 6px; margin-top: 16px; } .fld > span { font-size: 12.5px; color: var(--mu); }
+.fld { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 16px; } .fld > span { font-size: 12.5px; color: var(--mu); }
+@media (max-width: 420px) { .fld .seg button { padding: 7px 8px 5px; font-size: 12.5px; } } @media (max-width: 370px) { .fld .seg button { padding: 7px 6px 5px; font-size: 12px; } }   /* prepínač účtu sa na telefóne zmestí do panelu */
 .path { font-size: 12px; color: var(--fa); line-height: 1.4; margin-top: 16px; word-break: break-word; }
 /* nápady */
 .idea { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--bd); background: var(--sf); border-radius: 14px; padding: 13px 14px; margin-top: 8px; }
@@ -760,7 +762,7 @@ function vInstagram() {
 }
 function vPost() {
   const p = byId[R.a]; if (!p) return `<p class="empty">Tento príspevok tu nie je. <a class="btn sm" href="#instagram">Späť</a></p>`;
-  const s = st(p.id); slide = Math.min(Math.max(1, slide), p.n);
+  const s = st(p.id); slide = Math.min(Math.max(1, slide), p.n); if (!isReel(p)) dlSoon(p);
   const ths = p.n > 1 ? `<div class="ths">${Array.from({ length: p.n }, (_, i) => `<button class="${i + 1 === slide ? 'on' : ''}" data-a="slide" data-n="${i + 1}" aria-label="Obrázok ${i + 1}"><img src="${file(p, i + 1)}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
   return `<a class="crumb" href="#instagram">‹ Instagram</a>
   <div class="det"><div><div class="view" id="view"><img id="vimg" src="${file(p, slide)}" alt="${esc(p.name)}">${p.n > 1 ? `<span class="cnt" id="vcnt">${slide} / ${p.n}</span><button class="pv" data-a="slide" data-n="prev" aria-label="Predošlý">‹</button><button class="nx" data-a="slide" data-n="next" aria-label="Ďalší">›</button>` : ''}</div>${ths}</div>
@@ -769,9 +771,9 @@ function vPost() {
     <button type="button" class="lnk" data-a="sel-go" data-id="${p.id}">Označiť viac naraz</button>
     <div class="fld"><span>Účet</span><div class="seg" style="width:max-content;max-width:100%;flex-wrap:wrap">${ACC.map(([k, n]) => `<button class="${accOf(p) === k ? 'on' : ''}" data-a="post-acc" data-id="${p.id}" data-k="${k}">${n}</button>`).join('')}</div></div>
     <div class="cpt" style="margin-top:16px"><h6 class="lbl">Popisok<button type="button" data-a="post-copy" data-id="${p.id}">Kopírovať</button></h6><textarea data-grow data-i="post-cap" data-id="${p.id}" placeholder="Sem napíš popisok…">${esc(s.cap ?? p.cap ?? '')}</textarea></div>
-    <div class="btns" style="margin:12px 0 0;width:100%">${isReel(p) ? '' : `<button class="btn" style="flex:1" data-a="post-dl" data-id="${p.id}">Stiahnuť ${p.n === 1 ? 'obrázok' : 'všetkých ' + p.n}</button>`}</div>
+    <div class="btns" style="margin:12px 0 0;width:100%">${isReel(p) ? '' : `<button class="btn" style="flex:1" data-a="post-dl" data-id="${p.id}"${DLW.has(p.id) ? ' disabled' : ''}>${dlBtnTxt(p)}</button>${p.n > 1 ? `<button class="btn" id="dl1" data-a="post-dl1" data-id="${p.id}"${DLW.has(p.id + '#1') ? ' disabled' : ''}>Len obrázok ${slide}</button>` : ''}`}</div>
     <label class="fld"><span>Poznámka</span><textarea class="in note" data-i="post-note" data-id="${p.id}" placeholder="Čokoľvek k tomuto príspevku">${esc(s.note || '')}</textarea></label>
-    <p class="path">${isReel(p) ? 'Video je v počítači: ' : 'Plná kvalita je v počítači: '}${esc(p.kde || '')}</p></div></div>`;
+    <p class="path">${isReel(p) ? 'Video je v počítači: ' : 'Stiahne sa v kvalite pre Instagram (najviac 1440 px). Originál je v počítači: '}${esc(p.kde || '')}</p></div></div>`;
 }
 
 /* ---- Videá ---- */
@@ -3000,13 +3002,49 @@ function vTema() { const name = R.a, L = vids().filter(v => (v.topic || '').trim
 
 /* ---- akcie ---- */
 function newVideo(kind, extra) { const id = uid(); set('video', id, Object.assign({ title: '', kind, ts: Date.now(), prod: {}, ch: {} }, extra)); location.hash = '#video/' + id; }
-function showSlide(p) { const im = $('vimg'); if (!im) return; im.src = file(p, slide); const c = $('vcnt'); if (c) c.textContent = slide + ' / ' + p.n; document.querySelectorAll('.ths button').forEach((b, i) => b.classList.toggle('on', i + 1 === slide)); }
-async function downloadAll(p) {
-  const names = Array.from({ length: p.n }, (_, i) => p.id + '-' + String(i + 1).padStart(2, '0') + '.jpg');
-  try { if (navigator.canShare && matchMedia('(pointer: coarse)').matches) { const files = await Promise.all(names.map(async (n, i) => new File([await (await fetch(file(p, i + 1))).blob()], n, { type: 'image/jpeg' })));
-      if (navigator.canShare({ files })) { await navigator.share({ files }); return; } } } catch (e) { if (e && e.name === 'AbortError') return; }
-  names.forEach((n, i) => setTimeout(() => { const a = document.createElement('a'); a.href = file(p, i + 1); a.download = n; document.body.appendChild(a); a.click(); a.remove(); }, i * 350));
-  toast(p.n === 1 ? 'Sťahujem obrázok' : 'Sťahujem ' + p.n + ' obrázkov');
+function showSlide(p) { const im = $('vimg'); if (!im) return; im.src = file(p, slide); const c = $('vcnt'); if (c) c.textContent = slide + ' / ' + p.n; document.querySelectorAll('.ths button').forEach((b, i) => b.classList.toggle('on', i + 1 === slide)); const d1 = $('dl1'); if (d1) d1.textContent = 'Len obrázok ' + slide; }
+/* sťahovanie: na počítači celý príspevok ako jeden ZIP (Chrome viac súborov za sebou blokuje), na telefóne Zdieľať → Uložiť obrázky; aj jeden obrázok.
+   Súbory sa načítajú do pamäte hneď po otvorení príspevku (max. 3 príspevky), aby sa klik vybavil okamžite a telefón mal zdieľanie ešte v rámci ťuknutia. */
+const DLF = new Map(), DLQ = new Map(), DLW = new Set(); let dlTm = 0, CRCT = null;
+const dlPhone = () => !!(navigator.canShare && window.matchMedia && matchMedia('(pointer: coarse)').matches);
+const dlName = (p, i) => p.n === 1 ? p.id + '.jpg' : p.id + '-' + String(i).padStart(2, '0') + '.jpg';
+const dlHas = (p, i) => DLF.has(p.id + '/' + i);
+const dlBtnTxt = p => DLW.has(p.id) ? 'Pripravujem ' + Array.from({ length: p.n }, (_, i) => i + 1).filter(i => dlHas(p, i)).length + ' / ' + p.n + '…' : 'Stiahnuť ' + (p.n === 1 ? 'obrázok' : (p.n < 5 ? 'všetky ' : 'všetkých ') + p.n);
+function dlLbl(p) { const b = document.querySelector('[data-a="post-dl"][data-id="' + p.id + '"]'), b1 = $('dl1'); if (b) { b.textContent = dlBtnTxt(p); b.disabled = DLW.has(p.id); } if (b1) b1.disabled = DLW.has(p.id + '#1'); }
+function crc32(u) { if (!CRCT) { CRCT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRCT[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function dlTrim(keep) { const ids = []; DLF.forEach((f, k) => { const id = k.slice(0, k.lastIndexOf('/')); if (!ids.includes(id)) ids.push(id); });
+  ids.filter(id => id !== keep).slice(0, Math.max(0, ids.length - 3)).forEach(id => [...DLF.keys()].forEach(k => { if (k.startsWith(id + '/')) DLF.delete(k); })); }
+function dlOne(p, i) { const k = p.id + '/' + i; if (DLF.has(k)) return Promise.resolve(DLF.get(k));
+  if (!DLQ.has(k)) DLQ.set(k, fetch(file(p, i)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+    .then(ab => { const u8 = new Uint8Array(ab), f = { name: dlName(p, i), u8, crc: crc32(u8) }; DLF.set(k, f); dlTrim(p.id); if (DLW.has(p.id)) dlLbl(p); return f; })
+    .finally(() => DLQ.delete(k)));
+  return DLQ.get(k); }
+function dlMany(p, L) { const q = L.slice(), run = async () => { while (q.length) await dlOne(p, q.shift()); }; return Promise.all([run(), run(), run()]); }   // po troch, aby postup išiel plynulo
+function dlSoon(p) { clearTimeout(dlTm); dlTm = setTimeout(() => { if (R.v === 'post' && byId[R.a] === p) dlMany(p, Array.from({ length: p.n }, (_, i) => i + 1)).catch(() => {}); }, 900); }
+function zipStore(F) {   // ZIP bez kompresie (JPG sa už nezmenší), mená súborov v UTF-8
+  const enc = new TextEncoder(), d = new Date(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const W = (v, L) => L.forEach(([o, x, n]) => n === 4 ? v.setUint32(o, x, true) : v.setUint16(o, x, true)), parts = [], cen = []; let off = 0;
+  F.forEach(f => { const nm = enc.encode(f.name), sz = f.u8.length, h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+    W(h, [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, f.crc, 4], [18, sz, 4], [22, sz, 4], [26, nm.length, 2], [28, 0, 2]]);
+    W(c, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, f.crc, 4], [20, sz, 4], [24, sz, 4], [28, nm.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]);
+    parts.push(h, nm, f.u8); cen.push(c, nm); off += 30 + nm.length + sz; });
+  const e = new DataView(new ArrayBuffer(22)); W(e, [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, F.length, 2], [10, F.length, 2], [12, cen.reduce((t, x) => t + x.byteLength, 0), 4], [16, off, 4], [20, 0, 2]]);
+  return new Blob(parts.concat(cen, [e]), { type: 'application/zip' }); }
+function dlSave(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+async function dlPost(p, one) {
+  if (!p || isReel(p)) return; const w = one ? p.id + '#1' : p.id; if (DLW.has(w)) return;
+  const L = one ? [one] : Array.from({ length: p.n }, (_, i) => i + 1);
+  if (!L.every(i => dlHas(p, i))) {   // ešte nie je v pamäti: počkať, tlačidlo ukazuje postup
+    DLW.add(w); dlLbl(p);
+    try { await dlMany(p, L); } catch (e) { DLW.delete(w); dlLbl(p); return toast('Stiahnutie sa nepodarilo, skús to znova'); }
+    DLW.delete(w); dlLbl(p); }
+  const F = L.map(i => DLF.get(p.id + '/' + i)); if (F.some(f => !f)) return toast('Stiahnutie sa nepodarilo, skús to znova');
+  if (dlPhone()) { const files = F.map(f => new File([f.u8], f.name, { type: 'image/jpeg' })); let ok = false; try { ok = navigator.canShare({ files }); } catch (e) {}
+    if (ok) { try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === 'AbortError') return;
+      if (e && e.name === 'NotAllowedError') return toast(F.length === 1 ? 'Obrázok je pripravený, ťukni ešte raz' : 'Obrázky sú pripravené, ťukni ešte raz'); } } }
+  if (F.length === 1) dlSave(new Blob([F[0].u8], { type: 'image/jpeg' }), F[0].name); else dlSave(zipStore(F), p.id + '.zip');
+  toast(F.length === 1 ? 'Sťahujem ' + F[0].name : 'Sťahujem ' + p.id + '.zip, ' + F.length + ' ' + pl(F.length, 'obrázok', 'obrázky', 'obrázkov'));
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, id = b.dataset.id;
@@ -3034,7 +3072,8 @@ document.addEventListener('click', e => {
   else if (a === 'yt-never') { setCh(id, 'yt', { never: false }); toast('Video môže ísť na YouTube', () => setCh(id, 'yt', { never: true })); }
   else if (a === 'post-pub') { const s = st(id), old = s.pub || 0; set('post', id, { pub: old ? 0 : today() }); toast(old ? 'Zverejnenie zrušené' : 'Označené ako zverejnené', () => set('post', id, { pub: old })); }
   else if (a === 'post-copy') { const t = st(id).cap ?? byId[id].cap ?? ''; if (!t.trim()) return toast('Popisok je prázdny'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Popisok skopírovaný'), () => toast('Kopírovanie sa nepodarilo')); return; }
-  else if (a === 'post-dl') return void downloadAll(byId[id]);
+  else if (a === 'post-dl') return void dlPost(byId[id]);
+  else if (a === 'post-dl1') return void dlPost(byId[id], slide);
   else if (a === 'slide') { const p = byId[R.a], n = b.dataset.n; slide = n === 'prev' ? (slide > 1 ? slide - 1 : p.n) : n === 'next' ? (slide < p.n ? slide + 1 : 1) : +n; return showSlide(p); }
   else if (a === 'v-kind') set('video', id, { kind: b.dataset.k });
   else if (a === 'v-prod') { const v = S.videos[id]; set('video', id, { prod: Object.assign({}, v.prod, { [b.dataset.k]: !(v.prod || {})[b.dataset.k] }) }); }
