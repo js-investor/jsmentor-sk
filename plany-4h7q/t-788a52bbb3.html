@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<title>Finančný plán</title>
+<style>
+@font-face{font-family:"Matter";src:url("/assets/fonts/matter/Matter-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Matter";src:url("/assets/fonts/matter/Matter-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#f3eee8;color:#3f2e24;font-family:"Matter",-apple-system,"Helvetica Neue",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+main{width:100%;max-width:400px}
+.zn{font-size:14px;color:#8a7566;margin:0 0 12px}
+h1{font-size:34px;line-height:1.15;font-weight:600;margin:0 0 10px}
+p{font-size:17px;line-height:1.5;margin:0 0 28px;color:#5d4a3d}
+label{display:block;font-size:15px;font-weight:600;margin:0 0 8px}
+input{width:100%;height:54px;border:1.5px solid #cdbfae;border-radius:12px;background:#fffcf7;color:#3f2e24;font:inherit;font-size:18px;padding:0 16px}
+input:focus-visible{outline:3px solid #c9a35a;outline-offset:2px;border-color:#3f2e24}
+button{width:100%;height:54px;margin-top:14px;border:0;border-radius:12px;background:#3f2e24;color:#f3eee8;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+button:focus-visible{outline:3px solid #c9a35a;outline-offset:2px}
+button:disabled{opacity:.6;cursor:default}
+button:active:not(:disabled){transform:scale(.98)}
+.st{min-height:24px;margin:14px 0 0;font-size:15px;color:#ab4132}
+.st.ok{color:#5d4a3d}
+</style>
+</head>
+<body>
+<main>
+<div class="zn">JS Mentor</div>
+<h1>Finančný plán</h1>
+<p>Plán je len pre teba. Otvoríš ho heslom, ktoré si dostal.</p>
+<form id="f" autocomplete="off">
+<label for="h">Heslo</label>
+<input id="h" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus />
+<button id="b" type="submit">Otvoriť plán</button>
+<div class="st" id="s" role="status" aria-live="polite"></div>
+</form>
+</main>
+<script>
+(function () {
+  var BIN = "t-788a52bbb3.bin", SALT = "o2zu/ynG/gvctEOAeM2jZw==", IV = "liR0PdFJsV80yVWk", ITER = 600000, KLUC = "plan-heslo:" + BIN;
+  var f = document.getElementById("f"), h = document.getElementById("h"), b = document.getElementById("b"), s = document.getElementById("s");
+  function b64(t) { var r = atob(t), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function stav(t, ok) { s.textContent = t; s.className = ok ? "st ok" : "st"; }
+  var data = null;
+  function nacitaj() {
+    if (!data) data = fetch(BIN.replace(/^/, location.pathname.replace(/[^/]*$/, ""))).then(function (r) { if (!r.ok) throw new Error("siet"); return r.arrayBuffer(); });
+    data.catch(function () { data = null; });
+    return data;
+  }
+  function otvor(heslo, ticho) {
+    heslo = heslo.trim().replace(/\.+$/, "").normalize("NFC");
+    if (!heslo) { if (!ticho) stav("Napíš heslo."); return Promise.resolve(false); }
+    if (!window.crypto || !crypto.subtle) { stav("Tento prehliadač plán neotvorí. Skús Chrome alebo Safari."); return Promise.resolve(false); }
+    b.disabled = true; if (!ticho) stav("Otváram…", true);
+    var buf;
+    return nacitaj().then(function (d) {
+      buf = d;
+      return crypto.subtle.importKey("raw", new TextEncoder().encode(heslo), "PBKDF2", false, ["deriveKey"]);
+    }).then(function (k) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(SALT), iterations: ITER, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    }).then(function (k) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(IV) }, k, buf).then(function (p) { return p; }, function () { throw new Error("heslo"); });
+    }).then(function (p) {
+      try { sessionStorage.setItem(KLUC, heslo); } catch (e) {}
+      var html = new TextDecoder().decode(p);
+      document.open(); document.write(html); document.close();
+      return true;
+    }).catch(function (e) {
+      b.disabled = false;
+      try { sessionStorage.removeItem(KLUC); } catch (x) {}
+      if (!ticho || e.message !== "heslo") stav(e.message === "heslo" ? "Heslo nesedí. Skús to ešte raz." : "Plán sa nepodarilo načítať. Skontroluj pripojenie a skús znova.");
+      if (e.message === "heslo" && !ticho) { h.select(); }
+      return false;
+    });
+  }
+  f.addEventListener("submit", function (e) { e.preventDefault(); otvor(h.value, false); });
+  nacitaj();
+  var ulozene = null; try { ulozene = sessionStorage.getItem(KLUC); } catch (e) {}
+  if (ulozene) otvor(ulozene, true);
+})();
+</script>
+</body>
+</html>
