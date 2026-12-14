@@ -61,6 +61,7 @@ a,button,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation
 :focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 .dk :focus-visible{outline-color:var(--gold)}.dk .a-bar :focus-visible,.dk .v-list :focus-visible{outline-color:var(--ink)}
 .nw{white-space:nowrap}
+#CookiebotWidget{transition:bottom .3s ease!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:16px;top:-80px;z-index:20;padding:13px 18px;border-radius:12px;background:var(--ivory);color:var(--ink);font:600 15px/1 var(--sans)}.skip:focus{top:12px}
 .w{width:min(1160px,calc(100% - 2*var(--gut)));margin-left:auto;margin-right:auto}
@@ -305,6 +306,8 @@ a,button,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation
 .ph{display:block;width:min(100%,460px);margin-left:auto;margin-right:auto}
 .m-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;align-items:center;gap:12px;padding:12px calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));background:#fffcf7;box-shadow:0 -1px 0 var(--line),0 -18px 40px -22px rgba(0,0,0,.5);transform:translateY(110%);visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s}
 .m-sticky.on{transform:none;visibility:visible;transition:transform .28s ease,visibility 0s}
+/* okrúhla ikonka cookies (Cookiebot) sedí vľavo dole: keď je lišta hore, zdvihne sa nad ňu, inak jej zakryje text */
+html.bar-on #CookiebotWidget{bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
 .m-sticky div{flex:1;min-width:0;font:600 14px/1.25 var(--sans);color:var(--ink)}.m-sticky small{display:block;font:400 12px/1.3 var(--sans);color:var(--cap)}
 .m-sticky .btn{flex:none;height:46px;padding:0 18px;font-size:15px}
 }
@@ -599,6 +602,7 @@ a,button,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation
       var near = hideEls.some(function (el) { var r = el.getBoundingClientRect(); return r.top < vh * 0.85 && r.bottom > vh * 0.1; });
       var on = past && !near;
       bar.classList.toggle("on", on); bar.setAttribute("aria-hidden", on ? "false" : "true");
+      document.documentElement.classList.toggle("bar-on", on);      // ikonka cookies sa podľa toho zdvihne nad lištu (ako na /renta/dakujem)
       if (link) link.tabIndex = on ? 0 : -1;
     };
     var onScroll = function () { if (!ticking) { ticking = true; w.requestAnimationFrame(paint); } };
