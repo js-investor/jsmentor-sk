@@ -14,5 +14,6 @@ Disallow: /prispevky-7k2m
 Disallow: /assets/prispevky-7k2m/
 Disallow: /nove-9k4t
 Disallow: /plany-4h7q
+Disallow: /renta2.0
 
 Sitemap: https://www.jsmentor.sk/sitemap.xml
