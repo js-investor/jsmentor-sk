@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preload" href="/assets/fonts/calvino/Calvino-Bold.otf" as="font" type="font/otf" crossorigin />
 <link rel="preload" href="/assets/fonts/matter/Matter-Regular.ttf" as="font" type="font/ttf" crossorigin />
-<link rel="preload" href="/assets/images/renta/hero-renta.webp" as="image" type="image/webp" />
+<link rel="preload" href="/assets/images/renta2/titulka-nekonecna-renta.webp?v=2" as="image" type="image/webp" />
 <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");</script>
 <script src="/js/umami.js"></script>
 <script>
@@ -404,6 +404,17 @@ html.bar-on #CookiebotWidget{bottom:calc(80px + env(safe-area-inset-bottom,0px))
 .p-fin .chips{margin-top:18px;gap:6px}.p-fin .chips .pill{height:32px;gap:6px;padding:0 10px 0 8px;font-size:12px}.p-fin .chips .pill .e{font-size:14px}
 .ftr{padding:44px 0 40px}.ftr .fg{grid-template-columns:1fr;gap:18px}.ftr img{height:32px}.ftr .legal{margin-top:24px;font-size:12px}
 }
+/* úvodné video na malých mobiloch: menšie tlačidlo Prehrať, aby sa nedotýkalo tretieho riadku nadpisu na titulke (15. 12. 2026) */
+@media (max-width:430px){
+.a-hero .vid .play{left:10px;bottom:10px;height:40px;gap:8px;padding:0 14px 0 4px;font-size:13px}
+.a-hero .vid .play i{width:32px;height:32px}
+.a-hero .vid .play i::before{border-left-width:10px;border-top-width:6px;border-bottom-width:6px;margin-left:2px}
+}
+@media (max-width:359px){
+.a-hero .vid .play{left:8px;bottom:8px;height:36px;gap:7px;padding:0 12px 0 4px;font-size:12.5px}
+.a-hero .vid .play i{width:28px;height:28px}
+.a-hero .vid .play i::before{border-left-width:9px;border-top-width:5.5px;border-bottom-width:5.5px}
+}
 
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}.btn .sp{animation:none}}
@@ -424,7 +435,7 @@ html.bar-on #CookiebotWidget{bottom:calc(80px + env(safe-area-inset-bottom,0px))
   <h1>Zisti, ako môžeš získať doživotnú rentu <em>2 000 €</em> vďaka pasívnemu investovaniu</h1>
   <p class="lede">Dvojhodinový praktický kurz zadarmo. Pošlem ti ho na e-⁠mail.</p>
   <div class="vid"><button class="vid-b" type="button" data-vimeo="1250450908" data-hash="9a9bb75142" data-title="Úvodné video ku kurzu o rente" data-umami-event="video_play" data-umami-event-section="hero" aria-label="Prehrať úvodné video, 3 minúty">
-   <picture><source srcset="/assets/images/renta/hero-renta.webp" type="image/webp" /><img src="/assets/images/renta/hero-renta.jpg" alt="" width="2000" height="1125" fetchpriority="high" decoding="async" /></picture>
+   <picture><source srcset="/assets/images/renta2/titulka-nekonecna-renta.webp?v=2" type="image/webp" /><img src="/assets/images/renta2/titulka-nekonecna-renta.jpg?v=2" alt="" width="2000" height="1125" fetchpriority="high" decoding="async" /></picture>
    <span class="play"><i></i>Prehrať video · 3:05</span></button></div>
   <div class="a-bar" id="kurz" data-bar-hide><form class="form row kurz-form" id="kurz-form-1" method="POST" action="/api/renta" data-umami-form="renta-kurz" data-done="/renta/dakujem" data-inline-errors novalidate><p class="f-hp" aria-hidden="true"><label>Nevypĺňaj toto pole: <input name="website" tabindex="-1" autocomplete="off" /></label></p><input type="hidden" name="stranka" value="/renta2.0" /><div class="fi fi--meno"><label class="vh" for="f1-meno">Meno</label><input class="in" id="f1-meno" name="meno" type="text" placeholder="Meno" autocomplete="given-name" autocapitalize="words" required aria-describedby="f1-meno-e" /><p class="f-err" id="f1-meno-e" data-error-for="meno" role="alert" hidden></p></div><div class="fi fi--mail"><label class="vh" for="f1-email">E-⁠mail, na ktorý ti pošlem kurz</label><input class="in" id="f1-email" name="email" type="email" placeholder="Kam ti pošlem kurz?" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" required aria-describedby="f1-email-e" /><p class="f-err" id="f1-email-e" data-error-for="email" role="alert" hidden></p></div><button class="btn" type="submit" data-umami-event="click_renta_cta" data-umami-event-section="hero"><span data-label>Chcem bezplatný kurz</span><span class="ar" aria-hidden="true">→</span><span class="sp" aria-hidden="true"></span></button><p class="f-error" role="alert" hidden></p></form></div>
   <div class="a-under"><ul class="chips"><li class="pill"><span class="e" aria-hidden="true">✅</span>100 % zadarmo</li><li class="pill"><span class="e" aria-hidden="true">🎁</span>Bonus: rentová kalkulačka</li><li class="pill"><span class="e" aria-hidden="true">⭐</span>4,9/5 hodnotenie · 200+ klientov</li></ul>
