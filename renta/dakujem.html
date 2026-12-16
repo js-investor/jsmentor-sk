@@ -1749,6 +1749,52 @@ html.on-light .dots a:hover, html.on-light .dots a.is-on { background: #3f2e24; 
   });
 
   // video: náhľad s tlačidlom, prehrávač (Vimeo alebo YouTube) sa načíta až po kliknutí
+// Vimeo prehrávač po kliknutí na titulku; na konci sa hneď vráti naša titulka.
+// Ivan 16. 12. 2026: „aby sa na konci videa nič neukazovalo“. Vimeo po skončení ukazuje „More from Ivan Jašík“ a ďalšie videá,
+// preto prehrávač odstránime tesne (60 ms) pred koncom a jeho záverečná obrazovka sa nikdy nestihne zobraziť.
+var vimeoHraj = function (box, btn, v, on) {
+  var d = document, w = window, O = "https://player.vimeo.com", f = d.createElement("iframe");
+  var over = false, hra = false, timer = 0, rate = 1, zostava = Infinity;
+  on = on || {};
+  f.src = O + "/video/" + v.id + "?autoplay=1&badge=0&autopause=0&player_id=0&app_id=58479&dnt=1&title=0&byline=0&portrait=0" + (v.hash ? "&h=" + v.hash : "");
+  f.setAttribute("allow", "autoplay; fullscreen; picture-in-picture; clipboard-write");
+  f.setAttribute("allowfullscreen", "");
+  f.setAttribute("title", v.title || "Video");
+  var send = function (m, x) { try { f.contentWindow.postMessage(JSON.stringify(x === undefined ? { method: m } : { method: m, value: x }), O); } catch (e) {} };
+  var stop = function (koniec) {
+    if (over) return;
+    over = true; clearTimeout(timer); w.removeEventListener("message", msg);
+    btn.hidden = false;                                        // titulka je späť skôr, než prehrávač zmizne
+    if (f.parentNode) f.parentNode.removeChild(f);              // odstránenie zároveň ukončí režim celej obrazovky
+    box.classList.remove("is-playing");
+    if (koniec === true && on.end) on.end();
+  };
+  var strazca = function () {
+    clearTimeout(timer);
+    if (hra && zostava < 600) timer = setTimeout(function () { stop(true); }, Math.max(0, zostava / rate - 60));
+  };
+  var msg = function (e) {
+    if (e.origin !== O || e.source !== f.contentWindow) return;
+    var m = e.data;
+    if (typeof m === "string") { try { m = JSON.parse(m); } catch (x) { return; } }
+    if (!m || !m.event) return;
+    var t = m.data || {};
+    if (m.event === "ready") ["timeupdate", "play", "pause", "ended", "playbackratechange"].forEach(function (n) { send("addEventListener", n); });
+    else if (m.event === "ended" || m.event === "finish") stop(true);
+    else if (m.event === "play") { hra = true; }
+    else if (m.event === "playbackratechange") { rate = t.playbackRate || 1; strazca(); }
+    else if (m.event === "pause") { hra = false; clearTimeout(timer); if (zostava < 200) stop(true); }
+    else if (m.event === "timeupdate" || m.event === "playProgress") {
+      if (!t.duration) return;
+      zostava = (t.duration - t.seconds) * 1000;
+      if (on.time) on.time(t.seconds, t.duration);
+      strazca();
+    }
+  };
+  w.addEventListener("message", msg);
+  box.appendChild(f); btn.hidden = true; box.classList.add("is-playing");
+  return { stop: stop, pause: function () { send("pause"); } };
+};
   var screen = document.getElementById("vid");
   if (screen) {
     var play = screen.querySelector(".screen-play");
@@ -1756,6 +1802,7 @@ html.on-light .dots a:hover, html.on-light .dots a.is-on { background: #3f2e24; 
       if (screen.classList.contains("is-playing")) return;
       var vimeo = screen.getAttribute("data-vimeo"), hash = screen.getAttribute("data-hash"), yt = screen.getAttribute("data-youtube");
       if (!vimeo && !yt) return;
+      if (vimeo) { vimeoHraj(screen, play, { id: vimeo, hash: hash, title: screen.getAttribute("data-title") }); return; }
       var f = document.createElement("iframe");
       if (vimeo) f.src = "https://player.vimeo.com/video/" + vimeo + "?autoplay=1&badge=0&autopause=0&player_id=0&app_id=58479&dnt=1" + (hash ? "&h=" + hash : "");
       else f.src = "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1&rel=0&modestbranding=1";
