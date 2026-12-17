@@ -3,6 +3,14 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/rok",
+      "destination": "https://tvoj-rok.jsmentor.workers.dev/rok"
+    },
+    {
+      "source": "/rok/:path*",
+      "destination": "https://tvoj-rok.jsmentor.workers.dev/rok/:path*"
+    },
+    {
       "source": "/bonusy/(.*)",
       "destination": "/bonusy"
     }
@@ -316,6 +324,15 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/rok/(.*)",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "0"
         }
       ]
     }
