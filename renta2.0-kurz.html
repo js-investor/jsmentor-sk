@@ -966,6 +966,86 @@ html.is-kino { overflow: hidden; }
   #rk-rows .rk-row-txt small { grid-column: 1; margin-top: 0.375rem; }
   #rk-rows .rk-row-time { grid-column: 2; grid-row: 1 / span 3; font-size: 0.9375rem; }
 }
+
+/* ===== Okno kapitoly podľa návrhu A „Len video“ (Ivan 17. 12. 2026: „áno, dajme A“). Okno patrí videu: pod ním názov,
+   „Mám pozreté“ a ďalšia kapitola, zhrnutie sa rozbalí na klik, výzva je jeden riadok pod tenkou čiarou. Bez hnedej a bielej karty. ===== */
+#rk-kino .rk-more, #rk-kino .rk-desc, #rk-kino .rk-kick-a { display: none; }
+#rk-kino .rk-kino-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+#rk-kino .rk-kino-close { width: 2.75rem; height: 2.75rem; background: transparent; color: var(--l-ink); box-shadow: inset 0 0 0 1.5px var(--l-line-2); }
+#rk-kino .rk-kino-close:hover { background: rgba(63, 46, 36, 0.06); }
+#rk-kino .rk-kino-close svg { width: 1.125rem; height: 1.125rem; }
+#rk-kino .rk-info { margin-top: 1.25rem; }
+#rk-kino .rk-title { margin-top: 0; font-size: 1.625rem; line-height: 1.12; }
+#rk-kino .rk-sum { margin-top: 0.375rem; }
+#rk-kino .rk-sum[hidden] { display: none; }
+#rk-kino .rk-sum summary { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.25rem; list-style: none; cursor: pointer; font-size: 0.9375rem; font-weight: 600; color: var(--l-body); -webkit-tap-highlight-color: transparent; }
+#rk-kino .rk-sum summary::-webkit-details-marker { display: none; }
+#rk-kino .rk-sum summary:focus-visible { outline: 2px solid var(--l-ink); outline-offset: 2px; border-radius: 0.25rem; }
+#rk-kino .rk-sum summary svg { width: 1rem; height: 1rem; transition: transform 0.2s; }
+#rk-kino .rk-sum[open] summary svg { transform: rotate(180deg); }
+#rk-kino .rk-sum ol { display: grid; gap: 0.5rem; margin: 0.25rem 0; }
+#rk-kino .rk-sum li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: 0.5rem; font-size: 1rem; line-height: 1.4; font-weight: 600; color: var(--l-ink); text-wrap: pretty; }
+#rk-kino .rk-sum li b { font-family: var(--serif); font-size: 1.25rem; line-height: 1.1; color: var(--l-gold-d); }
+#rk-kino .rk-sum li a { color: var(--l-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+#rk-kino .rk-sum li a:focus-visible { outline: 2px solid var(--l-ink); outline-offset: 2px; }
+#rk-kino .rk-actions { margin-top: 1rem; }
+#rk-kino .rk-tick { min-height: 2.75rem; padding: 0.25rem 0.5rem 0.25rem 0; border: 0; background: none; gap: 0.625rem; }
+#rk-kino .rk-cb { width: 1.625rem; height: 1.625rem; }
+#rk-kino .rk-prev { width: 2.75rem; height: 2.75rem; }
+#rk-kino .rk-next { min-height: 2.75rem; }
+#rk-kino .rk-kino-cta { margin-top: 1.25rem; padding: 1.25rem 0 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--l-line); }
+#rk-kino .rk-kino-cta b { font-size: 1.25rem; }
+#rk-kino .rk-kino-cta p { margin-top: 0.25rem; }
+/* „Hotovo. Ďalšia je…“ počuje len čítačka; na obrazovke stačí zaškrtnuté „Mám pozreté“ a tmavé tlačidlo ďalšej kapitoly (okno ostane rovnako vysoké) */
+#rk-kino .rk-status { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* telefón: „Mám pozreté“ v jednom riadku, pod ním šípka a ďalšia kapitola, ako na schválenom obrázku (na každom telefóne rovnako) */
+@media (max-width: 479px) { #rk-kino .rk-tick { flex: 1 1 100%; } #rk-kino .rk-nav { flex: 1 1 100%; } }
+@media (max-width: 767px) { #rk-kino .rk-sum summary { min-height: 2.75rem; margin-block: -0.25rem; } }
+@media (min-width: 768px) {
+  #rk-kino .rk-kino-cta { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+  #rk-kino .rk-kino-cta .btn { flex: none; width: auto; margin-top: 0; }
+}
+/* tablet: okno nie vyššie ako obrazovka (šírku podľa výšky dopočíta skript, --rk-fit) */
+@media (min-width: 768px) and (max-width: 1023px) { #rk-kino { width: min(100vw - 2rem, var(--rk-fit, 78rem)); } }
+@media (min-width: 1024px) {
+  /* video čo najväčšie, ale celé okno aj s výzvou sa zmestí na výšku obrazovky (presne podľa obsahu to dorovná skript, --rk-fit) */
+  #rk-kino { width: min(100vw - 9.5rem, 64rem, var(--rk-fit, max(44rem, (100vh - 18.25rem) * 1.7778 + 3.5rem))); }
+  #rk-kino::backdrop { background: rgba(30, 24, 20, 0.92); }
+  #rk-kino .rk-kino-in { padding: 1.75rem 1.75rem 1.5rem; }
+  /* zatváranie mimo okna, vpravo hore na tmavom pozadí */
+  #rk-kino .rk-kino-bar { position: fixed; top: 1.25rem; right: 1.25rem; z-index: 10; margin: 0; padding: 0; background: none; }
+  #rk-kino .rk-kino-bar .rk-meta { display: none; }
+  #rk-kino .rk-kino-close { width: 2.75rem; height: 2.75rem; color: var(--l-ivory); background: rgba(255, 252, 247, 0.08); box-shadow: inset 0 0 0 1.5px rgba(255, 252, 247, 0.4); }
+  #rk-kino .rk-kino-close:hover { background: rgba(255, 252, 247, 0.16); }
+  #rk-kino .rk-kino-close:focus-visible { outline-color: var(--gold); }   /* zlatý rámik na tmavom pozadí */
+  #rk-kino .rk-kick-a { display: flex; margin-bottom: 0.25rem; }
+  #rk-kino .rk-stage { container-type: inline-size; }
+  #rk-kino .rk-kino-cta { margin-top: 1rem; padding-top: 1.125rem; }
+}
+/* stredne široké okno (nižšia obrazovka počítača): názov cez celú šírku, „Mám pozreté“ a ďalšia kapitola v riadku so zhrnutím */
+@container (38rem <= width < 46rem) {
+  #rk-kino .rk-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.5rem; }
+  #rk-kino .rk-a-left { display: contents; }
+  #rk-kino .rk-kick-a, #rk-kino .rk-title { grid-column: 1 / -1; }
+  #rk-kino .rk-sum { grid-column: 1 / -1; grid-row: 3; margin-top: 0.5rem; }
+  #rk-kino .rk-sum summary { min-height: 2.75rem; }
+  #rk-kino .rk-actions { grid-column: 2; grid-row: 3; align-self: start; flex-wrap: nowrap; margin-top: 0.5rem; }
+}
+/* názov vľavo, „Mám pozreté“ a ďalšia kapitola vpravo, keď je okno dosť široké */
+@container (min-width: 46rem) {
+  #rk-kino .rk-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 2rem; }
+  #rk-kino .rk-actions { flex-wrap: nowrap; margin-top: 0.625rem; }
+}
+/* úzky telefón: menšie tlačidlo prehrávania v rohu, aby nezakrylo nadpis na obrázku kapitoly */
+@container (max-width: 340px) {
+  #rk-kino .rk-play-pill { bottom: 5%; }
+  #rk-kino .rk-play-ic { width: 2.25rem; height: 2.25rem; }
+  #rk-kino .rk-play-ic svg { width: 1rem; height: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { #rk-kino .rk-sum summary svg { transition: none; } }
+[data-rk-ciel]:focus { outline: none; }   /* časť stránky, kam okno poslalo fokus, nemá rámik okolo celej sekcie */
+/* vysoký kontrast vo Windows: krúžok „Mám pozreté“ ostane viditeľný */
+@media (forced-colors: active) { #rk-kino .rk-cb { outline: 1.5px solid CanvasText; outline-offset: -1.5px; } }
 </style>
   </head>
   <body>
@@ -1327,24 +1407,28 @@ html.is-kino { overflow: hidden; }
       </div>
     </footer>
 
-    <!-- Kino: kapitola sa prehráva vo vlastnom okne nad stránkou. Vľavo video s názvom a postupom, vpravo zhrnutie a výzva na úvodný hovor. -->
+    <!-- Kino podľa návrhu A: kapitola sa prehráva vo vlastnom okne nad stránkou. Okno patrí videu, pod ním názov, „Mám pozreté“ a ďalšia kapitola, zhrnutie sa rozbalí na klik, pod tenkou čiarou jedna výzva. -->
     <dialog class="rk-kino" id="rk-kino" aria-labelledby="rk-title">
       <div class="rk-kino-in">
         <div class="rk-kino-bar">
-          <p class="rk-meta"><span id="rk-label">Kapitola 1 z&nbsp;9</span><span id="rk-len">6&nbsp;min</span></p>
+          <p class="rk-meta"><span id="rk-label">Kapitola 1 z&nbsp;9</span><span id="rk-len">10:15&nbsp;min</span></p>
           <button type="button" class="rk-kino-close" id="rk-kino-close" aria-label="Zavrieť kapitolu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
         <div class="rk-kino-grid">
           <div class="rk-stage" id="rk-stage">
             <div class="rk-screen" id="rk-screen">
-              <img class="rk-poster" id="rk-poster" src="/assets/images/renta/kurz-2/kap-1-nahlad-960.ad4f109d.webp" srcset="/assets/images/renta/kurz-2/kap-1-nahlad-960.ad4f109d.webp 960w, /assets/images/renta/kurz-2/kap-1-nahlad-1600.ad4f109d.webp 1600w" sizes="(min-width: 1024px) min(47rem, 58vw), calc(100vw - 2rem)" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+              <img class="rk-poster" id="rk-poster" src="/assets/images/renta/kurz-2/kap-1-nahlad-960.ad4f109d.webp" srcset="/assets/images/renta/kurz-2/kap-1-nahlad-960.ad4f109d.webp 960w, /assets/images/renta/kurz-2/kap-1-nahlad-1600.ad4f109d.webp 1600w" sizes="(min-width: 1024px) min(60.5rem, 100vw - 11.5rem), calc(100vw - 2rem)" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
               <div class="rk-fallback" id="rk-fallback" hidden><span class="rk-fb-n" aria-hidden="true">+</span><div class="rk-fb-txt"><small>Bonusová kapitola</small><b>Bonus</b><span id="rk-fb-title"></span></div></div>
               <button type="button" class="rk-play" id="rk-play" hidden data-umami-event="video_play" data-umami-event-section="renta-kurz-2"><span class="rk-play-pill"><span class="rk-play-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span><span class="rk-play-txt">Prehrať kapitolu</span></span></button>
               <span class="rk-soon" id="rk-soon">Video pripravujem</span>
               <div class="rk-frame" id="rk-frame"></div>
             </div>
             <div class="rk-info" id="rk-info">
-              <h2 class="rk-title" id="rk-title" tabindex="-1">Úvod a&nbsp;pre koho to je</h2>
+              <div class="rk-a-left">
+                <p class="rk-meta rk-kick-a"><span id="rk-kick-label">Kapitola 1 z&nbsp;9</span><span id="rk-kick-len">10:15&nbsp;min</span></p>
+                <h2 class="rk-title" id="rk-title" tabindex="-1">Úvod a&nbsp;pre koho to je</h2>
+                <details class="rk-sum" id="rk-sum"><summary><span id="rk-sum-h">Tri veci na zapamätanie</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol id="rk-three"><li><b>1</b><span>Renta je príjem z&nbsp;majetku, nie z&nbsp;práce.</span></li><li><b>2</b><span>Cieľ nie je Lambo. Cieľ je sloboda.</span></li><li><b>3</b><span>Nehľadaj rýchle cesty, hľadaj dobrý systém.</span></li></ol></details>
+              </div>
               <p class="rk-desc" id="rk-desc">Čo je renta a&nbsp;pre koho tento kurz je.</p>
               <div class="rk-actions">
                 <button type="button" class="rk-tick" id="rk-tick" aria-pressed="false"><i class="rk-cb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i><span>Mám pozreté</span></button>
@@ -1355,6 +1439,13 @@ html.is-kino { overflow: hidden; }
               </div>
               <p class="rk-status" id="rk-status" role="status" aria-live="polite"></p>
             </div>
+            <div class="rk-kino-cta">
+              <div class="rk-cta-tx">
+                <b>Nemáš čas sa tomu venovať?</b>
+                <p>Získaj svoj Renta plán do 7&nbsp;dní úplne zadarmo.</p>
+              </div>
+              <a class="btn btn--ink" href="#formular" id="rk-kino-cta" data-umami-event="click_konzultacia_cta" data-umami-event-section="kino"><span>Chcem svoj Renta plán</span> <span class="arr" aria-hidden="true">→</span></a>
+            </div>
           </div>
           <aside class="rk-more" id="rk-more" aria-label="Zhrnutie kapitoly a ďalší krok">
             <!-- hnedá karta ako slajd „Tri veci na zapamätanie“ v prezentácii -->
@@ -1362,15 +1453,9 @@ html.is-kino { overflow: hidden; }
               <div class="rk-three-main">
                 <p class="rk-three-cap" id="rk-three-cap">Zhrnutie kapitoly 1</p>
                 <h3 class="rk-three-h" id="rk-three-h">Tri veci na <em>zapamätanie</em></h3>
-                <ol id="rk-three"><li><b>1</b><span>Renta je príjem z&nbsp;majetku, nie z&nbsp;práce.</span></li><li><b>2</b><span>Cieľ nie je Lambo. Cieľ je sloboda.</span></li><li><b>3</b><span>Nehľadaj rýchle cesty, hľadaj dobrý systém.</span></li></ol>
               </div>
               <img class="rk-three-art" id="rk-art" src="/assets/images/renta/kurz-2/kap-1-kresba-307x360.f8559bb2.webp" alt="" width="307" height="360" decoding="async" />
             </section>
-            <div class="rk-kino-cta">
-              <b>Chceš si to nastaviť na seba?</b>
-              <p>Na úvodnom hovore prejdeme tvoje čísla a&nbsp;povieme si, či ti viem pomôcť.</p>
-              <a class="btn btn--ink" href="#formular" id="rk-kino-cta" data-umami-event="click_konzultacia_cta" data-umami-event-section="kino"><span>Požiadať o&nbsp;úvodný hovor</span> <span class="arr" aria-hidden="true">→</span></a>
-            </div>
           </aside>
         </div>
       </div>
@@ -1441,6 +1526,7 @@ html.is-kino { overflow: hidden; }
   var playBtn = $("#rk-play"), soon = $("#rk-soon"), frame = $("#rk-frame");
   var elLabel = $("#rk-label"), elLen = $("#rk-len"), elTitle = $("#rk-title"), elDesc = $("#rk-desc"), tick = $("#rk-tick"), prev = $("#rk-prev"), next = $("#rk-next"), status = $("#rk-status");
   var more = $("#rk-more"), threeBox = more.querySelector(".rk-three"), threeH = $("#rk-three-h"), threeCap = $("#rk-three-cap"), threeList = $("#rk-three"), artImg = $("#rk-art");
+  var kickLabel = $("#rk-kick-label"), kickLen = $("#rk-kick-len"), sumBox = $("#rk-sum"), sumH = $("#rk-sum-h");
   var rows = $$("#rk-rows .rk-row"), rowBtns = $$("#rk-rows button[data-ch]"), railBtns = $$(".rk-rail button[data-ch]");
   var rail = $("#rk-rail"), countEl = $("#rk-count"), progTitle = $("#rk-prog-title"), progSub = $("#rk-prog-sub"), go = $("#rk-go"), goLabel = go.querySelector("[data-label]");
   var live = doc.createElement("p");
@@ -1570,6 +1656,7 @@ html.is-kino { overflow: hidden; }
     var c = cur, last = c.i === CH.length - 1;
     elLabel.textContent = c.label;
     elLen.textContent = c.soon ? "pripravujem" : c.len;
+    kickLabel.textContent = c.label; kickLen.textContent = elLen.textContent;
     elTitle.textContent = c.title;
     elDesc.textContent = c.desc;
     if (c.poster) {
@@ -1596,6 +1683,7 @@ html.is-kino { overflow: hidden; }
     threeCap.hidden = !isSum;
     threeList.innerHTML = items.join("");
     threeBox.hidden = !items.length;
+    sumH.textContent = threeH.textContent; sumBox.hidden = !items.length; sumBox.open = false;   // každá kapitola sa otvorí so zbaleným zhrnutím
     if (c.art) { artImg.src = c.art.src; artImg.width = c.art.w; artImg.height = c.art.h; }
     artImg.hidden = !c.art;
     threeBox.classList.toggle("is-noart", !c.art);
@@ -1675,6 +1763,7 @@ html.is-kino { overflow: hidden; }
     kinoOpener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null;
     if (typeof kino.showModal === "function") kino.showModal(); else { kino.classList.add("is-fallback"); kino.setAttribute("open", ""); }
     doc.documentElement.classList.add("is-kino");
+    fitKino();
     kino.scrollTop = 0;
   }
   function kinoClosed() {
@@ -1682,7 +1771,12 @@ html.is-kino { overflow: hidden; }
     doc.documentElement.classList.remove("is-kino");
     var after = kinoAfter, back = kinoOpener;
     kinoAfter = ""; kinoOpener = null;
-    if (after) { goTo(after); return; }
+    if (after) {
+      goTo(after);
+      var ciel = doc.getElementById(after);
+      if (ciel) { if (!ciel.hasAttribute("tabindex")) { ciel.setAttribute("tabindex", "-1"); ciel.setAttribute("data-rk-ciel", ""); } try { ciel.focus({ preventScroll: true }); } catch (e) {} }
+      return;
+    }
     try { win.history.replaceState(null, "", "#kapitoly"); } catch (e) {}
     if (back && back.focus && doc.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -1691,10 +1785,70 @@ html.is-kino { overflow: hidden; }
     if (!kino.open) { kinoClosed(); return; }
     if (typeof kino.close === "function") kino.close(); else { kino.removeAttribute("open"); kinoClosed(); }
   }
+  // okno sa zmestí na výšku obrazovky: video čo najväčšie a spodný okraj okna nikdy nereže tlačidlo ani text. Poradie:
+  // 1. celé okno aj s výzvou, 2. veľké video a výzva celá pod okrajom, 3. menšie video a celé okno, 4. menšie video a výzva pod okrajom,
+  // 5. len celé video, všetko ostatné pod okrajom (mobil otočený na šírku)
+  var fitRaf = 0;
+  function fitKino() {
+    fitRaf = 0;
+    var inner = kino.querySelector(".rk-kino-in"), cta = kino.querySelector(".rk-kino-cta"), info = doc.getElementById("rk-info"), mq = win.matchMedia ? win.matchMedia("(min-width: 768px)") : null;
+    if (cta) cta.style.removeProperty("margin-top");
+    if (info) info.style.removeProperty("margin-top");
+    if (!kino.open || !inner || !cta || !info || !mq || !mq.matches) { kino.style.removeProperty("--rk-fit"); return; }
+    var rem = parseFloat(win.getComputedStyle(doc.documentElement).fontSize) || 16, big = win.matchMedia("(min-width: 1024px)").matches;
+    var cs = win.getComputedStyle(inner), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), H = win.innerHeight - 2 * rem, minS = (big ? 38 : 36) * rem;
+    function listH() { if (!sumBox.open || sumBox.hidden) return 0; var ls = win.getComputedStyle(threeList); return threeList.offsetHeight + parseFloat(ls.marginTop) + parseFloat(ls.marginBottom); }
+    function sirka() { return screenEl.getBoundingClientRect().width; }
+    // o koľko je obsah po hranicu vyšší ako okno (kladné = nezmestí sa): 2 celé okno, 1 po výzvu, 0 len video.
+    // Začiatok názvu sa ráta od spodku videa (názov sa pri prepnutí kapitoly 0,28 s vysúva zdola, jeho poloha by klamala o 6 px).
+    function navyse(kam) {
+      var ir = inner.getBoundingClientRect(), spod;
+      if (kam === 2) spod = ir.height + 2;
+      else spod = (kam === 1 ? cta.getBoundingClientRect().top : screenEl.getBoundingClientRect().bottom + parseFloat(win.getComputedStyle(info).marginTop)) - ir.top - 2;
+      return spod - (kam ? listH() : 0) - H;
+    }
+    var ctaMt = parseFloat(win.getComputedStyle(cta).marginTop) || 16;   // medzera nad výzvou: tlačidlá nad ňou ostanú aspoň 8 px nad okrajom
+    function fit(kam, minV) {   // video presne do voľného miesta po hranicu, najmenej minV široké; vráti, či sa to podarilo
+      var min = minV + padX, k, w;
+      kino.style.setProperty("--rk-fit", "9999px");   // od najširšieho okna nadol
+      for (k = 0; k < 8; k++) {
+        var vh = screenEl.getBoundingClientRect().height - navyse(kam);
+        if (big && kam === 2) vh = Math.min(vh, win.innerHeight - 18.25 * rem);   // nikdy väčšie ako na schválenom obrázku
+        w = Math.max(min, vh * 16 / 9 + padX).toFixed(1) + "px";
+        if (kino.style.getPropertyValue("--rk-fit") === w) break;
+        kino.style.setProperty("--rk-fit", w);
+      }
+      for (k = 0; k < 6; k++) {   // poistka: názov sa pri inej šírke zalomí inak a rozloženie sa prepne; zúžiť, kým sa naozaj zmestí
+        var o = navyse(kam), sw = sirka() + padX;
+        if (o <= 0.5 || sw <= min + 0.5) break;
+        kino.style.setProperty("--rk-fit", Math.max(min, sw - o * 16 / 9 - 1).toFixed(1) + "px");
+      }
+      return navyse(kam) <= (kam === 1 ? ctaMt - 10 : 0.5) && sirka() >= minV - 1;
+    }
+    function odsun(el, o) { el.style.marginTop = (parseFloat(win.getComputedStyle(el).marginTop) - o).toFixed(1) + "px"; }   // časť pod hranicou celá pod okraj
+    if (fit(2, minS)) return;   // 1. celé okno aj s výzvou
+    if (fit(1, minS)) {   // 2. veľké video, výzva celá pod okrajom
+      if (navyse(1) < -1) odsun(cta, navyse(1));   // okno je už najširšie a výzva by vykúkala prerezaná: celá pod okraj
+      return;
+    }
+    if (fit(2, 24 * rem)) return;   // 3. menšie video, celé okno
+    if (fit(0, minS) && navyse(0) >= -1) return;   // 4. veľké celé video, všetko ostatné hneď pod okrajom
+    if (fit(1, 24 * rem)) return;   // 5. menšie video, výzva pod okrajom
+    fit(0, 16 * rem);   // 6. celé video, všetko ostatné pod okrajom (mobil otočený na šírku)
+    if (navyse(0) < -1) odsun(info, navyse(0));
+  }
+  win.addEventListener("resize", function () { if (kino.open && !fitRaf) fitRaf = win.requestAnimationFrame(fitKino); });
+  if (doc.fonts && doc.fonts.addEventListener) doc.fonts.addEventListener("loadingdone", function () { if (kino.open) fitKino(); });
   kino.addEventListener("close", kinoClosed);
-  kino.addEventListener("click", function (e) { if (e.target === kino) closeKino(); });   // klik mimo okna
+  // klik mimo okna: len keď stlačenie aj pustenie je naozaj na tmavom pozadí (nie prázdne miesto v okne na telefóne, nie označovanie textu ťahaním)
+  var downOut = false;
+  function mimoOkna(e) { var r = kino.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; }
+  kino.addEventListener("pointerdown", function (e) { downOut = e.target === kino && mimoOkna(e); });
+  kino.addEventListener("click", function (e) { var von = downOut && e.target === kino && mimoOkna(e); downOut = false; if (von) closeKino(); });
   $("#rk-kino-close").addEventListener("click", function () { closeKino(); });
   $("#rk-kino-cta").addEventListener("click", function (e) { e.preventDefault(); closeKino("formular"); });
+  // odkazy v zhrnutí Záveru (Renta skóre, formulár): okno sa zavrie a stránka prejde na danú časť
+  threeList.addEventListener("click", function (e) { var a = e.target.closest ? e.target.closest('a[href^="#"]') : null, id = a ? a.getAttribute("href").slice(1) : ""; if (!id || !doc.getElementById(id)) return; e.preventDefault(); closeKino(id); });
   // vybraná karta je na mobile vždy v obraze (cesta sa tam posúva do strany)
   function revealCard() {
     var b = pathEl.querySelector('[aria-current="true"]');
@@ -1709,6 +1863,7 @@ html.is-kino { overflow: hidden; }
     cur = c;
     if (!o.init) { S.cur = c.id; save(); setHash(c); }
     paintStage(changed && !o.init);
+    if (kino.open) fitKino();
     paintNav();
     paintProgress();
     if (changed && !o.init) live.textContent = "Zobrazená je " + (c.n ? "kapitola " + c.n + ": " + c.title : c.row) + ".";
