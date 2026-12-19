@@ -699,7 +699,7 @@ function chrome() {
   $('nav').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" class="${k === sec ? 'on' : ''}">${sv(i)}${n}<em>${cnt[k] || ''}</em></a>`).join('');
   $('tab').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" class="${k === sec ? 'on' : ''}">${sv(i)}${n}</a>`).join('');
 }
-function render() { if (xRoot) { xFlush(true); try { xRoot.unmount(); } catch (e) {} xRoot = null; xApi = null; } document.body.classList.toggle('xfull', R.v === 'tabula' && !!R.a); chrome(); const f = { prehlad: vPrehlad, instagram: vInstagram, post: vPost, videa: vVidea, video: vVideo, napady: vNapady, tema: vTema, vysledky: vVysledky, tabula: vTabula }[R.v] || vPrehlad; selList = []; $('main').innerHTML = f(); selBar(); document.querySelectorAll('textarea[data-grow]').forEach(grow);  if (R.v === 'tabula') (R.a ? mountBoard() : mountDash()); }
+function render() { if (window.xEasy) window.xEasy.unmount(); if (xRoot) { xFlush(true); try { xRoot.unmount(); } catch (e) {} xRoot = null; xApi = null; } document.body.classList.toggle('xfull', R.v === 'tabula' && !!R.a); chrome(); const f = { prehlad: vPrehlad, instagram: vInstagram, post: vPost, videa: vVidea, video: vVideo, napady: vNapady, tema: vTema, vysledky: vVysledky, tabula: vTabula }[R.v] || vPrehlad; selList = []; $('main').innerHTML = f(); selBar(); document.querySelectorAll('textarea[data-grow]').forEach(grow);  if (R.v === 'tabula') (R.a ? mountBoard() : mountDash()); }
 
 /* ---- Prehľad ---- */
 function bridgeRow(v) {
@@ -855,6 +855,8 @@ const xi = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${XI[k]}</svg>`;
 const XT = [['selection', 'select', 'Výber', 'V'], ['hand', 'hand', 'Posúvať plochu', 'H'], 0, ['sticky', 'sticky', 'Lístok', 'N'], ['text', 'text', 'Text', 'T'], ['shapes', 'shapes', 'Tvary', ''], ['arrow', 'arrow', 'Šípka', 'A'], ['freedraw', 'pen', 'Pero', 'P'], ['frame', 'frame', 'Rám', 'F'], ['sek', 'sek', 'Sekcia s číslom a nadpisom', 'S'], ['image', 'image', 'Obrázok', '9'], ['eraser', 'eraser', 'Guma', 'E'], ['laser', 'laser', 'Laser na ukazovanie', 'K']];
 const XSH = [['rectangle', 'rect', 'Obdĺžnik  R'], ['ellipse', 'ellipse', 'Elipsa  O'], ['diamond', 'diamond', 'Kosoštvorec  D'], ['line', 'line', 'Čiara  L']];
 const XTPL = [['blank', 'Prázdna tabuľa', '<rect x="62" y="34" width="36" height="22" rx="4" fill="none" stroke="#c9bba9" stroke-dasharray="4 4"/><path d="M80 40v10M75 45h10" stroke="#c9bba9" stroke-width="1.6" stroke-linecap="round"/>'],
+  ['ez-mail', 'Mailing', '<path d="M80 26v10M80 48v6M80 54H46v8M80 54h34v8" fill="none" stroke="#b9aa94" stroke-width="1.6"/><rect x="58" y="12" width="44" height="14" rx="7" fill="#3f2e24"/><rect x="60" y="36" width="40" height="12" rx="6" fill="#f3e6c6" stroke="#c9992f" stroke-width="1.4"/><rect x="26" y="62" width="40" height="16" rx="4" fill="#fffdf9" stroke="#bfb19b" stroke-width="1.4"/><rect x="94" y="62" width="40" height="16" rx="4" fill="#fffdf9" stroke="#bfb19b" stroke-width="1.4"/>'],
+  ['ez-web', 'Web', '<rect x="40" y="10" width="80" height="34" rx="4" fill="#3f2e24"/><rect x="56" y="17" width="48" height="5" rx="2.5" fill="#f3e9dd"/><rect x="64" y="27" width="20" height="8" rx="2" fill="#5a493b"/><rect x="86" y="27" width="12" height="8" rx="2" fill="#d9b15c"/><rect x="40" y="47" width="80" height="16" fill="#fffdf9" stroke="#cfc3b0" stroke-width="1.2"/><rect x="40" y="66" width="80" height="14" rx="3" fill="#fffdf9" stroke="#cfc3b0" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M80 69v8M76 73h8" stroke="#c9992f" stroke-width="1.6" stroke-linecap="round"/>'],
   ['wiz', 'Mapa so sprievodcom', '<path d="M26 62C50 62 52 30 80 30S112 56 134 56" fill="none" stroke="#c9992f" stroke-width="2.2" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="26" cy="62" r="10" fill="#3f2e24"/><text x="26" y="66" text-anchor="middle" font-family="Matter, sans-serif" font-size="11" font-weight="700" fill="#e8c271">1</text><circle cx="80" cy="30" r="10" fill="#3f2e24"/><text x="80" y="34" text-anchor="middle" font-family="Matter, sans-serif" font-size="11" font-weight="700" fill="#e8c271">2</text><circle cx="134" cy="56" r="12" fill="#d9b15c" stroke="#3f2e24" stroke-width="1.600"/><text x="134" y="60.500" text-anchor="middle" font-family="Matter, sans-serif" font-size="12" font-weight="700" fill="#3f2e24">3</text><path d="M134 22v9M129.500 26.500h9" stroke="#c9992f" stroke-width="1.800" stroke-linecap="round"/>'],
   ['cesta', 'Cesta zákazníka', '<path d="M48 45h13M97 45h14" stroke="#c9992f" stroke-width="2.2" stroke-dasharray="1 5" stroke-linecap="round"/><rect x="10" y="20" width="38" height="50" rx="5" fill="#fffdf9" stroke="#3f2e24" stroke-width="1.5"/><path d="M10 29h38" stroke="#3f2e24" stroke-width="1.2"/><circle cx="15.500" cy="24.500" r="1.300" fill="#3f2e24"/><circle cx="20" cy="24.500" r="1.300" fill="#3f2e24"/><rect x="16" y="35" width="26" height="5" rx="2.500" fill="#3f2e24"/><rect x="16" y="44" width="20" height="3" rx="1.500" fill="#c9bba9"/><rect x="16" y="53" width="17" height="8" rx="4" fill="#d9b15c"/><rect x="61" y="31" width="36" height="28" rx="4" fill="#f0e4d1" stroke="#3f2e24" stroke-width="1.5"/><path d="M62.500 33.500L79 46l16.500-12.500" fill="none" stroke="#3f2e24" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="111" y="20" width="38" height="50" rx="5" fill="#3f2e24"/><rect x="117" y="27" width="26" height="17" rx="3" fill="#52402f"/><path d="M127.500 31.500v8l7-4z" fill="#e8c271"/><rect x="117" y="51" width="22" height="3" rx="1.500" fill="#8a7968"/><rect x="117" y="58" width="15" height="3" rx="1.500" fill="#8a7968"/>'],
   ['plan', 'Plán pre klienta', '<path d="M22 64h118" stroke="#8a7968" stroke-width="1.8" stroke-dasharray="1 5.500" stroke-linecap="round"/>' + [[30, 10, '#e6d3b3'], [62, 18, '#e6d3b3'], [96, 28, '#d9b15c'], [130, 42, '#3f2e24']].map(([x, h, c], j) => `<rect x="${x - 9}" y="${52 - h}" width="18" height="${h}" rx="2" fill="${c}"/><circle cx="${x}" cy="64" r="${j === 3 ? 5.500 : 3.500}" fill="${j === 3 ? '#d9b15c' : '#3f2e24'}" stroke="#3f2e24" stroke-width="${j === 3 ? 1.400 : 0}"/>`).join('')],
@@ -1304,6 +1306,28 @@ function xStratLoad() {
   xStratP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/prispevky-7k2m/strategia/strategia.js?v=' + XSTRAT_V; s.onload = () => window.xStratOpen ? ok() : no(new Error('api')); s.onerror = () => { xStratP = null; s.remove(); no(new Error('net')); }; document.head.appendChild(s); });
   return xStratP;
 }
+/* ---- Jednoduchá tabuľa (Mailing · Web): vlastný ľahký nástroj namiesto kresliacej plochy, /assets/prispevky-7k2m/easy/easy.js ---- */
+const XEASY_V = '1'; let xEasyP = null;
+function xEasyLoad() {
+  if (window.xEasy) return Promise.resolve(); if (xEasyP) return xEasyP;
+  xEasyP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/prispevky-7k2m/easy/easy.js?v=' + XEASY_V; s.onload = () => window.xEasy ? ok() : no(new Error('api')); s.onerror = () => { s.remove(); no(new Error('net')); }; document.head.appendChild(s); });
+  xEasyP.catch(() => { xEasyP = null; }); return xEasyP;
+}
+async function xEasyNew(mode) {
+  try { await xIndex(); } catch (e) { return toast('Tento prehliadač nedovoľuje ukladať tabule'); }
+  const id = uid(), nm = mode === 'mail' ? 'Mailing' : mode === 'web' ? 'Web' : 'Tabuľa ' + (xIdx.length + 1), t = Date.now();
+  try { await idb.put('b:' + id, { easy: { v: 1, mode: mode || null }, elements: [], t, name: nm }); } catch (e) { return toast('Tabuľu sa nepodarilo vytvoriť'); }
+  xIdx.push({ id, name: nm, t, kind: 'easy', thumb: '' }); await xPutIdx(); location.hash = '#tabula/' + id;
+}
+async function xEasyOpen(want, b) {
+  const el = $('board'); try { await xEasyLoad(); } catch (e) { if (el) el.innerHTML = '<div class="ld">Tabuľu sa nepodarilo načítať. Skontroluj internet a obnov stránku.</div>'; return; }
+  const data = await idb.get('b:' + want).catch(() => null); if (R.v !== 'tabula' || R.a !== want) return;
+  window.xEasy.mount({ id: want, name: b.name || '', data: data && data.easy, toast,
+    save: async (model, thumb) => { const t = Date.now(); await idb.put('b:' + want, { easy: model, elements: [], t, name: b.name }); b.t = t; b.thumb = thumb || ''; await xPutIdx(); xDirLater(want); },
+    rename: nm => { b.name = nm || 'Bez názvu'; b.t = Date.now(); xPutIdx().catch(() => {}); },
+    back: () => { location.hash = '#tabula'; },
+    toFree: async () => { window.xEasy.unmount(); delete b.kind; delete b.thumb; try { await idb.del('b:' + want); await xPutIdx(); } catch (e) {} render(); } });
+}
 /* ---- Cesta zákazníka: modul sa načíta len pre tabule s cestou alebo z dlaždice (/assets/prispevky-7k2m/cesta/, API v cesta/API.md) ---- */
 const XCESTA_V = '7'; let xCestaP = null, xCestaPend = null;
 const xCeEl = e => !!(e && !e.isDeleted && e.customData && (e.customData.k === 'cesta' || e.customData.k === 'cesta-d' || e.customData.cesta));
@@ -1423,7 +1447,7 @@ async function xDirInit() { if (!xDir) xDir = (await idb.get('dir').catch(() => 
 const xDirName = (id, name) => (String(name || 'Tabuľa').replace(/[\\/:*?"<>|\[\]]+/g, ' ').trim().slice(0, 60) || 'Tabuľa') + ' [' + id + '].json';
 async function xDirWrite(id) {
   if (!xDir || !xDirOk) return; const d = await idb.get('b:' + id), b = (xIdx || []).find(x => x.id === id); if (!d || !d.elements) return; const fn = xDirName(id, b && b.name);
-  try { const h = await xDir.getFileHandle(fn, { create: true }), w = await h.createWritable(); await w.write(JSON.stringify({ type: 'excalidraw', version: 2, source: 'jsmentor-tabula', jsm: { id, name: (b && b.name) || d.name || 'Tabuľa', t: d.t || Date.now() }, elements: d.elements, appState: { viewBackgroundColor: d.bg || XPAPER }, files: xSlim(d.files) })); await w.close();
+  try { const h = await xDir.getFileHandle(fn, { create: true }), w = await h.createWritable(); await w.write(JSON.stringify({ type: 'excalidraw', version: 2, source: 'jsmentor-tabula', jsm: { id, name: (b && b.name) || d.name || 'Tabuľa', t: d.t || Date.now() }, elements: d.elements, appState: { viewBackgroundColor: d.bg || XPAPER }, files: xSlim(d.files), easy: d.easy })); await w.close();
     for await (const [n, f] of xDir.entries()) if (n !== fn && f.kind === 'file' && n.endsWith(' [' + id + '].json')) await xDir.removeEntry(n); xDirAt = Date.now(); xDirErr = ''; }
   catch (e) { xDirErr = e && e.name === 'QuotaExceededError' ? 'Disk je plný, záloha sa neuložila.' : 'Zálohu sa nepodarilo zapísať.'; if (e && e.name === 'NotAllowedError') xDirOk = false; }
   xSafeDraw();
@@ -1431,8 +1455,8 @@ async function xDirWrite(id) {
 const xDirLater = id => { if (!xDir || !xDirOk) return; clearTimeout(xDirQ.get(id)); xDirQ.set(id, setTimeout(() => { xDirQ.delete(id); void xDirWrite(id); }, 2500)); };
 async function xDirRead(scan) {   // súbory zo zálohy, ktoré v prehliadači chýbajú; scan = len spočítať
   if (!xDir || !xDirOk) return 0; let n = 0; const gone = new Set((await idb.get('gone').catch(() => null)) || []);
-  for await (const [fn, f] of xDir.entries()) { if (f.kind !== 'file' || !/ \[[a-z0-9]+\]\.json$/.test(fn)) continue; const id = /\[([a-z0-9]+)\]\.json$/.exec(fn)[1]; if (scan && gone.has(id)) continue; const have = await idb.get('b:' + id).catch(() => null); if (have && have.elements && have.elements.length) continue; let d; try { d = JSON.parse(await (await f.getFile()).text()); } catch (e) { continue; } if (!d || !Array.isArray(d.elements) || !d.elements.length) continue; n++; if (scan) continue;
-    const j = d.jsm || {}, name = j.name || fn.replace(/ \[[a-z0-9]+\]\.json$/, ''), t = j.t || Date.now(); if (gone.has(id)) await xGoneSet(id, false); await idb.put('b:' + id, { elements: d.elements, files: d.files || {}, bg: (d.appState && d.appState.viewBackgroundColor) || XPAPER, name, t, fit: 1 }); const b = xIdx.find(x => x.id === id); if (b) { b.name = name; b.t = t; delete b.thumb; } else xIdx.push({ id, name, t }); }
+  for await (const [fn, f] of xDir.entries()) { if (f.kind !== 'file' || !/ \[[a-z0-9]+\]\.json$/.test(fn)) continue; const id = /\[([a-z0-9]+)\]\.json$/.exec(fn)[1]; if (scan && gone.has(id)) continue; const have = await idb.get('b:' + id).catch(() => null); if (have && (have.easy || (have.elements && have.elements.length))) continue; let d; try { d = JSON.parse(await (await f.getFile()).text()); } catch (e) { continue; } if (!d || !Array.isArray(d.elements) || (!d.elements.length && !d.easy)) continue; n++; if (scan) continue;
+    const j = d.jsm || {}, name = j.name || fn.replace(/ \[[a-z0-9]+\]\.json$/, ''), t = j.t || Date.now(); if (gone.has(id)) await xGoneSet(id, false); await idb.put('b:' + id, { elements: d.elements, files: d.files || {}, bg: (d.appState && d.appState.viewBackgroundColor) || XPAPER, name, t, fit: 1, easy: d.easy }); const b = xIdx.find(x => x.id === id); if (b) { b.name = name; b.t = t; delete b.thumb; if (d.easy) b.kind = 'easy'; } else xIdx.push(d.easy ? { id, name, t, kind: 'easy', thumb: '' } : { id, name, t }); }
   if (n && !scan) await xPutIdx(); return n;
 }
 async function xSafeInit() {
@@ -1460,7 +1484,7 @@ const xConv = (sk, o) => window.ExcalidrawLib.convertToExcalidrawElements(sk, o)
 function vTabula() { return R.a ? vBoard() : vBoards(); }
 function vBoards() {
   return `<div class="top"><div><h1>Tabule. <i>Kresli, počítaj, ukazuj klientom.</i></h1><p class="sub">Nekonečná plocha v tvojich farbách. Vnútri sú finančné bloky, ktoré sa nakreslia z čísel: hypotéka, rast majetku, renta. Tabuľa sa ukladá sama v tomto prehliadači a po zapnutí zálohy aj do priečinka v počítači. Zálohu tabule alebo CSV z Miro nahráš cez „Nahrať tabuľu“.</p></div>
-    <div class="btns"><button class="btn" data-a="x-import" title="CSV z Miro alebo záloha tabule">Nahrať tabuľu</button><button class="btn p" data-a="x-new" data-k="blank">+ Nová tabuľa</button></div></div>
+    <div class="btns"><button class="btn" data-a="x-import" title="CSV z Miro alebo záloha tabule">Nahrať tabuľu</button><button class="btn p" data-a="x-new" data-k="ez">+ Nová tabuľa</button></div></div>
   <input type="file" id="xcsv" data-i="x-file" accept=".csv,text/csv,.excalidraw,.json,.png,image/png" hidden>
   <div class="grp"><h3><u style="background:var(--gold)"></u>Začni zo šablóny</h3><div class="tpl">${XTPL.map(([k, n, ic]) => `<button data-a="x-new" data-k="${k}"><span><svg viewBox="0 0 160 90" aria-hidden="true">${ic}</svg></span><b>${n}</b></button>`).join('')}</div></div>
   <div class="xsafe" id="xsafe" hidden></div>
@@ -1524,10 +1548,11 @@ const xNameFit = () => { const n = $('xname'); if (n) n.style.width = Math.min(3
 const xClose = () => { const f = $('xfly'), m = $('xmenu'); if (f) f.hidden = true; if (m) m.hidden = true; };
 async function mountBoard() {
   const el = $('board'); if (!el) return; const want = R.a; xMob();
+  try { await xIndex(); const b0 = xIdx.find(x => x.id === want); if (b0 && b0.kind === 'easy') return xEasyOpen(want, b0); } catch (e) {}
   try { await loadX(); } catch (e) { el.innerHTML = '<div class="ld">Tabuľu sa nepodarilo načítať. Skontroluj internet a obnov stránku.</div>'; return; }
   try { await xIndex(); } catch (e) { el.innerHTML = '<div class="ld">Tento prehliadač nedovoľuje ukladať tabule (súkromné okno?).</div>'; return; }
   const b = xIdx.find(x => x.id === want); if (!b) { if (R.v === 'tabula' && R.a === want) location.replace('#tabula'); return; }
-  const data = await idb.get('b:' + want).catch(() => null); if (data && data.elements) { const fp = xIkFill(data.elements, data.files), got = await Promise.race([fp, new Promise(ok => setTimeout(() => ok(null), 6000))]); data.files = got || data.files || {}; if (!got) fp.then(F => { if (xApi && xBoard === want) { const H = xApi.getFiles(), add = Object.values(F).filter(f => !H[f.id]); if (add.length) xApi.addFiles(add); } }).catch(() => {}); }
+  const data = await idb.get('b:' + want).catch(() => null); if (data && data.easy) { b.kind = 'easy'; xPutIdx().catch(() => {}); return xEasyOpen(want, b); } if (data && data.elements) { const fp = xIkFill(data.elements, data.files), got = await Promise.race([fp, new Promise(ok => setTimeout(() => ok(null), 6000))]); data.files = got || data.files || {}; if (!got) fp.then(F => { if (xApi && xBoard === want) { const H = xApi.getFiles(), add = Object.values(F).filter(f => !H[f.id]); if (add.length) xApi.addFiles(add); } }).catch(() => {}); }
   if ($('board') !== el || R.v !== 'tabula' || R.a !== want || xRoot) return;
   const has = !!(data && data.elements && data.elements.length), v = data && !data.fit && data.view;
   xBoard = want; xLast = ''; xPend = null; xMode = null; xApi = null; xTool = 'selection'; xZoomTxt = ''; xView = v || null; xLive = has; xInk = XINK; xFin = false; xFb = null; xFixId = ''; xPrev = null; xDrawId = null; xWr = 0; xWrBack = false; xBuf = null; xCl = false; xIco = false; xStep = -1; xFr = null; xSec = null; xSecDrag = null; xSecRz = null; xSecBand = null; xSecRt = ''; xSecC = { sig: null, L: [] }; xFogSig = ''; xFogN = new Map(); xWif = null; xWifBase = new Map(); xMeetL = null; xIntroOn = false; xIntro++; xStepC = { sig: '', S: [] }; if (!document.getElementById('xwiz')) xModal = null;
@@ -1689,7 +1714,7 @@ function xMenu() {
 function xAct(a, b, e) {
   if (b.blur && b.closest && b.closest('.xb')) b.blur();
   const k = b.dataset.k, nat = s => { const n = document.querySelector('.xb .excalidraw ' + s); if (n) n.click(); };
-  if (a === 'x-new') return void (k === 'wiz' ? xWizOpen() : k === 'cesta' ? xCestaNew() : xNew(k));
+  if (a === 'x-new') return void (k === 'wiz' ? xWizOpen() : k === 'cesta' ? xCestaNew() : k === 'ez' ? xEasyNew() : k === 'ez-mail' ? xEasyNew('mail') : k === 'ez-web' ? xEasyNew('web') : xNew(k));
   if (a.startsWith('x-wz')) return void xWizAct(a, b);
   if (a === 'x-import') { const f = $('xcsv'); if (f) f.click(); return; }
   if (a === 'x-del') { if (e) e.preventDefault(); xClose(); return void xDel(b.dataset.id || xBoard); }
