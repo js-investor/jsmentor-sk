@@ -13,6 +13,7 @@
   /* ---------- drobnosti ---------- */
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const nb1 = h => String(h).split(' ').reduce((o, w, i, a) => o + w + (i < a.length - 1 ? (/^[(„]?[aikosuvzAIKOSUVZ]$/.test(w) ? '&nbsp;' : ' ') : ''), '');   // jednopísmenové slovo (a, v, s, z, k, o, u, i) nesmie ostať na konci riadku: pevná medzera za ním (len v HTML, ktoré už prešlo esc)
   const clone = o => (o == null ? o : JSON.parse(JSON.stringify(o)));
   const api = () => (typeof xApi !== 'undefined' ? xApi : null);
   const Lib = () => window.ExcalidrawLib;
@@ -400,10 +401,10 @@
     b += '<div class="fs"><span>Vzhľad častí</span><div class="fseg"><button data-u="look" data-k="web" class="' + (lk === 'web' ? 'on' : '') + '" aria-pressed="' + (lk === 'web') + '">Ako na webe</button><button data-u="look" data-k="pen" class="' + (lk === 'pen' ? 'on' : '') + '" aria-pressed="' + (lk === 'pen') + '">Ceruzkou</button></div></div>';
     b += '<div class="fseg ce-tabs" role="tablist"><button role="tab" data-u="tab" data-k="casti" class="' + (S.tab === 'casti' ? 'on' : '') + '" aria-selected="' + (S.tab === 'casti') + '">Časti</button><button role="tab" data-u="tab" data-k="stranky" class="' + (S.tab === 'stranky' ? 'on' : '') + '" aria-selected="' + (S.tab === 'stranky') + '">Celé stránky</button></div>';
     if (S.tab === 'casti') {
-      b += '<p class="ce-p">Klikni na časť a pridá sa do stránky. Poradie zmeníš ťahaním.</p>';
+      b += '<p class="ce-p">Klikni na časť a&nbsp;pridá sa do stránky. Poradie zmeníš ťahaním.</p>';
       const G = [['lead', 'Lead stránka'], ['dakujem', 'Ďakovná'], ['kurz', 'Stránka kurzu']].sort((a, x) => (x[0] === dom) - (a[0] === dom));
       G.forEach(([g, n]) => { const K = c.groups[g] || []; if (!K.length) return; b += '<p class="ce-fg">' + n + '</p><div class="cw-g">' + K.map(k => { const q = c.parts[k];
-        return '<button data-u="add" data-k="' + k + '" title="' + esc(q.n + '. ' + q.d) + '"><img src="' + DIR + 'nahlady/' + k + '.webp' + QV + '" alt="" loading="lazy" decoding="async" data-nh="' + k + '"><b>' + esc(q.n) + '</b><small>' + esc(q.d) + '</small></button>'; }).join('') + '</div>'; });
+        return '<button data-u="add" data-k="' + k + '" title="' + esc(q.n + '. ' + q.d) + '"><img src="' + DIR + 'nahlady/' + k + '.webp' + QV + '" alt="" loading="lazy" decoding="async" data-nh="' + k + '"><b>' + nb1(esc(q.n)) + '</b><small>' + nb1(esc(q.d)) + '</small></button>'; }).join('') + '</div>'; });
     } else {
       b += '<p class="ce-p">Šablóna pridá na mapu celú stránku ako ďalší krok. Texty si potom prepíšeš.</p><div class="cw-g tg">' + Object.values(c.pages).map(t => '<button data-u="tpl" data-k="' + t.key + '">'
         + (t.parts.length ? '<img src="' + DIR + 'nahlady/tpl-' + t.key + '.webp' + QV + '" alt="" loading="lazy" decoding="async">' : '<span class="ce-noimg">+ Prvá časť</span>') + '<b>' + esc(t.n) + '</b><small>' + (t.parts.length ? nCast(t.parts.length) : 'bez častí') + '</small></button>').join('') + '</div>';
@@ -1230,7 +1231,7 @@
   function openSend() {
     if (!api() || $('xcesend')) return; commitNow(); const m = X.mode(); let scK = m === 'mail' ? 'mail' : m === 'web' ? 'page' : 'all'; const one = m === 'mail' ? 'Len e-maily' : 'Len túto stránku';
     if (scK === 'page' && !X.currentPage()) scK = 'all';
-    const html = '<div class="wzc"><div class="wzt"><span data-r="kick"></span><button data-x="1" aria-label="Zavrieť">' + sv('x') + '</button></div><h2 id="xcesendh" data-r="h"></h2><p class="wzd">Uložím ti jeden súbor do Stiahnutých. Potom napíš Claudovi do chatu „hotovo“. Postaví to a pošle ti to na schválenie.</p>'
+    const html = '<div class="wzc"><div class="wzt"><span data-r="kick"></span><button data-x="1" aria-label="Zavrieť">' + sv('x') + '</button></div><h2 id="xcesendh" data-r="h"></h2><p class="wzd">Uložím ti jeden súbor do Stiahnutých. Potom napíš Claudovi do chatu „hotovo“. Postaví to a&nbsp;pošle ti to na schválenie.</p>'
       + '<div class="wseg" role="group" aria-label="Čo poslať"><button data-s="one">' + one + '</button><button data-s="all">Celú cestu</button></div>'
       + '<div class="cm-mid" data-r="mid"><div class="cm-sum"><span class="ci" data-r="img" role="img" aria-label="Náhľad toho, čo Claude dostane"></span><div><h3>Claude dostane</h3><ul data-r="ok"></ul><h3 data-r="wh">Ešte doplň</h3><ul class="w" data-r="w"></ul><h3>Poznámka pre Clauda</h3><textarea data-r="note" placeholder="Nepovinné. Čo má Claude vedieť navyše?"></textarea></div></div>'
       + '<div class="cm-file" data-r="file"></div><p class="cm-tn" data-r="tn" hidden></p></div><div class="wzb"><button class="bk" data-x="1">Zrušiť</button><button class="nx" data-r="go">' + sv('send') + 'Stiahnuť pre Clauda</button></div></div>';
@@ -1246,11 +1247,11 @@
       else if (sc.k === 'mail') ok.push(mailsN + ' ' + pl(mailsN, 'e-mail', 'e-maily', 'e-mailov') + ' v poradí aj s dňom odoslania', 'Tvoje texty, slovo po slove', 'Hotové HTML každého e-mailu pre Ecomail');
       else ok.push(st.length + ' ' + pl(st.length, 'krok', 'kroky', 'krokov') + ', ' + webN.length + ' ' + pl(webN.length, 'stránka', 'stránky', 'stránok') + ' a ' + mailsN + ' ' + pl(mailsN, 'e-mail', 'e-maily', 'e-mailov'), 'Tvoje texty, slovo po slove', 'Kam vedie každé tlačidlo a formulár', 'Hotové HTML e-mailov pre Ecomail');
       if (ups.size) ok.push(ups.size + ' ' + pl(ups.size, 'nahratú fotku', 'nahraté fotky', 'nahratých fotiek') + ' z počítača');
-      r('ok').innerHTML = ok.map(t => '<li>' + sv('ok') + '<span>' + esc(t) + '</span></li>').join('');
-      const C = checks(sc.sids), wl = r('w'); wl.innerHTML = C.length ? C.map(t => '<li>' + sv('warn') + '<span>' + esc(t) + '</span></li>').join('') : '<li class="ok">' + sv('ok') + '<span>Všetko potrebné je vyplnené.</span></li>';
+      r('ok').innerHTML = ok.map(t => '<li>' + sv('ok') + '<span>' + nb1(esc(t)) + '</span></li>').join('');
+      const C = checks(sc.sids), wl = r('w'); wl.innerHTML = C.length ? C.map(t => '<li>' + sv('warn') + '<span>' + nb1(esc(t)) + '</span></li>').join('') : '<li class="ok">' + sv('ok') + '<span>Všetko potrebné je vyplnené.</span></li>';
       const mid = r('mid'), fade = () => mid.classList.toggle('more', mid.scrollTop + mid.clientHeight < mid.scrollHeight - 4); requestAnimationFrame(fade); if (!mid.dataset.f) { mid.dataset.f = '1'; mid.addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade, { passive: true }); }   // spodok sa jemne stratí, keď je pod ním ešte niečo
       const stampN = sc.sids.filter(sid => ['web', 'mail'].includes((stepOf(sid) || {}).typ)).length;
-      r('file').innerHTML = 'Súbor: <b>' + esc(sendName(sc)) + '</b>. ' + (sc.k === 'all' ? 'Na mape dostanú stránky a e-maily pečiatku <b>U Clauda</b>, okrem tých, ktoré sú už na webe.' : stampN ? 'Na mape dostane ' + (sc.k === 'mail' ? 'krok E-maily' : 'stránka') + ' pečiatku <b>U Clauda</b>.' : '');
+      r('file').innerHTML = 'Súbor: <b>' + esc(sendName(sc)) + '</b>. ' + (sc.k === 'all' ? 'Na mape dostanú stránky a&nbsp;e-maily pečiatku <b>U&nbsp;Clauda</b>, okrem tých, ktoré sú už na webe.' : stampN ? 'Na mape dostane ' + (sc.k === 'mail' ? 'krok E-maily' : 'stránka') + ' pečiatku <b>U&nbsp;Clauda</b>.' : '');
       const run1 = ++imgRun; r('img').style.backgroundImage = ''; r('img').classList.toggle('fit', sc.k === 'all'); r('img').style.backgroundColor = sc.k === 'all' ? ((api() && api().getAppState().viewBackgroundColor) || '#f8f5ef') : ''; const ib = r('img').getBoundingClientRect(); pngOf(scopeEls(sc), 900, 0, ib.width > 20 ? { w: ib.width, h: ib.height, fit: sc.k === 'all' ? 'contain' : '' } : null).then(b => { if (!b || run1 !== imgRun || !w.isConnected) return; if (imgU) URL.revokeObjectURL(imgU); imgU = URL.createObjectURL(b); r('img').style.backgroundImage = 'url("' + imgU + '")'; }).catch(() => {});
     };
     w.querySelectorAll('.wseg button').forEach(b => b.addEventListener('click', () => { scK = b.dataset.s === 'all' ? 'all' : m === 'mail' ? 'mail' : 'page'; if (scK === 'page' && !X.currentPage()) scK = 'all'; fill(); }));

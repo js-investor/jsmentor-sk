@@ -342,3 +342,4 @@ No function, event or stored format changed.
 
 Default parts draw exactly as before. `XCESTA_V` is `'7'`.
 
+Kolo 7b: jednopísmenové slová (a, v, s, z, k, o, u, i) nesmú ostať na konci riadku. V `cesta-ui.js` je pomocník `nb1(html)` (za `esc`): pevná medzera za takým slovom; používa sa na názvy a popisy častí v knižnici a na zoznamy v okne „Poslať Claudovi“ (čo Claude dostane, čo doplniť). Pevné texty okna majú `&nbsp;` priamo (`U&nbsp;Clauda`, `a&nbsp;e-maily`, `a&nbsp;pošle`). Skúška `test/t-fix7/visiace.mjs` (4 šírky, mapa, web, e-maily, všetky rozsahy okna): 0 nálezov. Verzia ostáva `'7'` (súbory cesty sa posielajú s `max-age=0`).
