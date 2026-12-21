@@ -1047,7 +1047,18 @@ html.is-kino { overflow: hidden; }
 /* vysoký kontrast vo Windows: krúžok „Mám pozreté“ ostane viditeľný */
 @media (forced-colors: active) { #rk-kino .rk-cb { outline: 1.5px solid CanvasText; outline-offset: -1.5px; } }
 </style>
-  </head>
+  <style>
+/* pozvánka pre klientov: len kurz a jedna výzva */
+#otazka { display: none; }
+[data-pre="klient"] #renta-cislo, [data-pre="klient"] #formular, [data-pre="klient"] #renta-skore { display: none !important; }
+[data-pre="klient"] #otazka { display: block; padding-top: 0; }
+.rk-ot { display: flex; flex-direction: column; align-items: center; gap: 1.75rem; padding: 3.25rem 1.5rem; border-radius: 1.75rem; background: var(--ink-grid), var(--ink-stage); color: var(--paper); box-shadow: var(--l-sh); text-align: center; }
+.rk-ot .rk-h2 { margin: 0; color: var(--paper); text-wrap: balance; }
+.rk-ot .rk-h2 em { display: block; font-style: normal; color: var(--gold); }
+@media (max-width: 767px) { .rk-ot { padding-left: 1rem; padding-right: 1rem; } .rk-ot .rk-h2 { font-size: min(7vw, 2.25rem); } }
+@media (min-width: 768px) { .rk-ot { gap: 2.25rem; padding: 5rem 3rem; border-radius: 2.25rem; } }
+</style>
+</head>
   <body>
   <div class="page">
     <div class="bg" aria-hidden="true"></div>
@@ -1127,6 +1138,15 @@ html.is-kino { overflow: hidden; }
       </section>
 
       <!-- 3. Výzva hneď za kapitolami + renta číslo. Hnedý pás je cieľ cesty, kalkulačka z neho vystupuje ako karta. -->
+      <section class="rk-sec" id="otazka" aria-labelledby="rk-ot-h">
+        <div class="wrap">
+          <div class="rk-ot rk-ink">
+            <h2 class="rk-h2" id="rk-ot-h">Máš na Ivana otázku? <em>Napíš mu na&nbsp;WhatsApp.</em></h2>
+            <a class="btn btn--green btn--lg" href="https://wa.me/421902519328?text=Ahoj%20Ivan%2C%20pozer%C3%A1m%20kurz%20o%20rente%20a%20m%C3%A1m%20ot%C3%A1zku%3A%20" target="_blank" rel="noopener noreferrer" data-umami-event="click_whatsapp" data-umami-event-section="klient-otazka"><span>Napísať na WhatsApp</span> <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
       <section class="rk-real" id="renta-cislo" aria-labelledby="rk-real-h">
         <div class="rk-real-band rk-ink">
           <div class="wrap rk-real-grid">
@@ -1283,7 +1303,7 @@ html.is-kino { overflow: hidden; }
               </div>
             </div>
             <figure class="rk-ivan rv">
-              <picture><source srcset="/assets/images/renta/ivan-kreslo-4x5.webp" type="image/webp" /><img src="/assets/images/renta/ivan-kreslo-4x5.jpg" alt="Ivan Jašík" width="1000" height="1250" loading="lazy" decoding="async" /></picture>
+              <picture><source srcset="/assets/images/home/ivan-kniha-4x5.webp" type="image/webp" /><img src="/assets/images/home/ivan-kniha-4x5.jpg" alt="Ivan Jašík s knihou" width="900" height="1125" loading="lazy" decoding="async" /></picture>
               <figcaption><b>Ivan Jašík</b><span>Finančný poradca pod dohľadom NBS</span></figcaption>
             </figure>
           </div>
@@ -1474,18 +1494,12 @@ html.is-kino { overflow: hidden; }
     <script>
       (function () {
         if (window.RK_PRE !== "klient") return;
-        var $ = function (q) { return document.querySelector(q); }, N = "\u00a0";
-        var wa = function (t) { return "https://wa.me/421902519328?text=" + encodeURIComponent(t); };
-        var T = { "renta-cislo": ["Napíš mi k" + N + "tomuto číslu", "Ahoj Ivan, pozeral som si v kurze svoje renta číslo a chcem ho s tebou prejsť."], "renta-skore": ["Prejsť plán so mnou", "Ahoj Ivan, spravil som si Renta skóre a chcem s tebou prejsť plán."] };
+        var $ = function (q) { return document.querySelector(q); }, N = "\u00a0", WA = $("#otazka a").href;
         [].forEach.call(document.querySelectorAll('a.btn[href="#formular"]'), function (a) {
-          var t = T[a.getAttribute("data-umami-event-section")] || ["Napíš mi", "Ahoj Ivan, pozerám kurz o rente a mám otázku: "];
-          a.querySelector("span").textContent = t[0]; a.href = wa(t[1]); a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("data-umami-event", "click_whatsapp");
+          a.querySelector("span").textContent = "Napíš mi"; a.href = WA; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("data-umami-event", "click_whatsapp");
         });
-        $('.hdr-nav a[href="#formular"]').remove(); $("#formular").hidden = true; $("#formular").style.display = "none";
-        $("#rk-real-h").textContent = "Akú rentu "; var em = document.createElement("em"); em.textContent = "chceš mať ty?"; $("#rk-real-h").appendChild(em);
-        $(".rk-real-copy .rk-p").textContent = "Nastav si mesačnú rentu a" + N + "vek. Uvidíš, koľko majetku na ňu treba a" + N + "koľko odkladať. Keď ti vyjde niečo iné, ako máme v" + N + "pláne, napíš mi a" + N + "prejdeme to.";
-        $(".rk-real-cta small").remove(); $(".rk-real-steps").remove();
-        $(".rk-cta-tx b").textContent = "Máš ku kapitole otázku?"; $(".rk-cta-tx p").textContent = "Napíš mi a" + N + "prejdeme to spolu.";
+        ["formular", "renta-cislo", "renta-skore"].forEach(function (id) { $('.hdr-nav a[href="#' + id + '"]').remove(); });
+        $(".rk-cta-tx b").textContent = "Máš na Ivana otázku?"; $(".rk-cta-tx p").textContent = "Napíš mu na" + N + "WhatsApp."; $("#rk-kino-cta span").textContent = "Napísať na WhatsApp";
       })();
     </script>
     <script type="application/json" id="rk-data">{"chapters":[{"id":"1","n":1,"label":"Kapitola 1 z 9","row":"Úvod a pre koho to je","title":"Úvod a pre koho to je","len":"10:15 min","min":10,"desc":"Čo je renta a pre koho tento kurz je.","three":["Renta je príjem z majetku, nie z práce.","Cieľ nie je Lambo. Cieľ je sloboda.","Nehľadaj rýchle cesty, hľadaj dobrý systém."],"next":[],"video":{"vimeo":"1255594442","hash":"14ad852984","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-1-nahlad-640.ad4f109d.webp","l":"/assets/images/renta/kurz-2/kap-1-nahlad-1280.ad4f109d.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-1-nahlad-960.ad4f109d.webp","l":"/assets/images/renta/kurz-2/kap-1-nahlad-1600.ad4f109d.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-1-kresba-307x360.f8559bb2.webp","w":307,"h":360},"sum":"Zhrnutie kapitoly 1"},{"id":"2","n":2,"label":"Kapitola 2 z 9","row":"Ako to môže vyzerať v praxi","title":"Ako to môže vyzerať v praxi","len":"10:46 min","min":11,"desc":"Ako môže cesta k rente vyzerať na číslach.","three":["Z 270 € mesačne môže byť okolo 1 700 € renty.","Potrebuješ majetok vo výške 25 ročných výdavkov.","Najdrahšie, čo môžeš urobiť, je čakať."],"next":[],"video":{"vimeo":"1255594477","hash":"adb0425e38","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-2-nahlad-640.c0f817e8.webp","l":"/assets/images/renta/kurz-2/kap-2-nahlad-1280.c0f817e8.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-2-nahlad-960.c0f817e8.webp","l":"/assets/images/renta/kurz-2/kap-2-nahlad-1600.c0f817e8.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-2-kresba-480x307.aa7fa002.webp","w":480,"h":307},"sum":"Zhrnutie kapitoly 2"},{"id":"3","n":3,"label":"Kapitola 3 z 9","row":"Prečo väčšina ľudí rentu mať nebude","title":"Prečo väčšina ľudí rentu mať nebude","len":"13:07 min","min":13,"desc":"Päť chýb, ktorým sa vyhni, a kde to celé začína.","three":["Bežný účet ti garantuje stratu.","Banka, influencer, predajca ani AI nie sú stratégia.","Urči si cieľ, sprav si plán a najprv zaplať sebe."],"next":[],"video":{"vimeo":"1255594478","hash":"26165aaf3f","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-3-nahlad-640.84913a0e.webp","l":"/assets/images/renta/kurz-2/kap-3-nahlad-1280.84913a0e.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-3-nahlad-960.84913a0e.webp","l":"/assets/images/renta/kurz-2/kap-3-nahlad-1600.84913a0e.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-3-kresba-263x360.b10101aa.webp","w":263,"h":360},"sum":"Zhrnutie kapitoly 3"},{"id":"4","n":4,"label":"Kapitola 4 z 9","row":"Základné pravidlá a psychológia","title":"Základné pravidlá a psychológia","len":"8:32 min","min":9,"desc":"Investovanie je síce jednoduché, ale nie ľahké.","three":["Investuj len pod dohľadom Národnej banky.","Hľadaj hodnotu, nie emócie.","Vyšší výnos znamená vyššie riziko."],"next":[],"video":{"vimeo":"1255594479","hash":"6e72ace1a8","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-4-nahlad-640.1f5ff262.webp","l":"/assets/images/renta/kurz-2/kap-4-nahlad-1280.1f5ff262.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-4-nahlad-960.1f5ff262.webp","l":"/assets/images/renta/kurz-2/kap-4-nahlad-1600.1f5ff262.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-4-kresba-365x360.b9d5716c.webp","w":365,"h":360},"sum":"Zhrnutie kapitoly 4"},{"id":"5","n":5,"label":"Kapitola 5 z 9","row":"Akciový trh a zložený úrok","title":"Akciový trh a zložený úrok","len":"18:50 min","min":19,"desc":"Indexy, akcie a zložený úrok.","three":["S akciou si spolumajiteľ firmy.","Nehľadaj ihlu, kúp si celú kopu.","Zložený úrok: dvakrát dlhšie, štyrikrát viac."],"next":[],"video":{"vimeo":"1255596278","hash":"1eced548d3","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-5-nahlad-640.6369c76b.webp","l":"/assets/images/renta/kurz-2/kap-5-nahlad-1280.6369c76b.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-5-nahlad-960.6369c76b.webp","l":"/assets/images/renta/kurz-2/kap-5-nahlad-1600.6369c76b.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-5-kresba-480x345.0af9e705.webp","w":480,"h":345},"sum":"Zhrnutie kapitoly 5"},{"id":"6","n":6,"label":"Kapitola 6 z 9","row":"Investičný koláč","title":"Investičný koláč","len":"17:06 min","min":17,"desc":"Ako si poskladať investičný koláč.","three":["Nezačínaj ETF-kami, ale otázkami.","Tri účty: bežný, na príležitosti a majetkový.","Raz ročne vráť portfólio do pôvodného rozdelenia."],"next":[],"video":{"vimeo":"1255597084","hash":"977184134d","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-6-nahlad-640.abb15b64.webp","l":"/assets/images/renta/kurz-2/kap-6-nahlad-1280.abb15b64.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-6-nahlad-960.abb15b64.webp","l":"/assets/images/renta/kurz-2/kap-6-nahlad-1600.abb15b64.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-6-kresba-480x352.e5f731e0.webp","w":480,"h":352},"sum":"Zhrnutie kapitoly 6"},{"id":"7","n":7,"label":"Kapitola 7 z 9","row":"Riziká a krízy","title":"Riziká a krízy","len":"9:26 min","min":9,"desc":"Tri riziká, prepady a krízový plán.","three":["Prepady sú normálne. Rátaj s nimi vopred.","Najviac ľudí stojí ich vlastné správanie.","Krízový plán si napíš teraz, keď si v pokoji."],"next":[],"video":{"vimeo":"1255598031","hash":"8c376bb898","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-7-nahlad-640.b50b52ef.webp","l":"/assets/images/renta/kurz-2/kap-7-nahlad-1280.b50b52ef.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-7-nahlad-960.b50b52ef.webp","l":"/assets/images/renta/kurz-2/kap-7-nahlad-1600.b50b52ef.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-7-kresba-480x188.3951f4b9.webp","w":480,"h":188},"sum":"Zhrnutie kapitoly 7"},{"id":"8","n":8,"label":"Kapitola 8 z 9","row":"Ako si rentu vyplácať","title":"Ako si rentu vyplácať","len":"13:42 min","min":14,"desc":"Ako čerpať tak, aby sa majetok neminul.","three":["Renta sa nastavuje úplne inak ako rast.","Pravidlo 4 %: z 600 000 € je to 2 000 € mesačne.","V kríze čerpáš z rezervy, akcie necháš v pokoji."],"next":[],"video":{"vimeo":"1255598842","hash":"6f8106e3d7","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-8-nahlad-640.cc2ca822.webp","l":"/assets/images/renta/kurz-2/kap-8-nahlad-1280.cc2ca822.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-8-nahlad-960.cc2ca822.webp","l":"/assets/images/renta/kurz-2/kap-8-nahlad-1600.cc2ca822.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-8-kresba-480x328.f34a73b4.webp","w":480,"h":328},"sum":"Zhrnutie kapitoly 8"},{"id":"9","n":9,"label":"Kapitola 9 z 9","row":"Záver","title":"Záver","len":"3:56 min","min":4,"desc":"Zhrnutie a čo spraviť hneď teraz.","three":[],"next":[["#renta-skore","Sprav si Renta skóre. Zistíš, v ktorej fáze si a čo ťa najviac brzdí."],["#formular","Keď chceš na tejto ceste parťáka, získaj svoj Renta plán zadarmo do 7 dní."]],"video":{"vimeo":"1255601407","hash":"aa33e1eac3","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-9-nahlad-640.b73fbc97.webp","l":"/assets/images/renta/kurz-2/kap-9-nahlad-1280.b73fbc97.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-9-nahlad-960.b73fbc97.webp","l":"/assets/images/renta/kurz-2/kap-9-nahlad-1600.b73fbc97.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-9-kresba-480x318.ecfaee42.webp","w":480,"h":318},"sum":"Zhrnutie kapitoly 9"},{"id":"bonus","n":null,"label":"Bonus","row":"Bonus: Ako ti nehnuteľnosť pomôže k slobodnému životu","title":"Ako ti nehnuteľnosť pomôže k slobodnému životu","len":"13:37 min","min":14,"desc":"Páka, poradie krokov, riziká a kedy áno a kedy nie.","three":["Poradie: rezerva, ETF a až potom byt na páku.","Páka zarába aj berie. Rátaj s doplatkom.","Kupuješ lokalitu na 30 rokov, nie cenu."],"next":[],"video":{"vimeo":"1255601731","hash":"42889531ef","youtube":""},"soon":false,"has":true,"pic":{"s":"/assets/images/renta/kurz-2/kap-bonus-nahlad-640.ed0341f8.webp","l":"/assets/images/renta/kurz-2/kap-bonus-nahlad-1280.ed0341f8.webp"},"poster":{"s":"/assets/images/renta/kurz-2/kap-bonus-nahlad-960.ed0341f8.webp","l":"/assets/images/renta/kurz-2/kap-bonus-nahlad-1600.ed0341f8.webp"},"art":{"src":"/assets/images/renta/kurz-2/kap-bonus-kresba-480x337.d3a71cc6.webp","w":480,"h":337},"sum":"Zhrnutie bonusu"}],"skore":"/renta-skore","kapBrzda":{"Zbaviť sa drahých dlhov":"3","Zistiť svoj cashflow":"3","Najprv zaplatiť sebe":"3","Postaviť rezervu":"6","Začať pravidelne investovať":"3","Napísať si krízový plán":"7","Zistiť svoje poplatky":"6","Spočítať si renta číslo":"2","Doplatiť menší dlh":"3","Nastaviť čerpanie renty":"8"},"kapKrok":{"cashflow":"3","ucty":"6","dlhy":"3","sebe":"3","investicia":"5","poplatky":"6","krizovy":"7","renta":"2"}}</script>
@@ -1702,7 +1716,7 @@ html.is-kino { overflow: hidden; }
 
     // tri veci na zapamätanie; posledná kapitola má namiesto nich dva ďalšie kroky
     var items = c.three && c.three.length ? c.three.map(function (x, i) { return "<li><b>" + (i + 1) + "</b><span>" + esc(x) + "</span></li>"; })
-      : (c.next || []).map(function (x, i) { return "<li><b>" + (i + 1) + '</b><a href="' + esc(x[0]) + '">' + esc(x[1]) + "</a></li>"; });
+      : (window.RK_PRE === "klient" && c.next ? [["#otazka", "Máš na Ivana otázku? Napíš mu na\u00a0WhatsApp."]] : c.next || []).map(function (x, i) { return "<li><b>" + (i + 1) + '</b><a href="' + esc(x[0]) + '">' + esc(x[1]) + "</a></li>"; });
     // hnedá karta ako slajd so zhrnutím: popisok „Zhrnutie kapitoly N“, nadpis so zvýrazneným slovom, vedľa kresba kapitoly
     var isSum = !!(c.three && c.three.length);
     threeH.innerHTML = isSum ? (c.three.length === 3 ? "Tri veci na <em>zapamätanie</em>" : "Na <em>zapamätanie</em>") : "Čo <em>teraz</em>";
@@ -1716,7 +1730,7 @@ html.is-kino { overflow: hidden; }
     threeBox.classList.toggle("is-noart", !c.art);
 
     prev.disabled = c.i === 0;
-    next.querySelector("[data-label]").textContent = last ? "Chcem reálne začať" : "Ďalšia kapitola";
+    next.querySelector("[data-label]").textContent = last ? (window.RK_PRE === "klient" ? "Mám otázku" : "Chcem reálne začať") : "Ďalšia kapitola";
     tick.disabled = !!c.soon;
     tick.hidden = !!c.soon;
     paintTick();
@@ -1766,9 +1780,9 @@ html.is-kino { overflow: hidden; }
     if (hdr) hdr.style.setProperty("--sp", total ? (n / total).toFixed(4) : "0");
     var fresh = n === 0 && r.i === 0;
     progTitle.textContent = all ? "Kurz máš za sebou" : fresh ? "Začni prvou kapitolou" : "Pokračuj tam, kde si skončil";
-    progSub.textContent = all ? "Teraz to nastavme na teba." : n === 0 ? "Celý kurz má okolo " + minutes(TOTAL_MIN) + "." : "Ostáva ti okolo " + minutes(left) + ".";
-    goLabel.textContent = all ? "Chcem reálne začať" : fresh ? "Začať kurz" : r.n ? "Pokračovať kapitolou" + NB + r.n : "Pokračovať bonusom";
-    go.setAttribute("href", all ? "#renta-cislo" : "#kapitoly");
+    progSub.textContent = all ? (window.RK_PRE === "klient" ? "Máš otázku? Napíš mi." : "Teraz to nastavme na teba.") : n === 0 ? "Celý kurz má okolo " + minutes(TOTAL_MIN) + "." : "Ostáva ti okolo " + minutes(left) + ".";
+    goLabel.textContent = all ? (window.RK_PRE === "klient" ? "Mám otázku" : "Chcem reálne začať") : fresh ? "Začať kurz" : r.n ? "Pokračovať kapitolou" + NB + r.n : "Pokračovať bonusom";
+    go.setAttribute("href", all ? (window.RK_PRE === "klient" ? "#otazka" : "#renta-cislo") : "#kapitoly");
   }
 
   // ---------- výber kapitoly ----------
@@ -1873,7 +1887,7 @@ html.is-kino { overflow: hidden; }
   kino.addEventListener("pointerdown", function (e) { downOut = e.target === kino && mimoOkna(e); });
   kino.addEventListener("click", function (e) { var von = downOut && e.target === kino && mimoOkna(e); downOut = false; if (von) closeKino(); });
   $("#rk-kino-close").addEventListener("click", function () { closeKino(); });
-  $("#rk-kino-cta").addEventListener("click", function (e) { e.preventDefault(); closeKino("formular"); });
+  $("#rk-kino-cta").addEventListener("click", function (e) { if (window.RK_PRE === "klient") return; e.preventDefault(); closeKino("formular"); });
   // odkazy v zhrnutí Záveru (Renta skóre, formulár): okno sa zavrie a stránka prejde na danú časť
   threeList.addEventListener("click", function (e) { var a = e.target.closest ? e.target.closest('a[href^="#"]') : null, id = a ? a.getAttribute("href").slice(1) : ""; if (!id || !doc.getElementById(id)) return; e.preventDefault(); closeKino(id); });
   // vybraná karta je na mobile vždy v obraze (cesta sa tam posúva do strany)
@@ -1911,7 +1925,7 @@ html.is-kino { overflow: hidden; }
     if (cur && cur.id === c.id) paintTick();
     if (on) {
       var nx = firstOpen(c.i + 1);
-      status.textContent = allDone() ? "Kurz máš za sebou. Teraz to nastavme na teba." : nx ? "Hotovo. Ďalšia je " + (nx.n ? "kapitola" + NB + nx.n + ": " + nx.title : "bonusová kapitola") + "." : "";
+      status.textContent = allDone() ? "Kurz máš za sebou." + (window.RK_PRE === "klient" ? "" : " Teraz to nastavme na teba.") : nx ? "Hotovo. Ďalšia je " + (nx.n ? "kapitola" + NB + nx.n + ": " + nx.title : "bonusová kapitola") + "." : "";
       track("renta_kurz_pozrete", { kapitola: c.id, ako: how || "rucne" });
     } else {
       status.textContent = "";
@@ -1954,7 +1968,7 @@ html.is-kino { overflow: hidden; }
   next.addEventListener("click", function () {
     if (!cur) return;
     if (cur.i < CH.length - 1) { select(CH[cur.i + 1], { focus: true }); return; }
-    closeKino("renta-cislo");                     // za poslednou kapitolou nasleduje výzva a renta číslo
+    closeKino(window.RK_PRE === "klient" ? "otazka" : "renta-cislo");                     // za poslednou kapitolou nasleduje výzva a renta číslo
   });
   go.addEventListener("click", function (e) {
     if (allDone()) return;                       // vtedy je to obyčajný odkaz na výzvu a renta číslo
