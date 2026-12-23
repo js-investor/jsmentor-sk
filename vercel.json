@@ -13,14 +13,6 @@
     {
       "source": "/bonusy/(.*)",
       "destination": "/bonusy"
-    },
-    {
-      "source": "/renta-kurz-komunita-6w3r",
-      "destination": "/renta2.0-kurz"
-    },
-    {
-      "source": "/renta-kurz-klient-5n8d",
-      "destination": "/renta2.0-kurz"
     }
   ],
   "redirects": [
