@@ -1064,6 +1064,20 @@ html.is-kino { overflow: hidden; }
 @media (max-width: 767px) { .rk-ot { padding-left: 1rem; padding-right: 1rem; } .rk-ot .rk-h2 { font-size: min(7vw, 2.25rem); } }
 @media (min-width: 768px) { .rk-ot { gap: 2.25rem; padding: 5rem 3rem; border-radius: 2.25rem; } }
 </style>
+    <style>
+      /* pozvánky: banner s darčekom v úvode (ten istý ako v náhľade odkazu). Celý, 16 : 9, nič cez neho. */
+      .rk-dar { grid-area: dar; margin: 0; min-width: 0; max-width: 34rem; }
+      .rk-dar img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 1rem; background: #1b1714; box-shadow: var(--l-sh-s); }
+      .rk-hero { grid-template-areas: "dar" "copy" "prog"; }
+      .rk-hero-copy { grid-area: copy; }
+      .rk-prog { grid-area: prog; }
+      @media (min-width: 1024px) {
+        /* na počítači je banner namiesto stĺpikov mincí; postup ukazuje tlačidlo a zoznam kapitol */
+        .rk-hero { grid-template-areas: "copy dar"; }
+        .rk-dar { max-width: none; }
+        .rk-prog { display: none; }
+      }
+    </style>
 </head>
   <body>
   <div class="page">
@@ -1087,6 +1101,7 @@ html.is-kino { overflow: hidden; }
         <div class="rk-aura" aria-hidden="true"></div>
         <div class="wrap">
           <div class="rk-hero">
+            <figure class="rk-dar"><img src="/assets/images/renta2/kurz-darcek-640.e6c2f6cc.webp" srcset="/assets/images/renta2/kurz-darcek-640.e6c2f6cc.webp 640w, /assets/images/renta2/kurz-darcek-1280.5e93d440.webp 1280w" sizes="(min-width: 1024px) 31.5rem, (min-width: 584px) 34rem, calc(100vw - 2.5rem)" alt="Môj nový kurz o rente. Darček pre teba." width="1280" height="720" decoding="async" fetchpriority="high" /></figure>
             <div class="rk-hero-copy">
               <p class="rk-kick ra" style="--i:0"><b>Bezplatný kurz</b> <span>9&nbsp;kapitol a&nbsp;bonus · 2&nbsp;hodiny</span></p>
               <h1 class="rk-h1" id="rk-h1"><span class="ra" style="--i:1">Ako si vybudovať</span> <em class="ra" style="--i:2">doživotnú rentu</em><span class="rk-sr"> 2.0</span></h1>
